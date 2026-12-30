@@ -310,19 +310,6 @@ window.GOLF_CHIPS = {
         <circle cx="32" cy="32" r="20" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
         <text x="32" y="39" text-anchor="middle" font-size="20" font-weight="900" fill="#b91c1c" stroke="none">10+</text>
       </svg>`
-    },
-    {
-      id: 'oyes',
-      name: 'Oyes',
-      short: 'Oyes',
-      color: '#0f766e',
-      svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="32" cy="36" r="18" fill="#ccfbf1" stroke="#0f766e"/>
-        <circle cx="32" cy="36" r="11" fill="#ffffff" stroke="#14b8a6"/>
-        <circle cx="32" cy="36" r="4.5" fill="#f59e0b" stroke="#b45309"/>
-        <line x1="32" y1="10" x2="32" y2="36" stroke="#1e293b" stroke-width="2.8"/>
-        <path d="M32 10L46 15L32 20Z" fill="#ef4444" stroke="#b91c1c"/>
-      </svg>`
     }
   ],
   positive: [
@@ -431,6 +418,19 @@ window.GOLF_CHIPS = {
         <ellipse cx="32" cy="48" rx="20" ry="6" fill="#4ade80" stroke="#15803d"/>
         <circle cx="24" cy="46" r="3.6" fill="#ffffff" stroke="#15803d"/>
         <text x="22" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#15803d" stroke="none">1</text>
+      </svg>`
+    },
+    {
+      id: 'oyes',
+      name: 'Oyes',
+      short: 'Oyes',
+      color: '#0f766e',
+      svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="32" cy="36" r="18" fill="#ccfbf1" stroke="#0f766e"/>
+        <circle cx="32" cy="36" r="11" fill="#ffffff" stroke="#14b8a6"/>
+        <circle cx="32" cy="36" r="4.5" fill="#f59e0b" stroke="#b45309"/>
+        <line x1="32" y1="10" x2="32" y2="36" stroke="#1e293b" stroke-width="2.8"/>
+        <path d="M32 10L46 15L32 20Z" fill="#ef4444" stroke="#b91c1c"/>
       </svg>`
     }
   ]

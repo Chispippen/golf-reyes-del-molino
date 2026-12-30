@@ -1,4 +1,4 @@
-const CACHE_NAME = 'golf-reyes-molino-v4';
+const CACHE_NAME = 'golf-reyes-molino-v5';
 const ASSETS = [
   './',
   './index.html',
