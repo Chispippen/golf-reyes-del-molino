@@ -1,0 +1,20 @@
+{
+  "name": "Golf Reyes del Molino",
+  "short_name": "Reyes Molino",
+  "description": "Tarjeta de 18 hoyos y control de fichas plateadas para Golf Reyes del Molino.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#072619",
+  "theme_color": "#0b3d28",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

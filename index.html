@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Golf Reyes del Molino</title>
+  <meta name="description" content="Score de 18 hoyos y Chips Special Game con fichas a color para hasta 6 jugadores — Golf Reyes del Molino." />
+  <meta name="theme-color" content="#0b3d28" />
+
+  <!-- Vista previa atractiva al compartir el link en WhatsApp / redes -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://chispippen.github.io/golf-reyes-del-molino/" />
+  <meta property="og:site_name" content="Golf Reyes del Molino" />
+  <meta property="og:title" content="⛳ Golf Reyes del Molino · Chips &amp; Skins" />
+  <meta property="og:description" content="Entra al score de 18 hoyos, lleva tus fichas a color, juega Skins y descubre quién gana la ronda." />
+  <meta property="og:image" content="https://chispippen.github.io/golf-reyes-del-molino/assets/og-preview.jpg" />
+  <meta property="og:image:secure_url" content="https://chispippen.github.io/golf-reyes-del-molino/assets/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Golf Reyes del Molino - Score de 18 hoyos y Chips Special Game" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="⛳ Golf Reyes del Molino · Chips &amp; Skins" />
+  <meta name="twitter:description" content="Score de 18 hoyos, fichas a color y Skins para hasta 6 jugadores." />
+  <meta name="twitter:image" content="https://chispippen.github.io/golf-reyes-del-molino/assets/og-preview.jpg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Reyes Molino" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-512.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- PANTALLA 1: PRESENTACIÓN / MENÚ PRINCIPAL -->
+  <section id="cover-screen" class="screen cover-screen active" aria-label="Presentación">
+    <div class="cover-bg"></div>
+    <div class="cover-overlay"></div>
+
+    <div class="cover-content">
+      <div class="cover-brand">
+        <img src="./assets/icon-192.png" alt="Logo Golf Reyes del Molino" class="cover-emblem" />
+        <p class="cover-kicker">CLUB DE AMIGOS · 18 HOYOS</p>
+        <h1 class="cover-title">Golf Reyes del Molino</h1>
+        <p class="cover-tagline">Elige tu juego y lleva el control de tus fichas en el campo</p>
+      </div>
+
+      <form id="cover-form" class="cover-card" autocomplete="off">
+        <label for="player-name-input" class="cover-label">¿Cuál es tu nombre?</label>
+        <input
+          id="player-name-input"
+          type="text"
+          class="cover-input"
+          placeholder="Escribe tu nombre..."
+          maxlength="22"
+          required
+        />
+
+        <div class="games-menu">
+          <p class="games-menu-label">Juegos disponibles</p>
+          <button type="submit" id="btn-game-chips" class="btn btn-primary btn-game-main">
+            <span class="game-btn-icon">🪙</span>
+            <span class="game-btn-text">
+              <strong>Chips special game</strong>
+              <small>Score de 18 hoyos · Hasta 6 jugadores</small>
+            </span>
+            <span class="game-btn-arrow">→</span>
+          </button>
+
+          <button type="button" id="btn-game-skins" class="btn btn-skins-main btn-game-main">
+            <span class="game-btn-icon">🎯</span>
+            <span class="game-btn-text">
+              <strong>Skins</strong>
+              <small>18 hoyos · Carry-over y hándicap · Hasta 6 jugadores</small>
+            </span>
+            <span class="game-btn-arrow">→</span>
+          </button>
+        </div>
+
+        <div class="cover-divider"><span>Compartir aplicación</span></div>
+
+        <div class="cover-share-row">
+          <button type="button" id="cover-whatsapp" class="btn-ghost-sm btn-wa">
+            💬 Compartir en WhatsApp
+          </button>
+          <button type="button" id="cover-copy-link" class="btn-ghost-sm">
+            🔗 Copiar link
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: SCORE DE 18 HOYOS -->
+  <section id="scorecard-screen" class="screen scorecard-screen" aria-label="Score de 18 Hoyos">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="btn-home-nav" class="topbar-home-btn" title="Volver al inicio">
+          <img src="./assets/icon-192.png" alt="Logo" class="topbar-logo" />
+        </button>
+        <div>
+          <h2 class="topbar-title">Chips special game</h2>
+          <p class="topbar-sub" id="topbar-subtitle">Golf Reyes del Molino · 18 Hoyos</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-add-player" class="btn-chip-action" title="Agregar jugador (máximo 6)">
+          + Jugador
+        </button>
+        <button type="button" id="btn-share" class="btn-icon-action" title="Compartir link por WhatsApp">
+          🔗
+        </button>
+        <button type="button" id="btn-summary" class="btn-icon-action" title="Resumen y Nueva Ronda">
+          🏆
+        </button>
+      </div>
+    </header>
+
+    <main class="scorecard-wrap">
+      <!-- Decoración verde con árboles de campo de golf -->
+      <div class="course-banner" aria-hidden="true">
+        <svg class="trees-svg" viewBox="0 0 1200 90" preserveAspectRatio="none">
+          <path d="M0,90 L0,62 Q150,48 320,64 T700,58 T1050,65 L1200,56 L1200,90 Z" fill="#0d4a2f" opacity="0.55"/>
+          <path d="M0,90 L0,74 Q220,62 480,76 T960,70 L1200,76 L1200,90 Z" fill="#13603d" opacity="0.85"/>
+          <!-- Siluetas de pinos y árboles del campo -->
+          <g fill="#083320">
+            <polygon points="35,76 50,24 65,76"/>
+            <polygon points="58,78 70,38 82,78"/>
+            <polygon points="115,75 132,18 149,75"/>
+            <polygon points="145,78 158,36 171,78"/>
+            <polygon points="240,77 254,28 268,77"/>
+            <polygon points="370,76 385,22 400,76"/>
+            <polygon points="396,79 408,42 420,79"/>
+            <polygon points="540,77 556,20 572,77"/>
+            <polygon points="570,79 583,39 596,79"/>
+            <polygon points="710,76 726,24 742,76"/>
+            <polygon points="845,77 862,18 879,77"/>
+            <polygon points="875,79 888,40 901,79"/>
+            <polygon points="1015,75 1032,22 1049,75"/>
+            <polygon points="1095,77 1110,30 1125,77"/>
+            <polygon points="1145,78 1160,25 1175,78"/>
+          </g>
+          <g fill="#197349" opacity="0.7">
+            <polygon points="85,80 97,44 109,80"/>
+            <polygon points="205,80 218,40 231,80"/>
+            <polygon points="315,80 327,46 339,80"/>
+            <polygon points="465,80 479,38 493,80"/>
+            <polygon points="635,80 648,44 661,80"/>
+            <polygon points="780,80 793,42 806,80"/>
+            <polygon points="945,80 959,38 973,80"/>
+            <polygon points="1060,80 1072,46 1084,80"/>
+          </g>
+        </svg>
+        <div class="course-banner-bar">
+          <span id="holes-progress-label">🌲 CHIPS SPECIAL GAME · 0/18 HOYOS</span>
+          <span>Desliza →</span>
+        </div>
+      </div>
+
+      <!-- Banner automático de Ganador / Menos Perdedor al llenar los 18 hoyos -->
+      <div id="winner-banner" class="winner-banner hidden" role="status">
+        <div class="winner-banner-left">
+          <span class="winner-trophy" id="winner-banner-icon">🏆</span>
+          <div>
+            <p class="winner-kicker" id="winner-banner-title">GANADOR DEL JUEGO</p>
+            <p class="winner-name" id="winner-banner-name">—</p>
+          </div>
+        </div>
+        <button type="button" id="btn-open-winner" class="btn btn-primary btn-sm">Ver podio</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll" id="table-scroll">
+          <table class="score-table" id="score-table">
+            <thead id="score-thead"></thead>
+            <tbody id="score-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="course-footer-trees" aria-hidden="true">
+        <svg class="trees-bottom-svg" viewBox="0 0 1200 70" preserveAspectRatio="none">
+          <path d="M0,70 L0,44 Q240,26 520,46 T1020,38 L1200,48 L1200,70 Z" fill="#0b3d28" opacity="0.5"/>
+          <g fill="#0b3d28" opacity="0.65">
+            <polygon points="60,64 73,20 86,64"/>
+            <polygon points="84,66 94,34 104,66"/>
+            <polygon points="260,65 274,22 288,65"/>
+            <polygon points="480,66 494,24 508,66"/>
+            <polygon points="740,65 755,18 770,65"/>
+            <polygon points="980,66 994,24 1008,66"/>
+            <polygon points="1115,65 1129,20 1143,65"/>
+          </g>
+        </svg>
+      </div>
+    </main>
+  </section>
+
+  <!-- MODAL: SELECTOR DE FICHAS PLATEADAS -->
+  <div id="chip-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet chip-sheet">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker" id="chip-modal-hole">Hoyo 1</p>
+          <h3 class="modal-title" id="chip-modal-player">Jugador</h3>
+        </div>
+        <button type="button" id="btn-close-chip-modal" class="btn btn-primary btn-done">Listo</button>
+      </div>
+
+      <div id="selected-chips-bar" class="selected-bar hidden">
+        <div class="selected-bar-head">
+          <span>Fichas en este hoyo:</span>
+          <button type="button" id="btn-clear-hole" class="btn-text-danger">Limpiar</button>
+        </div>
+        <div id="selected-chips-list" class="selected-chips-list"></div>
+      </div>
+
+      <div class="chips-columns">
+        <!-- LADO IZQUIERDO: NEGATIVAS -->
+        <div class="chips-col chips-col-neg">
+          <div class="col-header col-header-neg">
+            <span class="dot dot-neg"></span>
+            <span>Negativas</span>
+          </div>
+          <div id="neg-chips-grid" class="chips-grid"></div>
+        </div>
+
+        <!-- LADO DERECHO: POSITIVAS -->
+        <div class="chips-col chips-col-pos">
+          <div class="col-header col-header-pos">
+            <span class="dot dot-pos"></span>
+            <span>Positivas</span>
+          </div>
+          <div id="pos-chips-grid" class="chips-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: COMPARTIR LINK / WHATSAPP -->
+  <div id="share-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Compartir aplicación</h3>
+        <button type="button" class="btn-close-x" data-close="share-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <p class="helper-text">Copia el enlace o envíalo directo a tu grupo de WhatsApp:</p>
+        <div class="link-box">
+          <input type="text" id="share-url-input" readonly />
+          <button type="button" id="btn-copy-url" class="btn btn-primary btn-sm">Copiar</button>
+        </div>
+        <div class="share-actions-stack">
+          <button type="button" id="btn-wa-link" class="btn btn-whatsapp">
+            💬 Enviar link por WhatsApp
+          </button>
+          <button type="button" id="btn-wa-score" class="btn btn-secondary">
+            📋 Enviar resumen del score por WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESUMEN / GANADOR Y NUEVA RONDA -->
+  <div id="summary-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="summary-modal-title">Resumen · Chips special game</h3>
+        <button type="button" class="btn-close-x" data-close="summary-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <div id="winner-spotlight" class="winner-spotlight hidden"></div>
+        <div id="summary-list" class="summary-list"></div>
+        <div class="summary-footer-actions">
+          <button type="button" id="btn-wa-winner" class="btn btn-whatsapp">
+            💬 Compartir resultado por WhatsApp
+          </button>
+          <button type="button" id="btn-install-app" class="btn btn-secondary hidden">
+            📲 Instalar en el celular
+          </button>
+          <button type="button" id="btn-new-round" class="btn btn-danger-outline">
+            🔄 Nueva ronda (borrar fichas)
+          </button>
+          <button type="button" id="btn-back-cover" class="btn-text-muted">
+            ← Volver a la presentación
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR / AGREGAR JUGADOR -->
+  <div id="player-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="player-modal-title">Jugador</h3>
+        <button type="button" class="btn-close-x" data-close="player-modal">✕</button>
+      </div>
+      <form id="player-form" class="compact-body">
+        <label for="player-modal-input" class="field-label">Nombre del jugador</label>
+        <input type="text" id="player-modal-input" class="text-input" maxlength="20" required />
+        <div class="modal-row-actions">
+          <button type="button" id="btn-delete-player" class="btn btn-danger-outline hidden">Eliminar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANTALLA 3: SKINS (18 HOYOS CON CARRY-OVER Y HÁNDICAP) -->
+  <section id="skins-screen" class="screen scorecard-screen" aria-label="Skins 18 Hoyos">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="skins-btn-home" class="topbar-home-btn" title="Volver al inicio">
+          <img src="./assets/icon-192.png" alt="Logo" class="topbar-logo" />
+        </button>
+        <div>
+          <h2 class="topbar-title">Skins</h2>
+          <p class="topbar-sub" id="skins-topbar-sub">$100/skin · Neto 100% · Carry-over libre</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="skins-btn-add-player" class="btn-chip-action" title="Agregar jugador (máximo 6)">
+          + Jugador
+        </button>
+        <button type="button" id="skins-btn-settings" class="btn-icon-action" title="Reglas de Skins">
+          ⚙️
+        </button>
+        <button type="button" id="skins-btn-share" class="btn-icon-action" title="Compartir por WhatsApp">
+          🔗
+        </button>
+        <button type="button" id="skins-btn-summary" class="btn-icon-action" title="Ganador y Resumen">
+          🏆
+        </button>
+      </div>
+    </header>
+
+    <main class="scorecard-wrap">
+      <div class="course-banner" aria-hidden="true">
+        <svg class="trees-svg" viewBox="0 0 1200 90" preserveAspectRatio="none">
+          <path d="M0,90 L0,62 Q150,48 320,64 T700,58 T1050,65 L1200,56 L1200,90 Z" fill="#0d4a2f" opacity="0.55"/>
+          <path d="M0,90 L0,74 Q220,62 480,76 T960,70 L1200,76 L1200,90 Z" fill="#13603d" opacity="0.85"/>
+          <g fill="#083320">
+            <polygon points="35,76 50,24 65,76"/><polygon points="58,78 70,38 82,78"/>
+            <polygon points="115,75 132,18 149,75"/><polygon points="240,77 254,28 268,77"/>
+            <polygon points="370,76 385,22 400,76"/><polygon points="540,77 556,20 572,77"/>
+            <polygon points="710,76 726,24 742,76"/><polygon points="845,77 862,18 879,77"/>
+            <polygon points="1015,75 1032,22 1049,75"/><polygon points="1145,78 1160,25 1175,78"/>
+          </g>
+        </svg>
+        <div class="course-banner-bar">
+          <span id="skins-progress-label">🎯 SKINS · 0/18 HOYOS · POZO ACTUAL: 1 SKIN</span>
+          <span>Desliza →</span>
+        </div>
+      </div>
+
+      <div id="skins-winner-banner" class="winner-banner hidden" role="status">
+        <div class="winner-banner-left">
+          <span class="winner-trophy">🏆</span>
+          <div>
+            <p class="winner-kicker" id="skins-winner-kicker">GANADOR DE SKINS</p>
+            <p class="winner-name" id="skins-winner-name">—</p>
+          </div>
+        </div>
+        <button type="button" id="skins-btn-open-winner" class="btn btn-primary btn-sm">Ver podio</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="score-table skins-table" id="skins-table">
+            <thead id="skins-thead"></thead>
+            <tbody id="skins-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="course-footer-trees" aria-hidden="true">
+        <svg class="trees-bottom-svg" viewBox="0 0 1200 70" preserveAspectRatio="none">
+          <path d="M0,70 L0,44 Q240,26 520,46 T1020,38 L1200,48 L1200,70 Z" fill="#0b3d28" opacity="0.5"/>
+          <g fill="#0b3d28" opacity="0.65">
+            <polygon points="60,64 73,20 86,64"/><polygon points="260,65 274,22 288,65"/>
+            <polygon points="480,66 494,24 508,66"/><polygon points="740,65 755,18 770,65"/>
+            <polygon points="980,66 994,24 1008,66"/><polygon points="1115,65 1129,20 1143,65"/>
+          </g>
+        </svg>
+      </div>
+    </main>
+  </section>
+
+  <!-- MODAL SKINS: CAPTURA RÁPIDA DE GOLPES -->
+  <div id="skins-score-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker" id="skins-score-hole">HOYO 1</p>
+          <h3 class="modal-title" id="skins-score-player">Jugador</h3>
+        </div>
+        <button type="button" class="btn-close-x" data-close="skins-score-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <p class="helper-text" id="skins-score-hcp-note">Elige los golpes brutos en este hoyo:</p>
+        <div id="skins-numpad" class="skins-numpad"></div>
+        <div class="modal-row-actions">
+          <button type="button" id="skins-btn-clear-score" class="btn btn-danger-outline btn-sm">Borrar golpe</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-close="skins-score-modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SKINS: REGLAS Y CONFIGURACIÓN -->
+  <div id="skins-settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ Reglas de Skins</h3>
+        <button type="button" class="btn-close-x" data-close="skins-settings-modal">✕</button>
+      </div>
+      <form id="skins-settings-form" class="compact-body">
+        <div class="setting-row">
+          <label for="skins-value-input" class="field-label">Valor de cada Skin ($ o puntos)</label>
+          <input type="number" id="skins-value-input" class="text-input" min="1" step="1" value="100" required />
+        </div>
+
+        <div class="setting-row">
+          <label for="skins-mode-select" class="field-label">Modalidad</label>
+          <select id="skins-mode-select" class="text-input">
+            <option value="net">Skins con Hándicap (Netos por SIndex)</option>
+            <option value="gross">Skins Brutos (Sin hándicap)</option>
+          </select>
+        </div>
+
+        <div class="setting-row" id="skins-hcp-pct-row">
+          <label for="skins-hcp-pct-select" class="field-label">Porcentaje de Hándicap de Campo</label>
+          <select id="skins-hcp-pct-select" class="text-input">
+            <option value="100">100% (Completo)</option>
+            <option value="90">90%</option>
+            <option value="80">80%</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label for="skins-carry-select" class="field-label">Límite de Carry-Over (empates)</label>
+          <select id="skins-carry-select" class="text-input">
+            <option value="0">Sin límite (clásico — se acumula todo)</option>
+            <option value="2">Máximo 2 hoyos (si empata el 3°, se anula)</option>
+            <option value="3">Máximo 3 hoyos (si empata el 4°, se anula)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label for="skins-tie18-select" class="field-label">Si empatan el Hoyo 18 con acumulado</label>
+          <select id="skins-tie18-select" class="text-input">
+            <option value="split">Repartir entre los empatados del 18</option>
+            <option value="void">Anular el acumulado (nadie cobra)</option>
+            <option value="playoff">Desempate en practice green</option>
+          </select>
+        </div>
+
+        <div class="modal-row-actions">
+          <button type="submit" class="btn btn-primary">Guardar reglas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL SKINS: EDITAR / AGREGAR JUGADOR CON HÁNDICAP -->
+  <div id="skins-player-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="skins-player-modal-title">Jugador Skins</h3>
+        <button type="button" class="btn-close-x" data-close="skins-player-modal">✕</button>
+      </div>
+      <form id="skins-player-form" class="compact-body">
+        <label for="skins-player-name" class="field-label">Nombre del jugador</label>
+        <input type="text" id="skins-player-name" class="text-input" maxlength="20" required />
+        <label for="skins-player-hcp" class="field-label">Hándicap de Campo (0 a 36)</label>
+        <input type="number" id="skins-player-hcp" class="text-input" min="0" max="36" step="1" value="0" />
+        <div class="modal-row-actions">
+          <button type="button" id="skins-btn-delete-player" class="btn btn-danger-outline hidden">Eliminar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL SKINS: RESUMEN Y GANADOR -->
+  <div id="skins-summary-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="skins-summary-title">Resumen · Skins</h3>
+        <button type="button" class="btn-close-x" data-close="skins-summary-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <div id="skins-winner-spotlight" class="winner-spotlight hidden"></div>
+        <div id="skins-summary-note" class="helper-text"></div>
+        <div id="skins-summary-list" class="summary-list"></div>
+        <div class="summary-footer-actions">
+          <button type="button" id="skins-btn-wa-result" class="btn btn-whatsapp">
+            💬 Compartir resultado de Skins por WhatsApp
+          </button>
+          <button type="button" id="skins-btn-new-round" class="btn btn-danger-outline">
+            🔄 Nueva ronda de Skins
+          </button>
+          <button type="button" id="skins-btn-back-cover" class="btn-text-muted">
+            ← Volver a la presentación
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./chips.js"></script>
+  <script src="./app.js"></script>
+  <script src="./skins.js"></script>
+</body>
+</html>
