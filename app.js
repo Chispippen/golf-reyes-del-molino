@@ -109,6 +109,8 @@ function showScreen(name) {
   scorecardScreen.classList.toggle('active', name === 'scorecard');
   const skinsEl = document.getElementById('skins-screen');
   if (skinsEl) skinsEl.classList.toggle('active', name === 'skins');
+  const stealEl = document.getElementById('steal-screen');
+  if (stealEl) stealEl.classList.toggle('active', name === 'steal');
   if (name === 'scorecard') {
     renderScorecard();
   }

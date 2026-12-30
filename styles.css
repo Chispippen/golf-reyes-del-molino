@@ -161,6 +161,13 @@ html, body {
   box-shadow: 0 6px 16px rgba(6, 36, 22, 0.45);
 }
 
+.btn-steal-main {
+  background: linear-gradient(135deg, #1e3a5f 0%, #0f2340 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(226, 194, 117, 0.7);
+  box-shadow: 0 6px 16px rgba(6, 20, 42, 0.45);
+}
+
 .game-btn-icon {
   font-size: 24px;
   line-height: 1;
@@ -1465,4 +1472,210 @@ html, body {
   font-weight: 800;
   color: #15803d;
   line-height: 1.15;
+}
+
+/* ==================== ESTILOS CLUB STEAL ==================== */
+.steal-match-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+  z-index: 2;
+}
+
+.steal-strip-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid #166542;
+  border-radius: 12px;
+  padding: 7px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.steal-strip-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0b3d28;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.steal-strip-meta {
+  font-size: 10px;
+  color: #3f6f57;
+  font-weight: 700;
+}
+
+.steal-strip-badge {
+  background: #0b3d28;
+  color: #fde047;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 7px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.steal-strip-badge.up { background: #15803d; color: #ffffff; }
+.steal-strip-badge.dn { background: #c83e3e; color: #ffffff; }
+
+.steal-table thead tr.steal-action-row th {
+  top: 35px;
+  background: #e6f4ec;
+  color: #0b3d28;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 4px 3px;
+  border-bottom: 2px solid #166542;
+}
+
+.steal-action-btn {
+  width: 100%;
+  border: none;
+  border-radius: 7px;
+  padding: 3px 4px;
+  font-size: 9px;
+  font-weight: 900;
+  cursor: pointer;
+  background: #fde047;
+  color: #713f12;
+}
+
+.steal-action-btn.done {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.steal-action-btn.tie {
+  background: #e2e8f0;
+  color: #475569;
+  cursor: default;
+}
+
+.steal-club-body {
+  max-height: 70dvh;
+  overflow-y: auto;
+}
+
+.steal-club-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.steal-section-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: #0b3d28;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.club-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.club-pick-btn {
+  border: 1.5px solid #bcd8c7;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 11px;
+  padding: 9px 6px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.club-pick-btn.recover {
+  border-color: #15803d;
+  background: #ecfdf5;
+  color: #14532d;
+}
+
+.club-pick-btn.protected {
+  opacity: 0.55;
+  background: #fef9c3;
+  border-color: #eab308;
+  cursor: not-allowed;
+}
+
+.club-pick-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.steal-bags-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 55dvh;
+  overflow-y: auto;
+}
+
+.bag-card {
+  background: #ffffff;
+  border: 1.5px solid #bcd8c7;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.bag-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  font-size: 14px;
+  color: #0b3d28;
+  margin-bottom: 8px;
+}
+
+.bag-clubs-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.bag-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #eef5f1;
+  color: #0b3d28;
+  border: 1px solid #c6dfd0;
+}
+
+.bag-pill.stolen-from-rival {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+.bag-pill.protected-club {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #1e40af;
+}
+
+.bag-pill.lost-club {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.steal-protected-pickers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }

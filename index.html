@@ -75,6 +75,15 @@
             </span>
             <span class="game-btn-arrow">→</span>
           </button>
+
+          <button type="button" id="btn-game-steal" class="btn btn-steal-main btn-game-main">
+            <span class="game-btn-icon">🎒</span>
+            <span class="game-btn-text">
+              <strong>CLUB STEAL</strong>
+              <small>1 vs 1 Match Play · Roba o recupera bastones</small>
+            </span>
+            <span class="game-btn-arrow">→</span>
+          </button>
         </div>
 
         <div class="cover-divider"><span>Compartir aplicación</span></div>
@@ -511,10 +520,254 @@
     </div>
   </div>
 
+  <!-- PANTALLA 4: CLUB STEAL (1 VS 1 MATCH PLAY · ROBO DE BASTONES) -->
+  <section id="steal-screen" class="screen scorecard-screen" aria-label="CLUB STEAL">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="steal-btn-home" class="topbar-home-btn" title="Volver al inicio">
+          <img src="./assets/icon-192.png" alt="Logo" class="topbar-logo" />
+        </button>
+        <div>
+          <h2 class="topbar-title">CLUB STEAL</h2>
+          <p class="topbar-sub" id="steal-topbar-sub">1 vs 1 · Gana y roba · 18 hoyos</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="steal-btn-bags" class="btn-chip-action" title="Ver bolsas de bastones">
+          🎒 Bolsas
+        </button>
+        <button type="button" id="steal-btn-settings" class="btn-icon-action" title="Reglas CLUB STEAL">
+          ⚙️
+        </button>
+        <button type="button" id="steal-btn-share" class="btn-icon-action" title="Compartir por WhatsApp">
+          🔗
+        </button>
+        <button type="button" id="steal-btn-summary" class="btn-icon-action" title="Ganador y Resumen">
+          🏆
+        </button>
+      </div>
+    </header>
+
+    <main class="scorecard-wrap">
+      <div class="course-banner" aria-hidden="true">
+        <svg class="trees-svg" viewBox="0 0 1200 90" preserveAspectRatio="none">
+          <path d="M0,90 L0,62 Q150,48 320,64 T700,58 T1050,65 L1200,56 L1200,90 Z" fill="#0d4a2f" opacity="0.55"/>
+          <path d="M0,90 L0,74 Q220,62 480,76 T960,70 L1200,76 L1200,90 Z" fill="#13603d" opacity="0.85"/>
+          <g fill="#083320">
+            <polygon points="35,76 50,24 65,76"/><polygon points="58,78 70,38 82,78"/>
+            <polygon points="115,75 132,18 149,75"/><polygon points="240,77 254,28 268,77"/>
+            <polygon points="370,76 385,22 400,76"/><polygon points="540,77 556,20 572,77"/>
+            <polygon points="710,76 726,24 742,76"/><polygon points="845,77 862,18 879,77"/>
+            <polygon points="1015,75 1032,22 1049,75"/><polygon points="1145,78 1160,25 1175,78"/>
+          </g>
+        </svg>
+        <div class="course-banner-bar">
+          <span id="steal-progress-label">🎒 CLUB STEAL · 0/18 HOYOS · ALL SQUARE</span>
+          <span>Desliza →</span>
+        </div>
+      </div>
+
+      <!-- Marcador Match Play compacto + estado de bolsas -->
+      <div id="steal-match-strip" class="steal-match-strip"></div>
+
+      <div id="steal-winner-banner" class="winner-banner hidden" role="status">
+        <div class="winner-banner-left">
+          <span class="winner-trophy">🏆</span>
+          <div>
+            <p class="winner-kicker" id="steal-winner-kicker">GANADOR DE CLUB STEAL</p>
+            <p class="winner-name" id="steal-winner-name">—</p>
+          </div>
+        </div>
+        <button type="button" id="steal-btn-open-winner" class="btn btn-primary btn-sm">Ver podio</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="score-table steal-table" id="steal-table">
+            <thead id="steal-thead"></thead>
+            <tbody id="steal-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="course-footer-trees" aria-hidden="true">
+        <svg class="trees-bottom-svg" viewBox="0 0 1200 70" preserveAspectRatio="none">
+          <path d="M0,70 L0,44 Q240,26 520,46 T1020,38 L1200,48 L1200,70 Z" fill="#0b3d28" opacity="0.5"/>
+          <g fill="#0b3d28" opacity="0.65">
+            <polygon points="60,64 73,20 86,64"/><polygon points="260,65 274,22 288,65"/>
+            <polygon points="480,66 494,24 508,66"/><polygon points="740,65 755,18 770,65"/>
+            <polygon points="980,66 994,24 1008,66"/><polygon points="1115,65 1129,20 1143,65"/>
+          </g>
+        </svg>
+      </div>
+    </main>
+  </section>
+
+  <!-- MODAL CLUB STEAL: CAPTURA DE GOLPES -->
+  <div id="steal-score-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker" id="steal-score-hole">HOYO 1</p>
+          <h3 class="modal-title" id="steal-score-player">Jugador</h3>
+        </div>
+        <button type="button" class="btn-close-x" data-close="steal-score-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <p class="helper-text">Elige los golpes en este hoyo:</p>
+        <div id="steal-numpad" class="skins-numpad"></div>
+        <div class="modal-row-actions">
+          <button type="button" id="steal-btn-clear-score" class="btn btn-danger-outline btn-sm">Borrar golpe</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-close="steal-score-modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CLUB STEAL: ROBAR O RECUPERAR BASTÓN -->
+  <div id="steal-club-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker" id="steal-club-kicker">HOYO 1 · ROBO DE BASTÓN</p>
+          <h3 class="modal-title" id="steal-club-title">Elige un bastón</h3>
+        </div>
+        <button type="button" class="btn-close-x" data-close="steal-club-modal">✕</button>
+      </div>
+      <div class="compact-body steal-club-body">
+        <p class="helper-text" id="steal-club-desc"></p>
+        <div id="steal-recover-section" class="steal-club-section hidden">
+          <p class="steal-section-title">↩️ Recuperar uno de tus bastones</p>
+          <div id="steal-recover-grid" class="club-chips-grid"></div>
+        </div>
+        <div class="steal-club-section">
+          <p class="steal-section-title">🎒 Quitar un bastón al rival</p>
+          <div id="steal-take-grid" class="club-chips-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CLUB STEAL: VER BOLSAS EN JUEGO -->
+  <div id="steal-bags-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">🎒 Bolsas de Bastones</h3>
+        <button type="button" class="btn-close-x" data-close="steal-bags-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <p class="helper-text">Ningún jugador puede usar un bastón que esté en la bolsa del rival.</p>
+        <div id="steal-bags-content" class="steal-bags-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CLUB STEAL: REGLAS -->
+  <div id="steal-settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ Reglas · CLUB STEAL</h3>
+        <button type="button" class="btn-close-x" data-close="steal-settings-modal">✕</button>
+      </div>
+      <form id="steal-settings-form" class="compact-body">
+        <div class="setting-row">
+          <label for="steal-holes-select" class="field-label">Duración del Match Play</label>
+          <select id="steal-holes-select" class="text-input">
+            <option value="18">18 Hoyos</option>
+            <option value="9">9 Hoyos</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label for="steal-variant-select" class="field-label">Dinámica de robo</label>
+          <select id="steal-variant-select" class="text-input">
+            <option value="winner_steals">Estándar (Gana el hoyo y roba)</option>
+            <option value="loser_steals">Inversa / Hándicap (Pierde el hoyo y roba)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label for="steal-protected-toggle" class="field-label">Palo protegido (intocable toda la ronda)</label>
+          <select id="steal-protected-toggle" class="text-input">
+            <option value="on">Activado (cada jugador protege 1 bastón)</option>
+            <option value="off">Desactivado (todos se pueden robar)</option>
+          </select>
+        </div>
+
+        <div id="steal-protected-pickers" class="steal-protected-pickers">
+          <div class="setting-row">
+            <label for="steal-prot-p1" class="field-label" id="steal-prot-p1-label">🛡️ Palo protegido Jugador 1</label>
+            <select id="steal-prot-p1" class="text-input"></select>
+          </div>
+          <div class="setting-row">
+            <label for="steal-prot-p2" class="field-label" id="steal-prot-p2-label">🛡️ Palo protegido Jugador 2</label>
+            <select id="steal-prot-p2" class="text-input"></select>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label for="steal-baglimit-toggle" class="field-label">Límite oficial de 14 palos en bolsa</label>
+          <select id="steal-baglimit-toggle" class="text-input">
+            <option value="on">Activado (avisa si supera 14 palos)</option>
+            <option value="off">Desactivado (sin límite)</option>
+          </select>
+        </div>
+
+        <div class="modal-row-actions">
+          <button type="submit" class="btn btn-primary">Guardar reglas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CLUB STEAL: EDITAR NOMBRE JUGADOR -->
+  <div id="steal-player-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="steal-player-modal-title">Editar jugador</h3>
+        <button type="button" class="btn-close-x" data-close="steal-player-modal">✕</button>
+      </div>
+      <form id="steal-player-form" class="compact-body">
+        <label for="steal-player-name" class="field-label">Nombre del jugador</label>
+        <input type="text" id="steal-player-name" class="text-input" maxlength="20" required />
+        <div class="modal-row-actions">
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CLUB STEAL: RESUMEN Y GANADOR -->
+  <div id="steal-summary-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="steal-summary-title">Resumen · CLUB STEAL</h3>
+        <button type="button" class="btn-close-x" data-close="steal-summary-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <div id="steal-winner-spotlight" class="winner-spotlight hidden"></div>
+        <div id="steal-summary-list" class="summary-list"></div>
+        <div class="summary-footer-actions">
+          <button type="button" id="steal-btn-wa-result" class="btn btn-whatsapp">
+            💬 Compartir resultado por WhatsApp
+          </button>
+          <button type="button" id="steal-btn-new-round" class="btn btn-danger-outline">
+            🔄 Nueva partida de CLUB STEAL
+          </button>
+          <button type="button" id="steal-btn-back-cover" class="btn-text-muted">
+            ← Volver a la presentación
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="./chips.js"></script>
   <script src="./app.js"></script>
   <script src="./skins.js"></script>
+  <script src="./club-steal.js"></script>
 </body>
 </html>

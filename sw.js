@@ -1,4 +1,4 @@
-const CACHE_NAME = 'golf-reyes-molino-v3';
+const CACHE_NAME = 'golf-reyes-molino-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './chips.js',
   './app.js',
   './skins.js',
+  './club-steal.js',
   './manifest.webmanifest',
   './assets/cover-hole.png',
   './assets/icon-512.png',
