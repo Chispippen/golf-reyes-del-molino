@@ -1,9 +1,10 @@
 {
+  "id": "/golf-reyes-del-molino/",
   "name": "Golf Reyes del Molino",
   "short_name": "Reyes Molino",
-  "description": "Tarjeta de 18 hoyos y control de fichas plateadas para Golf Reyes del Molino.",
-  "start_url": "./index.html",
-  "scope": "./",
+  "description": "Score de 18 hoyos, Chips Special Game, Skins y CLUB STEAL — Golf Reyes del Molino.",
+  "start_url": "/golf-reyes-del-molino/index.html",
+  "scope": "/golf-reyes-del-molino/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#072619",
@@ -11,10 +12,22 @@
   "lang": "es-MX",
   "icons": [
     {
-      "src": "./assets/icon-512.png",
+      "src": "/golf-reyes-del-molino/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/golf-reyes-del-molino/assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/golf-reyes-del-molino/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
