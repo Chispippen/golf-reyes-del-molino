@@ -310,6 +310,19 @@ window.GOLF_CHIPS = {
         <circle cx="32" cy="32" r="20" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
         <text x="32" y="39" text-anchor="middle" font-size="20" font-weight="900" fill="#b91c1c" stroke="none">10+</text>
       </svg>`
+    },
+    {
+      id: 'fringe',
+      name: 'Fringe',
+      short: 'Fringe',
+      color: '#10b981',
+      svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="32" cy="44" rx="24" ry="12" fill="#059669" stroke="#065f46"/>
+        <ellipse cx="32" cy="44" rx="16" ry="7.5" fill="#6ee7b7" stroke="#047857"/>
+        <line x1="36" y1="16" x2="36" y2="44" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M36 16L48 21L36 26Z" fill="#ef4444" stroke="#b91c1c"/>
+        <circle cx="15" cy="44" r="4.2" fill="#ffffff" stroke="#065f46" stroke-width="2.2"/>
+      </svg>`
     }
   ],
   positive: [
