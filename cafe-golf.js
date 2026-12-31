@@ -1745,9 +1745,9 @@
             courseGroup.add(tacoGroup);
           }
 
-          // Letrero pequeño oficial a un lado de cada salida con 1 marca/patrocinador ALEATORIO súper legible por hoyo
-          const spx = x + sideSign * 0.96;
-          const spz = z - 0.56;
+          // Letrero pequeño oficial a un lado de cada salida: arriba Hoyo/Par/Yardas y abajo 1 marca aleatoria (sin Club León)
+          const spx = x + sideSign * 0.94;
+          const spz = z - 0.54;
           const spy = getContinuousHeight(spx, spz);
 
           const sponsorEntries = [
@@ -1760,7 +1760,6 @@
             { text: 'Green Roads', bg: '#ffffff', color: '#15803d', border: '#15803d' },
             { text: 'Express MG', bg: '#ffffff', color: '#7f1d1d', border: '#7f1d1d' },
             { text: 'WOKI TOKEE', bg: '#ffffff', color: '#d9534f', border: '#d9534f' },
-            { text: 'Club León', bg: '#15803d', color: '#ffffff', border: '#14532d' },
             { text: 'crescere tu crédito', bg: '#f97316', color: '#111827', border: '#c2410c' },
             { text: 'Chukapital', bg: '#111827', color: '#0f172a', border: '#ffffff', whiteBox: true },
             { text: 'Visconti', bg: '#ffffff', color: '#6b3e26', border: '#6b3e26' }
@@ -1773,21 +1772,31 @@
           const spCtx = spCanvas.getContext('2d');
           spCtx.fillStyle = pickedSponsor.bg;
           spCtx.fillRect(0, 0, 512, 256);
+
+          // Franja superior con Hoyo, Par y Yardas del hoyo actual
+          spCtx.fillStyle = '#0b3d28';
+          spCtx.fillRect(0, 0, 512, 74);
+          spCtx.fillStyle = '#fef08a';
+          spCtx.textAlign = 'center';
+          spCtx.textBaseline = 'middle';
+          spCtx.font = '900 32px Arial, sans-serif';
+          spCtx.fillText(`HOYO ${meta.num} · PAR ${meta.par} · ${meta.yards} YDS`, 256, 39, 480);
+
           spCtx.strokeStyle = pickedSponsor.border;
-          spCtx.lineWidth = 14;
-          spCtx.strokeRect(7, 7, 498, 242);
+          spCtx.lineWidth = 12;
+          spCtx.strokeRect(6, 6, 500, 244);
 
           if (pickedSponsor.whiteBox) {
             spCtx.fillStyle = '#ffffff';
-            spCtx.fillRect(36, 54, 440, 148);
+            spCtx.fillRect(36, 90, 440, 134);
           }
 
           spCtx.fillStyle = pickedSponsor.color;
           spCtx.textAlign = 'center';
           spCtx.textBaseline = 'middle';
-          const spFontSize = pickedSponsor.text.length > 15 ? 50 : pickedSponsor.text.length > 10 ? 64 : 84;
+          const spFontSize = pickedSponsor.text.length > 15 ? 46 : pickedSponsor.text.length > 10 ? 58 : 76;
           spCtx.font = `900 ${spFontSize}px Arial, sans-serif`;
-          spCtx.fillText(pickedSponsor.text, 256, 130, 440);
+          spCtx.fillText(pickedSponsor.text, 256, 162, 440);
 
           const spTex = new THREE.CanvasTexture(spCanvas);
           spTex.colorSpace = THREE.SRGBColorSpace;
@@ -1798,21 +1807,22 @@
 
           const spBoardGroup = new THREE.Group();
           const spBoard = new THREE.Mesh(
-            new THREE.BoxGeometry(1.18, 0.58, 0.055),
+            new THREE.BoxGeometry(0.92, 0.46, 0.045),
             [spEdgeMat, spEdgeMat, spEdgeMat, spEdgeMat, spFaceMat, spFaceMat]
           );
-          spBoard.position.y = 0.54;
+          spBoard.position.y = 0.42;
+          spBoard.rotation.x = -0.22; // Inclinación tipo placa de campo para lectura cómoda
           spBoard.castShadow = true;
           spBoardGroup.add(spBoard);
 
-          const spLeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.36, 6), spLegMat);
-          spLeg1.position.set(-0.42, 0.18, 0);
+          const spLeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.26, 6), spLegMat);
+          spLeg1.position.set(-0.32, 0.13, 0);
           const spLeg2 = spLeg1.clone();
-          spLeg2.position.x = 0.42;
+          spLeg2.position.x = 0.32;
           spBoardGroup.add(spLeg1, spLeg2);
 
           spBoardGroup.position.set(spx, spy, spz);
-          spBoardGroup.rotation.y = sideSign > 0 ? -0.28 : 0.28;
+          spBoardGroup.rotation.y = sideSign > 0 ? -0.68 : 0.68; // Más inclinado de lado para leerse mejor
           courseGroup.add(spBoardGroup);
         }
       }
@@ -3336,34 +3346,33 @@
         }
       ];
 
-      // Posiciones seguras: alrededor del tee de salida en Hoyos 1 y 9, y esperando a un lado del green en Hoyo 18
+      // Posiciones seguras: muy juntitas casi hombro con hombro en Hoyos 1 y 9, y a un lado del green en Hoyo 18
       let anchorX = teePos.x;
       let anchorZ = teePos.z;
       let offsets = [
-        [-1.55, 0.55],
-        [-0.95, 1.15],
-        [0.05, 1.35],
-        [0.98, 1.12],
-        [1.55, 0.52]
+        [-0.56, 1.06],
+        [-0.28, 1.15],
+        [0.0, 1.18],
+        [0.28, 1.15],
+        [0.56, 1.06]
       ];
       if (meta.num === 9) {
-        // Evitar el carrito de tacos en Hoyo 9 dejando espacio abierto
         offsets = [
-          [-1.70, 0.85],
-          [-0.95, 1.32],
-          [0.0, 1.45],
-          [0.95, 1.32],
-          [1.68, 0.75]
+          [-0.56, 1.18],
+          [-0.28, 1.26],
+          [0.0, 1.28],
+          [0.28, 1.26],
+          [0.56, 1.18]
         ];
       } else if (meta.num === 18) {
         anchorX = cupPos.x;
         anchorZ = cupPos.z;
         offsets = [
-          [2.10, -0.85],
-          [2.35, -0.25],
-          [2.42, 0.35],
-          [2.28, 0.95],
-          [1.98, 1.45]
+          [2.12, -0.22],
+          [2.18, 0.05],
+          [2.20, 0.32],
+          [2.16, 0.59],
+          [2.08, 0.85]
         ];
       }
 
