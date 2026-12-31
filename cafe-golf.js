@@ -760,6 +760,7 @@
   let skyBlimp = null;    // Zepelín amarillo cada 2 hoyos ("tu madre castor!")
   let skyPlane = null;    // Avioncito en Hoyos 8 y 16 ("Marco ✌️" + cara de castor atrás)
   let courseDeers = [];   // Venados chiquitos del Molino (pasando cada 2 hoyos, corriendo cada 5 dejando marcas, y comiendo hierba)
+  let courseTorero = null; // Torerito chiquitito con capote toreando cerca del green (Hoyos 9 y 14)
   let deerTrackCount = 0;
   let cupPos = { x: 0, y: 0, z: 0 };
   let teePos = { x: 0, y: 0, z: 0 };
@@ -1036,6 +1037,7 @@
     skyBlimp = null;
     skyPlane = null;
     courseDeers = [];
+    courseTorero = null;
     deerTrackCount = 0;
     flagMesh = null;
 
@@ -2902,6 +2904,85 @@
       courseGroup.add(stoneWheelGroup);
     }
 
+    // ==================== 🐂 TORERITO CHIQUITITO CON CAPOTE CERCA DEL GREEN (HOYOS 9 Y 14) ====================
+    if (meta.num === 9 || meta.num === 14) {
+      const torGroup = new THREE.Group();
+      const matBlackT = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 });
+      const matGoldT = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.55 });
+      const matSuitT = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 });
+      const matPinkStock = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.8 });
+      const matSkinT = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.75 });
+      const matCapoteOut = new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.65, side: THREE.DoubleSide });
+      const matCapoteIn = new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.65, side: THREE.DoubleSide });
+
+      // Piernas con medias rosas y zapatillas negras
+      const tLegL = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.022, 0.22, 8), matPinkStock);
+      tLegL.position.set(-0.04, 0.11, 0);
+      const tLegR = tLegL.clone(); tLegR.position.x = 0.04;
+      const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.028, 0.08), matBlackT);
+      shoeL.position.set(-0.04, 0.015, 0.02);
+      const shoeR = shoeL.clone(); shoeR.position.x = 0.04;
+      torGroup.add(tLegL, tLegR, shoeL, shoeR);
+
+      // Torso giratorio (chaquetilla de luces + cabeza + montera + brazos + capote)
+      const upper = new THREE.Group();
+      upper.position.set(0, 0.22, 0);
+
+      const jacket = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.20, 10), matSuitT);
+      jacket.position.y = 0.10;
+      jacket.castShadow = true;
+      upper.add(jacket);
+
+      // Hombreras doradas de traje de luces
+      const shL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), matGoldT);
+      shL.position.set(-0.085, 0.18, 0);
+      const shR = shL.clone(); shR.position.x = 0.085;
+      upper.add(shL, shR);
+
+      // Cabeza + montera negra de torero
+      const headT = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), matSkinT);
+      headT.position.y = 0.26;
+      upper.add(headT);
+
+      const montera = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.045, 0.085), matBlackT);
+      montera.position.y = 0.31;
+      const montL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 7, 7), matBlackT);
+      montL.position.set(-0.078, 0.305, 0);
+      const montR = montL.clone(); montR.position.x = 0.078;
+      upper.add(montera, montL, montR);
+
+      // Brazos extendidos sosteniendo el capote
+      const armGeoT = new THREE.CylinderGeometry(0.02, 0.018, 0.18, 7);
+      const tArmL = new THREE.Mesh(armGeoT, matSuitT);
+      tArmL.position.set(-0.12, 0.15, 0.08);
+      tArmL.rotation.set(0.95, 0, 0.35);
+      const tArmR = new THREE.Mesh(armGeoT, matSuitT);
+      tArmR.position.set(0.12, 0.15, 0.08);
+      tArmR.rotation.set(0.95, 0, -0.35);
+      upper.add(tArmL, tArmR);
+
+      // Capote de torero (fucsia por fuera, amarillo por dentro) que ondea con los pases!
+      const capotePivot = new THREE.Group();
+      capotePivot.position.set(0, 0.14, 0.16);
+      const capoteOut = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.28), matCapoteOut);
+      capoteOut.position.set(0, -0.06, 0.004);
+      const capoteIn = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.27), matCapoteIn);
+      capoteIn.position.set(0, -0.06, -0.004);
+      capotePivot.add(capoteOut, capoteIn);
+      upper.add(capotePivot);
+
+      torGroup.add(upper);
+
+      // Posición cerca del green (orilla derecha en Hoyo 9, orilla izquierda-frente en Hoyo 14, sin estorbar la bandera)
+      const tx = meta.num === 9 ? cupPos.x + TILE_SIZE * 2.15 : cupPos.x - TILE_SIZE * 2.15;
+      const tz = cupPos.z + 0.55;
+      const ty = getContinuousHeight(tx, tz);
+      torGroup.position.set(tx, ty, tz);
+      torGroup.rotation.y = meta.num === 9 ? -0.55 : 0.55;
+      courseGroup.add(torGroup);
+      courseTorero = { group: torGroup, upper, capotePivot };
+    }
+
     scene.add(courseGroup);
   }
 
@@ -3440,6 +3521,14 @@
       if (skyPlane.x > 24) skyPlane.x = -22;
       skyPlane.mesh.position.set(skyPlane.x, skyPlane.baseY + Math.sin(clockTime * 1.6) * 0.24, skyPlane.z);
       skyPlane.prop.rotation.x += 0.55;
+    }
+
+    // Animar torerito chiquitito haciendo pases de verónica con su capote (Hoyos 9 y 14)
+    if (courseTorero) {
+      const sway = Math.sin(clockTime * 2.1);
+      courseTorero.upper.rotation.y = sway * 0.72;
+      courseTorero.capotePivot.rotation.z = sway * 0.45;
+      courseTorero.capotePivot.rotation.x = -0.25 + Math.abs(sway) * 0.35;
     }
 
     // Animar coches en sentido contrario (+Z) en la calle del Hoyo 5
