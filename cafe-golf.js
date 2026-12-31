@@ -752,6 +752,7 @@
   let roadCars = [];      // Coches animados en sentido contrario (Hoyo 5)
   let skyBalloons = [];   // Globos aerostáticos de colores en movimiento (incl. amarillo "EL MOLINO")
   let skyBlimp = null;    // Zepelín amarillo cada 2 hoyos ("tu madre castor!")
+  let skyPlane = null;    // Avioncito en Hoyos 8 y 16 ("Marco ✌️" + cara de castor atrás)
   let courseDeers = [];   // Venados chiquitos del Molino (pasando cada 2 hoyos, corriendo cada 5 dejando marcas, y comiendo hierba)
   let deerTrackCount = 0;
   let cupPos = { x: 0, y: 0, z: 0 };
@@ -1027,6 +1028,7 @@
     roadCars = [];
     skyBalloons = [];
     skyBlimp = null;
+    skyPlane = null;
     courseDeers = [];
     deerTrackCount = 0;
     flagMesh = null;
@@ -2650,6 +2652,135 @@
       }
     }
 
+    // ==================== ✈️ AVIONCITO EN HOYOS 8 Y 16 ("Marco ✌️" + CARA DE CASTOR ATRÁS) ====================
+    if (meta.num === 8 || meta.num === 16) {
+      const planeGroup = new THREE.Group();
+      const matPlaneWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+      const matPlaneBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45 });
+      const matPlaneDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+
+      // Textura del costado del fuselaje con "Marco ✌️" bien legible
+      const fCanvas = document.createElement('canvas');
+      fCanvas.width = 512;
+      fCanvas.height = 128;
+      const fctx = fCanvas.getContext('2d');
+      fctx.fillStyle = '#f8fafc';
+      fctx.fillRect(0, 0, 512, 128);
+      fctx.fillStyle = '#1d4ed8';
+      fctx.fillRect(0, 0, 512, 16);
+      fctx.fillRect(0, 112, 512, 16);
+      fctx.fillStyle = '#0f172a';
+      fctx.font = 'bold 64px Arial, sans-serif';
+      fctx.textAlign = 'center';
+      fctx.textBaseline = 'middle';
+      fctx.fillText('Marco ✌️', 256, 66);
+      const fTex = new THREE.CanvasTexture(fCanvas);
+      fTex.colorSpace = THREE.SRGBColorSpace;
+      const matFuseSide = new THREE.MeshBasicMaterial({ map: fTex });
+
+      // Fuselaje rectangular estilizado para que "Marco ✌️" se lea súper plano y claro a los lados
+      const fuselage = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 0.56, 0.56),
+        [matPlaneBlue, matPlaneWhite, matPlaneWhite, matPlaneWhite, matFuseSide, matFuseSide]
+      );
+      planeGroup.add(fuselage);
+
+      // Nariz cónica + hélice giratoria
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.65, 10), matPlaneBlue);
+      nose.rotation.z = -Math.PI / 2;
+      nose.position.set(1.52, 0, 0);
+      planeGroup.add(nose);
+
+      const propGroup = new THREE.Group();
+      propGroup.position.set(1.86, 0, 0);
+      const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.82, 0.09), matPlaneDark);
+      const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.09, 0.82), matPlaneDark);
+      propGroup.add(blade1, blade2);
+      planeGroup.add(propGroup);
+
+      // Cabina arriba
+      const cockpit = new THREE.Mesh(
+        new THREE.BoxGeometry(0.75, 0.28, 0.44),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.3 })
+      );
+      cockpit.position.set(0.32, 0.38, 0);
+      planeGroup.add(cockpit);
+
+      // Alas principales y cola
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.07, 3.1), matPlaneWhite);
+      wing.position.set(0.18, 0.04, 0);
+      const tailV = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.68, 0.06), matPlaneBlue);
+      tailV.position.set(-1.05, 0.48, 0);
+      const tailH = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 1.15), matPlaneBlue);
+      tailH.position.set(-1.05, 0.14, 0);
+      planeGroup.add(wing, tailV, tailH);
+
+      // Dibujito simpático de la cara de un CASTOR en un banderín aéreo arrastrado en la parte de atrás!
+      const bCanvas = document.createElement('canvas');
+      bCanvas.width = 256;
+      bCanvas.height = 192;
+      const cctx = bCanvas.getContext('2d');
+      cctx.fillStyle = '#fef3c7';
+      cctx.fillRect(0, 0, 256, 192);
+      cctx.strokeStyle = '#92400e';
+      cctx.lineWidth = 10;
+      cctx.strokeRect(5, 5, 246, 182);
+
+      // Orejitas redondas de castor
+      cctx.fillStyle = '#78350f';
+      cctx.beginPath(); cctx.arc(82, 52, 20, 0, Math.PI * 2); cctx.fill();
+      cctx.beginPath(); cctx.arc(174, 52, 20, 0, Math.PI * 2); cctx.fill();
+      cctx.fillStyle = '#d97706';
+      cctx.beginPath(); cctx.arc(82, 52, 10, 0, Math.PI * 2); cctx.fill();
+      cctx.beginPath(); cctx.arc(174, 52, 10, 0, Math.PI * 2); cctx.fill();
+
+      // Cabeza café regordeta del castor
+      cctx.fillStyle = '#92400e';
+      cctx.beginPath(); cctx.ellipse(128, 98, 62, 54, 0, 0, Math.PI * 2); cctx.fill();
+
+      // Ojos simpáticos
+      cctx.fillStyle = '#ffffff';
+      cctx.beginPath(); cctx.arc(104, 84, 12, 0, Math.PI * 2); cctx.fill();
+      cctx.beginPath(); cctx.arc(152, 84, 12, 0, Math.PI * 2); cctx.fill();
+      cctx.fillStyle = '#111827';
+      cctx.beginPath(); cctx.arc(106, 84, 6, 0, Math.PI * 2); cctx.fill();
+      cctx.beginPath(); cctx.arc(150, 84, 6, 0, Math.PI * 2); cctx.fill();
+
+      // Hocico claro + nariz negra + 2 DIENTOTES BLANCOS de castor!
+      cctx.fillStyle = '#e6ccb2';
+      cctx.beginPath(); cctx.ellipse(112, 114, 22, 16, 0, 0, Math.PI * 2); cctx.fill();
+      cctx.beginPath(); cctx.ellipse(144, 114, 22, 16, 0, 0, Math.PI * 2); cctx.fill();
+      cctx.fillStyle = '#1f2937';
+      cctx.beginPath(); cctx.ellipse(128, 102, 14, 10, 0, 0, Math.PI * 2); cctx.fill();
+
+      cctx.fillStyle = '#ffffff';
+      cctx.strokeStyle = '#1f2937';
+      cctx.lineWidth = 3;
+      cctx.fillRect(114, 124, 13, 24);
+      cctx.strokeRect(114, 124, 13, 24);
+      cctx.fillRect(129, 124, 13, 24);
+      cctx.strokeRect(129, 124, 13, 24);
+
+      const beaverTex = new THREE.CanvasTexture(bCanvas);
+      beaverTex.colorSpace = THREE.SRGBColorSpace;
+      const beaverMat = new THREE.MeshBasicMaterial({ map: beaverTex, side: THREE.DoubleSide });
+
+      // Cuerda fina + banderín con la cara del castor atrás del avión
+      const towRope = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.15, 5), matPlaneDark);
+      towRope.rotation.z = Math.PI / 2;
+      towRope.position.set(-1.75, 0.12, 0);
+      planeGroup.add(towRope);
+
+      const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.30), beaverMat);
+      banner.position.set(-3.15, 0.12, 0);
+      planeGroup.add(banner);
+
+      planeGroup.scale.setScalar(1.12);
+      planeGroup.position.set(-15, 6.2, -1.5);
+      courseGroup.add(planeGroup);
+      skyPlane = { mesh: planeGroup, prop: propGroup, x: -15, baseY: 6.2, z: -1.5, vx: 0.048 };
+    }
+
     scene.add(courseGroup);
   }
 
@@ -3172,11 +3303,19 @@
       }
     }
 
-    // Animar zepelín amarillo cada 4 hoyos cruzando el cielo
+    // Animar zepelín amarillo cada 2 hoyos cruzando el cielo
     if (skyBlimp) {
       skyBlimp.x += skyBlimp.vx;
       if (skyBlimp.x > 22) skyBlimp.x = -22;
       skyBlimp.mesh.position.set(skyBlimp.x, skyBlimp.baseY + Math.sin(clockTime * 1.1) * 0.22, skyBlimp.z);
+    }
+
+    // Animar avioncito en Hoyos 8 y 16 ("Marco ✌️" + cara de castor atrás)
+    if (skyPlane) {
+      skyPlane.x += skyPlane.vx;
+      if (skyPlane.x > 24) skyPlane.x = -22;
+      skyPlane.mesh.position.set(skyPlane.x, skyPlane.baseY + Math.sin(clockTime * 1.6) * 0.24, skyPlane.z);
+      skyPlane.prop.rotation.x += 0.55;
     }
 
     // Animar coches en sentido contrario (+Z) en la calle del Hoyo 5
