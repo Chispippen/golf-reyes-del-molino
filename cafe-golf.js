@@ -1738,6 +1738,83 @@
             tacoGroup.rotation.y = tacoSide > 0 ? -0.35 : 0.35;
             courseGroup.add(tacoGroup);
           }
+
+          // Letrero pequeño oficial de patrocinadores a un lado de cada salida con todos los nombres de los globos (legible en chiquito!)
+          const spx = x + sideSign * 0.96;
+          const spz = z - 0.56;
+          const spy = getContinuousHeight(spx, spz);
+
+          const spCanvas = document.createElement('canvas');
+          spCanvas.width = 512;
+          spCanvas.height = 256;
+          const spCtx = spCanvas.getContext('2d');
+          spCtx.fillStyle = '#ffffff';
+          spCtx.fillRect(0, 0, 512, 256);
+          spCtx.fillStyle = '#0b3d28';
+          spCtx.fillRect(0, 0, 512, 40);
+          spCtx.strokeStyle = '#d97706';
+          spCtx.lineWidth = 8;
+          spCtx.strokeRect(4, 4, 504, 248);
+
+          spCtx.fillStyle = '#fef08a';
+          spCtx.font = 'bold 22px Arial, sans-serif';
+          spCtx.textAlign = 'center';
+          spCtx.textBaseline = 'middle';
+          spCtx.fillText('EL MOLINO · PATROCINADORES', 256, 21);
+
+          const sponsorEntries = [
+            { text: "chula's", color: '#111827' },
+            { text: 'seddutti', color: '#dc2626' },
+            { text: 'AGAZUL', color: '#1d4ed8' },
+            { text: 'Selecta imprenta', color: '#0f172a' },
+            { text: 'Castores', color: '#111827' },
+            { text: 'Green Roads', color: '#15803d' },
+            { text: 'Express MG', color: '#7f1d1d' },
+            { text: 'WOKI TOKEE', color: '#d9534f' },
+            { text: 'Club León', color: '#15803d' },
+            { text: 'crescere tu crédito', color: '#ea580c' },
+            { text: 'Chukapital', color: '#0f172a' },
+            { text: 'Visconti', color: '#6b3e26' }
+          ];
+
+          const colsS = 3;
+          const colW = 480 / colsS;
+          const rowH = 48;
+          sponsorEntries.forEach((item, si) => {
+            const col = si % colsS;
+            const row = Math.floor(si / colsS);
+            const cx = 16 + col * colW + colW / 2;
+            const cy = 66 + row * rowH;
+            spCtx.fillStyle = item.color;
+            spCtx.font = `bold ${item.text.length > 13 ? 17 : 21}px Arial, sans-serif`;
+            spCtx.fillText(item.text, cx, cy);
+          });
+
+          const spTex = new THREE.CanvasTexture(spCanvas);
+          spTex.colorSpace = THREE.SRGBColorSpace;
+          spTex.anisotropy = 4;
+          const spFaceMat = new THREE.MeshBasicMaterial({ map: spTex });
+          const spEdgeMat = new THREE.MeshStandardMaterial({ color: 0x0b3d28, roughness: 0.7 });
+          const spLegMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.3 });
+
+          const spBoardGroup = new THREE.Group();
+          const spBoard = new THREE.Mesh(
+            new THREE.BoxGeometry(1.18, 0.58, 0.055),
+            [spEdgeMat, spEdgeMat, spEdgeMat, spEdgeMat, spFaceMat, spFaceMat]
+          );
+          spBoard.position.y = 0.54;
+          spBoard.castShadow = true;
+          spBoardGroup.add(spBoard);
+
+          const spLeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.36, 6), spLegMat);
+          spLeg1.position.set(-0.42, 0.18, 0);
+          const spLeg2 = spLeg1.clone();
+          spLeg2.position.x = 0.42;
+          spBoardGroup.add(spLeg1, spLeg2);
+
+          spBoardGroup.position.set(spx, spy, spz);
+          spBoardGroup.rotation.y = sideSign > 0 ? -0.28 : 0.28;
+          courseGroup.add(spBoardGroup);
         }
       }
     }
