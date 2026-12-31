@@ -2789,8 +2789,8 @@
       }
     }
 
-    // ==================== ✈️ AVIÓN REALISTA CON VENTANITAS EN HOYOS 3, 9 Y 13 ("Marco ✌️" + CARA DE CASTOR EN ALA TRASERA) ====================
-    if ([3, 9, 13].includes(meta.num)) {
+    // ==================== ✈️ AVIÓN REALISTA CON VENTANITAS EN HOYOS 1, 9 Y 11 (SOLO UNA VEZ · SOLO CASTORCITO EN COLA) ====================
+    if ([1, 9, 11].includes(meta.num)) {
       const planeGroup = new THREE.Group();
       const matPlaneWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, metalness: 0.12 });
       const matPlaneBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35, metalness: 0.15 });
@@ -2850,31 +2850,12 @@
         }
       }
 
-      // Franja lateral limpia debajo de las ventanitas con "Marco ✌️" súper legible en ambos costados
-      const fCanvas = document.createElement('canvas');
-      fCanvas.width = 512;
-      fCanvas.height = 96;
-      const fctx = fCanvas.getContext('2d');
-      fctx.fillStyle = '#f8fafc';
-      fctx.fillRect(0, 0, 512, 96);
-      fctx.fillStyle = '#1d4ed8';
-      fctx.fillRect(0, 0, 512, 12);
-      fctx.fillRect(0, 84, 512, 12);
-      fctx.fillStyle = '#0f172a';
-      fctx.font = 'bold 58px Arial, sans-serif';
-      fctx.textAlign = 'center';
-      fctx.textBaseline = 'middle';
-      fctx.fillText('Marco ✌️', 256, 50);
-      const fTex = new THREE.CanvasTexture(fCanvas);
-      fTex.colorSpace = THREE.SRGBColorSpace;
-      const matMarcoLabel = new THREE.MeshBasicMaterial({ map: fTex });
-
-      const labelR = new THREE.Mesh(new THREE.PlaneGeometry(1.88, 0.24), matMarcoLabel);
-      labelR.position.set(-0.04, -0.055, 0.272);
-      const labelL = new THREE.Mesh(new THREE.PlaneGeometry(1.88, 0.24), matMarcoLabel);
-      labelL.position.set(-0.04, -0.055, -0.272);
-      labelL.rotation.y = Math.PI;
-      planeGroup.add(labelR, labelL);
+      // Franja azul limpia de aerolínea debajo de las ventanitas (sin texto, solo el castorcito en el ala trasera!)
+      const stripeR = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.045, 0.02), matPlaneBlue);
+      stripeR.position.set(-0.04, 0.015, 0.258);
+      const stripeL = stripeR.clone();
+      stripeL.position.z = -0.258;
+      planeGroup.add(stripeR, stripeL);
 
       // Alas principales estilizadas en flecha en la PARTE INFERIOR del fuselaje + motores bajo las alas
       const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.055, 1.65), matPlaneWhite);
@@ -2968,11 +2949,11 @@
       tailV.rotation.z = 0.20;
       planeGroup.add(tailV);
 
-      // Avión realista, chiquito (0.85), alas abajo y pasando bajo y muy lento en Hoyos 3, 9 y 13
+      // Avión realista, chiquito (0.85), alas abajo y pasando SOLO UNA VEZ en Hoyos 1, 9 y 11
       planeGroup.scale.setScalar(0.85);
       planeGroup.position.set(-10, 2.05, -1.6);
       courseGroup.add(planeGroup);
-      skyPlane = { mesh: planeGroup, prop: propGroup, x: -10, baseY: 2.05, z: -1.6, vx: 0.0075 };
+      skyPlane = { mesh: planeGroup, prop: propGroup, x: -10, baseY: 2.05, z: -1.6, vx: 0.0075, done: false };
     }
 
     // ==================== ⛳ HOYO 8: CARRITO DE GOLF PARA 8 PERSONAS + LLANTA DE PIEDRA A LA IZQUIERDA DEL GREEN ====================
@@ -3239,38 +3220,85 @@
         return { mesh: pcGroup, wheels: pcWheels, riders, notes };
       };
 
-      // Construir ruta casi siempre por el ROUGH a un costado del campo (lado derecho o izquierdo donde haya más rough)
-      const rightRoughPts = [];
-      const leftRoughPts = [];
-      for (let r = gridRows - 2; r >= 1; r--) {
-        let bestR = null;
-        let bestL = null;
-        for (let c = gridCols - 1; c >= 0; c--) {
-          const ch = holeGrid[r][c];
-          if (ch === 'R' || ch === 'E') { bestR = { r, c }; break; }
-        }
-        for (let c = 0; c < gridCols; c++) {
-          const ch = holeGrid[r][c];
-          if (ch === 'R' || ch === 'E') { bestL = { r, c }; break; }
-        }
-        if (bestR) rightRoughPts.push(gridToWorld(bestR.r, bestR.c));
-        if (bestL) leftRoughPts.push(gridToWorld(bestL.r, bestL.c));
-      }
+      // Ruta segura por el ROUGH rodeando SIEMPRE el agua ('W') y las trampas de arena ('S','s','A') mediante búsqueda de camino en cuadrícula!
+      const isCartSafeTile = (ch) => ch === 'R' || ch === 'E' || ch === 'F' || ch === 'H' || ch === 'T';
+      const tileCartCost = (ch, c, preferRight) => {
+        const roughCost = (ch === 'R' || ch === 'E') ? 1 : 6;
+        const sideBias = preferRight ? (gridCols - 1 - c) * 0.25 : c * 0.25;
+        return roughCost + sideBias;
+      };
 
-      const rawRough = rightRoughPts.length >= leftRoughPts.length ? rightRoughPts : leftRoughPts;
-      const roughWaypoints = [];
-      if (rawRough.length >= 2) {
-        const sampleCount = Math.min(5, rawRough.length);
-        for (let si = 0; si < sampleCount; si++) {
-          const idxR = Math.round((si / (sampleCount - 1)) * (rawRough.length - 1));
-          roughWaypoints.push(rawRough[idxR]);
+      const findSafeRoughPath = (preferRight) => {
+        let startCell = null;
+        let endCell = null;
+        // Buscar celda de rough segura cerca del inicio (abajo) y cerca del final (arriba)
+        for (let r = gridRows - 2; r >= Math.floor(gridRows * 0.65) && !startCell; r--) {
+          for (let i = 0; i < gridCols; i++) {
+            const c = preferRight ? (gridCols - 1 - i) : i;
+            if (holeGrid[r][c] === 'R' || holeGrid[r][c] === 'E') { startCell = { r, c }; break; }
+          }
         }
-      } else {
-        const fallbackX = (gridCols * TILE_SIZE) * 0.36;
-        roughWaypoints.push(
-          { x: fallbackX, z: teePos.z - 0.5 },
-          { x: fallbackX, z: cupPos.z + 0.5 }
-        );
+        for (let r = 1; r <= Math.floor(gridRows * 0.35) && !endCell; r++) {
+          for (let i = 0; i < gridCols; i++) {
+            const c = preferRight ? (gridCols - 1 - i) : i;
+            if (holeGrid[r][c] === 'R' || holeGrid[r][c] === 'E') { endCell = { r, c }; break; }
+          }
+        }
+        if (!startCell || !endCell) return null;
+
+        // Dijkstra sencillo (cuadrícula pequeña ~20x15) evitando agua, trampas, acantilados y green
+        const distMap = Array.from({ length: gridRows }, () => Array(gridCols).fill(Infinity));
+        const prevMap = Array.from({ length: gridRows }, () => Array(gridCols).fill(null));
+        const visited = Array.from({ length: gridRows }, () => Array(gridCols).fill(false));
+        distMap[startCell.r][startCell.c] = 0;
+        const queue = [{ r: startCell.r, c: startCell.c, d: 0 }];
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+        while (queue.length > 0) {
+          queue.sort((a, b) => a.d - b.d);
+          const cur = queue.shift();
+          if (visited[cur.r][cur.c]) continue;
+          visited[cur.r][cur.c] = true;
+          if (cur.r === endCell.r && cur.c === endCell.c) break;
+
+          for (const [dr, dc] of dirs) {
+            const nr = cur.r + dr;
+            const nc = cur.c + dc;
+            if (nr < 0 || nr >= gridRows || nc < 0 || nc >= gridCols || visited[nr][nc]) continue;
+            const ch = holeGrid[nr][nc];
+            if (!isCartSafeTile(ch)) continue; // NUNCA agua ('W'), trampas ('S','s','A'), green ni acantilado
+            const nd = cur.d + tileCartCost(ch, nc, preferRight);
+            if (nd < distMap[nr][nc]) {
+              distMap[nr][nc] = nd;
+              prevMap[nr][nc] = { r: cur.r, c: cur.c };
+              queue.push({ r: nr, c: nc, d: nd });
+            }
+          }
+        }
+
+        if (!visited[endCell.r][endCell.c]) return null;
+        const cells = [];
+        let p = endCell;
+        while (p) {
+          cells.push(p);
+          p = prevMap[p.r][p.c];
+        }
+        cells.reverse();
+        return cells.map((cell) => gridToWorld(cell.r, cell.c));
+      };
+
+      let roughWaypoints = findSafeRoughPath(true) || findSafeRoughPath(false);
+      if (!roughWaypoints || roughWaypoints.length < 2) {
+        // Fallback seguro si no hubiera conexión continua: usar solo celdas de rough contiguas en la misma columna lateral
+        roughWaypoints = [];
+        for (let r = gridRows - 2; r >= 1; r--) {
+          for (let c = gridCols - 1; c >= 0; c--) {
+            if (holeGrid[r][c] === 'R' || holeGrid[r][c] === 'E') {
+              roughWaypoints.push(gridToWorld(r, c));
+              break;
+            }
+          }
+        }
       }
 
       // Calcular longitud acumulada de la ruta en el rough para mantener 2 carritos bien separados en convoy
@@ -4140,12 +4168,16 @@
       skyBlimp.mesh.position.set(skyBlimp.x, skyBlimp.baseY + Math.sin(clockTime * 1.1) * 0.22, skyBlimp.z);
     }
 
-    // Animar avioncito en Hoyos 8 y 16 ("Marco ✌️" + cara de castor atrás)
-    if (skyPlane) {
+    // Animar avioncito en Hoyos 1, 9 y 11 (SOLO UNA VEZ por hoyo, sin texto, con castorcito en el ala trasera)
+    if (skyPlane && !skyPlane.done) {
       skyPlane.x += skyPlane.vx;
-      if (skyPlane.x > 24) skyPlane.x = -22;
-      skyPlane.mesh.position.set(skyPlane.x, skyPlane.baseY + Math.sin(clockTime * 1.6) * 0.16, skyPlane.z);
-      skyPlane.prop.rotation.x += 0.55;
+      if (skyPlane.x > 20) {
+        skyPlane.done = true;
+        skyPlane.mesh.visible = false;
+      } else {
+        skyPlane.mesh.position.set(skyPlane.x, skyPlane.baseY + Math.sin(clockTime * 1.6) * 0.16, skyPlane.z);
+        skyPlane.prop.rotation.x += 0.55;
+      }
     }
 
     // Animar torerito haciendo pases elegantes SOLO DE REPENTE (pausa quieto y cada tanto hace un pase con el capote!)
