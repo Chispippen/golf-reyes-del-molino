@@ -4,8 +4,8 @@
   const SKINS_STORAGE_KEY = 'golf_reyes_molino_skins_v1';
   const MAX_PLAYERS = 6;
   const TOTAL_HOLES = 18;
-  // Stroke Index estándar (1 = hoyo más difícil, 18 = más fácil)
-  const DEFAULT_SINDEX = [1, 11, 5, 15, 3, 13, 7, 17, 9, 2, 12, 6, 16, 4, 14, 8, 18, 10];
+  // Stroke Index oficial del Club de Golf El Molino (León, Gto.)
+  const DEFAULT_SINDEX = [17, 9, 11, 15, 1, 7, 3, 5, 13, 6, 12, 18, 14, 2, 4, 16, 8, 10];
 
   let skinsState = loadSkinsState();
   let activeSkinsCell = { playerId: null, hole: null };

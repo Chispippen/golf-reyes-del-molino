@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=7" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=7" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=7" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <!-- PANTALLA 1: PRESENTACIÓN / MENÚ PRINCIPAL -->
@@ -137,8 +137,8 @@
           <button type="button" id="btn-coffee-golf" class="btn btn-coffee-main btn-game-main">
             <span class="game-btn-icon">☕</span>
             <span class="game-btn-text">
-              <strong>Café Golf</strong>
-              <small>5 hoyos diarios · Juega directo aquí sin bajar nada</small>
+              <strong>Café Golf · El Molino</strong>
+              <small>18 hoyos de El Molino León, Gto. · Juega aquí</small>
             </span>
             <span class="game-btn-arrow">→</span>
           </button>
@@ -809,25 +809,28 @@
     </div>
   </div>
 
-  <!-- PANTALLA 5: MINIJUEGO CAFÉ GOLF (5 HOYOS DIARIOS INTEGRADO) -->
-  <section id="cafe-screen" class="screen cafe-screen" aria-label="Café Golf">
+  <!-- PANTALLA 5: MINIJUEGO CAFÉ GOLF · 18 HOYOS CLUB DE GOLF EL MOLINO (LEÓN, GTO.) -->
+  <section id="cafe-screen" class="screen cafe-screen" aria-label="Café Golf El Molino">
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" id="cafe-btn-home" class="topbar-home-btn" title="Volver al inicio">
           <img src="./assets/icon-192.png" alt="Logo" class="topbar-logo" />
         </button>
         <div>
-          <h2 class="topbar-title">☕ Café Golf</h2>
-          <p class="topbar-sub" id="cafe-subtitle">Campo del día · Mete los 5 hoyos en cualquier orden</p>
+          <h2 class="topbar-title">☕ Café Golf · El Molino</h2>
+          <p class="topbar-sub" id="cafe-subtitle">Hoyo 1/18 · Par 4 · 416 yds · León, Gto.</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button type="button" id="cafe-btn-retry" class="btn-icon-action" title="Reiniciar campo">
-          🔄
+        <button type="button" id="cafe-btn-prev" class="btn-icon-action" title="Hoyo anterior">
+          ◀
         </button>
-        <button type="button" id="cafe-btn-random" class="btn-icon-action" title="Nuevo campo aleatorio">
-          🎲
+        <button type="button" id="cafe-btn-next" class="btn-icon-action" title="Siguiente hoyo">
+          ▶
+        </button>
+        <button type="button" id="cafe-btn-retry" class="btn-icon-action" title="Reiniciar hoyo">
+          🔄
         </button>
       </div>
     </header>
@@ -835,7 +838,7 @@
     <div class="cafe-hud">
       <div id="cafe-flags-bar" class="cafe-flags-bar"></div>
       <div class="cafe-strokes-pill">
-        <span class="cafe-strokes-label">GOLPES</span>
+        <span class="cafe-strokes-label" id="cafe-par-label">PAR 4</span>
         <strong id="cafe-strokes-num">0</strong>
       </div>
     </div>
@@ -895,10 +898,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./chips.js?v=9"></script>
-  <script src="./app.js?v=9"></script>
-  <script src="./skins.js?v=9"></script>
-  <script src="./club-steal.js?v=9"></script>
-  <script src="./cafe-golf.js?v=9"></script>
+  <script src="./chips.js?v=10"></script>
+  <script src="./app.js?v=10"></script>
+  <script src="./skins.js?v=10"></script>
+  <script src="./club-steal.js?v=10"></script>
+  <script src="./cafe-golf.js?v=10"></script>
 </body>
 </html>
