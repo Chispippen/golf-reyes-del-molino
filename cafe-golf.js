@@ -1553,6 +1553,131 @@
 
           binGroup.position.set(bx, by, bz);
           courseGroup.add(binGroup);
+
+          // Carrito de tacos al pastor con trompo naranja + cliente gordito de barba, bigote, gorra negra y vestido de negro (Hoyos 3, 9, 12 y 16)
+          if ([3, 9, 12, 16].includes(meta.num)) {
+            const tacoSide = -sideSign;
+            const tx = x + tacoSide * 1.18;
+            const tz = z + 0.08;
+            const ty = getContinuousHeight(tx, tz);
+
+            const tacoGroup = new THREE.Group();
+            const matSteel = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.35, metalness: 0.55 });
+            const matRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 });
+            const matWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 });
+            const matBlack = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+            const matSkin = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.75 });
+            const matBeard = new THREE.MeshStandardMaterial({ color: 0x1c120c, roughness: 0.9 });
+            const matPastor = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.55 });
+            const matPinia = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 });
+
+            // Cuerpo metálico del carrito de tacos
+            const cartBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.34, 0.36), matSteel);
+            cartBody.position.set(0, 0.25, 0);
+            cartBody.castShadow = true;
+            tacoGroup.add(cartBody);
+
+            // Rueditas negras del carrito
+            const whGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.05, 10);
+            whGeo.rotateX(Math.PI / 2);
+            const wh1 = new THREE.Mesh(whGeo, matBlack);
+            wh1.position.set(-0.20, 0.08, 0.19);
+            const wh2 = wh1.clone(); wh2.position.set(0.20, 0.08, 0.19);
+            const wh3 = wh1.clone(); wh3.position.set(-0.20, 0.08, -0.19);
+            const wh4 = wh1.clone(); wh4.position.set(0.20, 0.08, -0.19);
+            tacoGroup.add(wh1, wh2, wh3, wh4);
+
+            // 4 postecitos y toldo rayado rojo/blanco
+            for (const [px, pz] of [[-0.28, -0.15], [0.28, -0.15], [-0.28, 0.15], [0.28, 0.15]]) {
+              const post = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.44, 6), matSteel);
+              post.position.set(px, 0.62, pz);
+              tacoGroup.add(post);
+            }
+            for (let si = 0; si < 5; si++) {
+              const stripe = new THREE.Mesh(
+                new THREE.BoxGeometry(0.14, 0.04, 0.44),
+                si % 2 === 0 ? matRed : matWhite
+              );
+              stripe.position.set(-0.28 + si * 0.14, 0.85, 0);
+              stripe.castShadow = true;
+              tacoGroup.add(stripe);
+            }
+
+            // Trompo de pastor color naranja brillante + varilla + piña amarilla arriba!
+            const spit = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.38, 6), matSteel);
+            spit.position.set(-0.14, 0.58, 0);
+            tacoGroup.add(spit);
+
+            const trompo = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.045, 0.24, 12), matPastor);
+            trompo.position.set(-0.14, 0.57, 0);
+            trompo.castShadow = true;
+            tacoGroup.add(trompo);
+
+            const pinia = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.08, 0.045, 10), matPinia);
+            pinia.position.set(-0.14, 0.71, 0);
+            tacoGroup.add(pinia);
+
+            // Comal y mini tortillitas al lado del trompo
+            const comal = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.025, 12), matBlack);
+            comal.position.set(0.14, 0.43, 0);
+            tacoGroup.add(comal);
+
+            // Persona formada frente al carrito: gordito de barba y bigote, gorra negra y vestido de negro
+            const person = new THREE.Group();
+            // Piernas negras
+            const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.034, 0.18, 8), matBlack);
+            legL.position.set(-0.045, 0.09, 0);
+            const legR = legL.clone();
+            legR.position.x = 0.045;
+            person.add(legL, legR);
+
+            // Torso gordito vestido de negro
+            const belly = new THREE.Mesh(new THREE.SphereGeometry(0.125, 12, 10), matBlack);
+            belly.scale.set(1.08, 1.12, 1.05);
+            belly.position.set(0, 0.27, 0);
+            belly.castShadow = true;
+            person.add(belly);
+
+            // Bracitos vestidos de negro
+            const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.026, 0.16, 7), matBlack);
+            armL.position.set(-0.135, 0.27, 0.02);
+            armL.rotation.z = 0.28;
+            const armR = armL.clone();
+            armR.position.x = 0.135;
+            armR.rotation.z = -0.28;
+            person.add(armL, armR);
+
+            // Cabeza
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 10), matSkin);
+            head.position.set(0, 0.45, 0);
+            head.castShadow = true;
+            person.add(head);
+
+            // Barba y bigote oscuros bien marcados
+            const beard = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 8), matBeard);
+            beard.scale.set(1.02, 0.72, 0.92);
+            beard.position.set(0, 0.415, -0.028);
+            person.add(beard);
+
+            const mustache = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.022, 0.03), matBeard);
+            mustache.position.set(0, 0.442, -0.072);
+            person.add(mustache);
+
+            // Gorra negra + visera negra
+            const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.086, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), matBlack);
+            capDome.position.set(0, 0.468, 0);
+            const capVisor = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.016, 0.08), matBlack);
+            capVisor.position.set(0, 0.482, -0.075);
+            person.add(capDome, capVisor);
+
+            // Formado enfrente del carrito mirando hacia el trompo
+            person.position.set(0.02, 0, 0.38);
+            tacoGroup.add(person);
+
+            tacoGroup.position.set(tx, ty, tz);
+            tacoGroup.rotation.y = tacoSide > 0 ? -0.35 : 0.35;
+            courseGroup.add(tacoGroup);
+          }
         }
       }
     }
