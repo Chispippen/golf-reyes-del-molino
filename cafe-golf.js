@@ -762,6 +762,8 @@
   let courseDeers = [];   // Venados chiquitos del Molino (pasando cada 2 hoyos, corriendo cada 5 dejando marcas, y comiendo hierba)
   let courseTorero = null; // Torerito chiquitito con capote toreando cerca del green (Hoyos 7, 9, 12 y 14)
   let partyCart = null;    // Carrito de golf fiestero (blanco o negro) pasando 1 hoyo sí, 1 hoyo no con música y 3 amigos!
+  let courseSpectators = []; // Galería de espectadores esperando el tiro para aplaudir (Hoyos 1, 9 y 18)
+  let spectatorsClapUntil = 0;
   let deerTrackCount = 0;
   let cupPos = { x: 0, y: 0, z: 0 };
   let teePos = { x: 0, y: 0, z: 0 };
@@ -1040,6 +1042,8 @@
     courseDeers = [];
     courseTorero = null;
     partyCart = null;
+    courseSpectators = [];
+    spectatorsClapUntil = 0;
     deerTrackCount = 0;
     flagMesh = null;
 
@@ -3287,6 +3291,212 @@
       courseGroup.add(bevGroup);
     }
 
+    // ==================== 👏 GALERÍA DE ESPECTADORES ESPERANDO EL TIRO PARA APLAUDIR (HOYOS 1, 9 Y 18) ====================
+    if ([1, 9, 18].includes(meta.num)) {
+      const matWhiteCap = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
+      const matPantsSpec = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+      const matKhakiSpec = new THREE.MeshStandardMaterial({ color: 0xb08968, roughness: 0.85 });
+      const matGlasses = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.4 });
+      const matLens = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.55, roughness: 0.15 });
+
+      const makeClapSprite = () => {
+        const cc = document.createElement('canvas');
+        cc.width = 64;
+        cc.height = 64;
+        const cctx = cc.getContext('2d');
+        cctx.font = '46px Arial, sans-serif';
+        cctx.textAlign = 'center';
+        cctx.textBaseline = 'middle';
+        cctx.fillText('👏', 32, 34);
+        const cTex = new THREE.CanvasTexture(cc);
+        cTex.colorSpace = THREE.SRGBColorSpace;
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cTex, transparent: true, opacity: 0 }));
+        sp.scale.set(0.32, 0.32, 1);
+        return sp;
+      };
+
+      const specProfiles = [
+        // 1. Pelirroja con gorra blanca
+        {
+          skin: 0xfde2c8, hair: 0xd9480f, shirt: 0x16a34a, pants: matKhakiSpec,
+          whiteCap: true, redheadLong: true, glasses: false, scale: 1.0
+        },
+        // 2. Morenita con gorra blanca
+        {
+          skin: 0x8d5524, hair: 0x1c1917, shirt: 0xf59e0b, pants: matPantsSpec,
+          whiteCap: true, redheadLong: false, glasses: false, scale: 1.0
+        },
+        // 3. Viejita con lentes y gorra blanca
+        {
+          skin: 0xf1c8a8, hair: 0xe2e8f0, shirt: 0x6366f1, pants: matKhakiSpec,
+          whiteCap: true, redheadLong: false, elderlyHair: true, glasses: true, scale: 0.96
+        },
+        // 4. Muñequito chiquito 1
+        {
+          skin: 0xf1c27d, hair: 0x451a03, shirt: 0xef4444, pants: matPantsSpec,
+          whiteCap: false, redheadLong: false, glasses: false, scale: 0.78
+        },
+        // 5. Muñequito chiquito 2
+        {
+          skin: 0xd9a066, hair: 0x1e293b, shirt: 0x0ea5e9, pants: matKhakiSpec,
+          whiteCap: false, redheadLong: false, glasses: false, scale: 0.75
+        }
+      ];
+
+      // Posiciones seguras: alrededor del tee de salida en Hoyos 1 y 9, y esperando a un lado del green en Hoyo 18
+      let anchorX = teePos.x;
+      let anchorZ = teePos.z;
+      let offsets = [
+        [-1.55, 0.55],
+        [-0.95, 1.15],
+        [0.05, 1.35],
+        [0.98, 1.12],
+        [1.55, 0.52]
+      ];
+      if (meta.num === 9) {
+        // Evitar el carrito de tacos en Hoyo 9 dejando espacio abierto
+        offsets = [
+          [-1.70, 0.85],
+          [-0.95, 1.32],
+          [0.0, 1.45],
+          [0.95, 1.32],
+          [1.68, 0.75]
+        ];
+      } else if (meta.num === 18) {
+        anchorX = cupPos.x;
+        anchorZ = cupPos.z;
+        offsets = [
+          [2.10, -0.85],
+          [2.35, -0.25],
+          [2.42, 0.35],
+          [2.28, 0.95],
+          [1.98, 1.45]
+        ];
+      }
+
+      specProfiles.forEach((prof, si) => {
+        const sg = new THREE.Group();
+        const skinM = new THREE.MeshStandardMaterial({ color: prof.skin, roughness: 0.75 });
+        const hairM = new THREE.MeshStandardMaterial({ color: prof.hair, roughness: 0.85 });
+        const shirtM = new THREE.MeshStandardMaterial({ color: prof.shirt, roughness: 0.65 });
+
+        // Piernas
+        const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.024, 0.21, 7), prof.pants);
+        legL.position.set(-0.04, 0.105, 0);
+        const legR = legL.clone();
+        legR.position.x = 0.04;
+        sg.add(legL, legR);
+
+        // Torso
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.21, 9), shirtM);
+        torso.position.y = 0.30;
+        torso.castShadow = true;
+        sg.add(torso);
+
+        // Cabeza
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), skinM);
+        head.position.y = 0.465;
+        head.castShadow = true;
+        sg.add(head);
+
+        // Cabello característico (pelirroja con melena roja visible, canas en viejita, o pelito en muñequitos)
+        if (prof.redheadLong) {
+          const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.072, 9, 8), hairM);
+          hairBack.scale.set(1.06, 1.12, 0.92);
+          hairBack.position.set(0, 0.455, -0.028);
+          const hairL = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.095, 0.055), hairM);
+          hairL.position.set(-0.065, 0.435, -0.005);
+          const hairR = hairL.clone();
+          hairR.position.x = 0.065;
+          sg.add(hairBack, hairL, hairR);
+        } else if (prof.elderlyHair) {
+          // Canitas blancas/grises a los lados y atrás (moño de viejita)
+          const bun = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 7), hairM);
+          bun.position.set(0, 0.455, -0.072);
+          const sideL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 7, 6), hairM);
+          sideL.position.set(-0.058, 0.458, -0.01);
+          const sideR = sideL.clone();
+          sideR.position.x = 0.058;
+          sg.add(bun, sideL, sideR);
+        } else {
+          const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.070, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.58), hairM);
+          hairCap.position.y = 0.472;
+          sg.add(hairCap);
+        }
+
+        // Gorra BLANCA con visera blanca para las 3 personas indicadas
+        if (prof.whiteCap) {
+          const capDom = new THREE.Mesh(new THREE.SphereGeometry(0.074, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.54), matWhiteCap);
+          capDom.position.y = 0.482;
+          const capVis = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.016, 0.078), matWhiteCap);
+          capVis.position.set(0, 0.492, 0.068);
+          sg.add(capDom, capVis);
+        }
+
+        // Lentes bien visibles para la persona viejita
+        if (prof.glasses) {
+          const rimGeo = new THREE.TorusGeometry(0.022, 0.0055, 6, 12);
+          const rimL = new THREE.Mesh(rimGeo, matGlasses);
+          rimL.position.set(-0.026, 0.466, 0.067);
+          const rimR = rimL.clone();
+          rimR.position.x = 0.026;
+          const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.006, 0.006), matGlasses);
+          bridge.position.set(0, 0.468, 0.067);
+          const lensGeo = new THREE.CircleGeometry(0.019, 10);
+          const lensL = new THREE.Mesh(lensGeo, matLens);
+          lensL.position.set(-0.026, 0.466, 0.066);
+          const lensR = lensL.clone();
+          lensR.position.x = 0.026;
+          sg.add(rimL, rimR, bridge, lensL, lensR);
+        }
+
+        // Brazos articulados para aplaudir al momento del tiro
+        const armGeoS = new THREE.CylinderGeometry(0.018, 0.016, 0.16, 7);
+        const armLPivot = new THREE.Group();
+        armLPivot.position.set(-0.085, 0.36, 0.01);
+        const armLMesh = new THREE.Mesh(armGeoS, shirtM);
+        armLMesh.position.set(0, -0.065, 0);
+        const handL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 7, 6), skinM);
+        handL.position.set(0, -0.145, 0);
+        armLPivot.add(armLMesh, handL);
+
+        const armRPivot = new THREE.Group();
+        armRPivot.position.set(0.085, 0.36, 0.01);
+        const armRMesh = new THREE.Mesh(armGeoS, shirtM);
+        armRMesh.position.set(0, -0.065, 0);
+        const handR = new THREE.Mesh(new THREE.SphereGeometry(0.022, 7, 6), skinM);
+        handR.position.set(0, -0.145, 0);
+        armRPivot.add(armRMesh, handR);
+
+        sg.add(armLPivot, armRPivot);
+
+        // Sprite sutil de aplausos 👏 que aparece mientras aplauden
+        const clapSprite = makeClapSprite();
+        clapSprite.position.set(0, 0.78, 0);
+        sg.add(clapSprite);
+
+        sg.scale.setScalar(prof.scale);
+
+        const [ox, oz] = offsets[si];
+        const sx = anchorX + ox;
+        const sz = anchorZ + oz;
+        const sy = Math.max(0.02, getContinuousHeight(sx, sz));
+        sg.position.set(sx, sy, sz);
+        // Mirando hacia el tee (Hoyos 1 y 9) o hacia la bandera del green (Hoyo 18)
+        sg.rotation.y = Math.atan2(anchorX - sx, anchorZ - sz);
+        courseGroup.add(sg);
+
+        courseSpectators.push({
+          group: sg,
+          armL: armLPivot,
+          armR: armRPivot,
+          clapSprite,
+          baseY: sy,
+          phase: si * 0.9
+        });
+      });
+    }
+
     scene.add(courseGroup);
   }
 
@@ -3641,6 +3851,7 @@
     ball.vy = prof.loft * (0.45 + 0.55 * power);
     ball.inAir = prof.loft > 0.01 && power > 0.14;
     ball.moving = true;
+    spectatorsClapUntil = clockTime + 4.8;
 
     holeStrokes++;
     strokesNumEl.textContent = String(holeStrokes);
@@ -3875,6 +4086,33 @@
       car.z += car.speed;
       if (car.z > car.maxZ) car.z = car.minZ;
       car.mesh.position.z = car.z;
+    }
+
+    // Animar galería de espectadores esperando el tiro y aplaudiendo al momento del golpe (Hoyos 1, 9 y 18)
+    if (courseSpectators.length > 0) {
+      const isClapping = ball.moving || clockTime < spectatorsClapUntil;
+      for (const sp of courseSpectators) {
+        if (isClapping) {
+          const clapCycle = Math.sin(clockTime * 19 + sp.phase);
+          const clapClose = (clapCycle + 1) * 0.5; // 0 abierto .. 1 palmas juntas
+          // Brazos al frente aplaudiendo con entusiasmo
+          sp.armL.rotation.x = -1.35;
+          sp.armR.rotation.x = -1.35;
+          sp.armL.rotation.z = 0.08 + clapClose * 0.42;
+          sp.armR.rotation.z = -0.08 - clapClose * 0.42;
+          sp.group.position.y = sp.baseY + Math.abs(Math.sin(clockTime * 9 + sp.phase)) * 0.05;
+          sp.clapSprite.material.opacity = 0.65 + 0.35 * clapClose;
+          sp.clapSprite.position.y = 0.78 + clapClose * 0.10;
+        } else {
+          // Esperando atentos el tiro con respiración/movimiento suave
+          sp.armL.rotation.x += (0 - sp.armL.rotation.x) * 0.12;
+          sp.armR.rotation.x += (0 - sp.armR.rotation.x) * 0.12;
+          sp.armL.rotation.z += (0.06 - sp.armL.rotation.z) * 0.12;
+          sp.armR.rotation.z += (-0.06 - sp.armR.rotation.z) * 0.12;
+          sp.group.position.y = sp.baseY + Math.sin(clockTime * 2.2 + sp.phase) * 0.008;
+          sp.clapSprite.material.opacity *= 0.85;
+        }
+      }
     }
 
     // Animar puntitos amarillos muy tenues en el green fluyendo suavemente hacia la caída
