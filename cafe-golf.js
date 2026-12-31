@@ -164,15 +164,15 @@
       ]
     },
     {
-      // Hoyo 8 (Par 3 · 185 yds): Par 3 cruzando un río más angosto ('W') antes del green grande de 2 pisos ('Q' + 'P')
+      // Hoyo 8 (Par 3 · 185 yds): Par 3 cruzando un río angosto ('W') antes del green de 2 pisos más compacto ('Q' + 'P')
+      // con trampa de arena pegada del lado izquierdo del green
       num: 8, par: 3, yards: 185, si: 5, zone: 'Par 3 · Río y Green 2 Pisos',
       twoTierGreen: true,
       grid: [
-        '.GQQQQQGG.',
-        '.GQQQQQGG.',
-        '.GPPPPPGG.',
-        '.GPPPPPGG.',
-        '.GPPPPPGG.',
+        '.GGQQQGGG.',
+        '.SSQQQGGG.',
+        '.SSPPPGGG.',
+        '.SSPPPGGG.',
         'WWWWWWWWWW',
         '.GG1111GG.',
         '.GGGGGGGG.',
