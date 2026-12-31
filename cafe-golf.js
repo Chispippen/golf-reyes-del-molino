@@ -2000,9 +2000,10 @@
           return;
         }
         if (Math.abs(ball.vy) > 0.045 && tile.type !== 'S') {
-          ball.vy = -ball.vy * 0.40;
-          ball.vx *= 0.78;
-          ball.vz *= 0.78;
+          ball.vy = -ball.vy * (tile.type === 'P' ? 0.28 : 0.40);
+          const bounceDrag = tile.type === 'P' ? 0.60 : 0.78;
+          ball.vx *= bounceDrag;
+          ball.vz *= bounceDrag;
         } else {
           ball.vy = 0;
           ball.inAir = false;
@@ -2010,6 +2011,10 @@
             ball.vx *= 0.25;
             ball.vz *= 0.25;
             spawn3DParticles(ball.x, ball.y, ball.z, 0xf4df8c, 8);
+          } else if (tile.type === 'P') {
+            // Al caer en el green frena suavemente (backspin / mordida en el green)
+            ball.vx *= 0.65;
+            ball.vz *= 0.65;
           }
         }
       }
@@ -2030,8 +2035,8 @@
         const slopeX = (hx1 - hx0) / (2 * eps);
         const slopeZ = (hz1 - hz0) / (2 * eps);
         slopeMag = Math.hypot(slopeX, slopeZ);
-        // Pendientes bien marcadas: bajadas aceleran la bola, rough inclinado regresa al fairway y greens tienen caída real
-        const slopeGain = tile.type === 'E' ? 0.0145 : tile.type === 'P' ? 0.0068 : 0.0095;
+        // En el green la pendiente es muy sutil (desvía ligeramente sin devolver la bola a la trampa!)
+        const slopeGain = tile.type === 'E' ? 0.0145 : tile.type === 'P' ? 0.0018 : 0.0095;
         ball.vx -= slopeX * slopeGain * dt;
         ball.vz -= slopeZ * slopeGain * dt;
       }
@@ -2058,14 +2063,17 @@
       if (tile.type === 'S') fric = 0.85;
       else if (tile.type === 'R') fric = 0.915;
       else if (tile.type === 'E') fric = 0.955; // Rough en declive permite rodar con claridad hacia el fairway
-      else if (tile.type === 'P') fric = 0.976;
+      else if (tile.type === 'P') fric = 0.922; // Dentro del green frena más rápido y con trayectoria corta y controlada
       const fricDt = Math.pow(fric, dt);
       ball.vx *= fricDt;
       ball.vz *= fricDt;
 
-      // Solo se detiene si ya frenó Y no está en una bajada pronunciada (sigue cayendo hasta el fondo de la bajada!)
+      // En el green se detiene limpio al bajar velocidad (ya no se regresa a la trampa!); en bajadas del fairway sigue rodando hasta el fondo
       const curSpd = Math.hypot(ball.vx, ball.vz);
-      if (curSpd < 0.0042 && slopeMag < 0.14) {
+      const shouldStop =
+        (tile.type === 'P' && curSpd < 0.0095) ||
+        (tile.type !== 'P' && curSpd < 0.0052 && slopeMag < 0.16);
+      if (shouldStop) {
         ball.vx = 0;
         ball.vz = 0;
         ball.moving = false;
