@@ -87,12 +87,13 @@ html, body {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 390px;
-  margin: auto 0;
+  max-width: 410px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+  padding-bottom: 16px;
 }
 
 .cover-brand {
@@ -101,16 +102,16 @@ html, body {
 }
 
 .cover-emblem {
-  width: 66px;
-  height: 66px;
-  border-radius: 18px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(226, 194, 117, 0.45);
-  margin-bottom: 8px;
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(226, 194, 117, 0.45);
+  margin-bottom: 6px;
 }
 
 .cover-kicker {
-  margin: 0 0 4px;
-  font-size: 10.5px;
+  margin: 0 0 3px;
+  font-size: 10px;
   letter-spacing: 0.2em;
   font-weight: 700;
   color: var(--gold-400);
@@ -119,15 +120,15 @@ html, body {
 .cover-title {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 27px;
-  line-height: 1.1;
+  font-size: 25px;
+  line-height: 1.08;
   font-weight: 700;
   text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
 }
 
 .cover-tagline {
-  margin: 8px 0 0;
-  font-size: 13px;
+  margin: 4px 0 0;
+  font-size: 12px;
   color: #d6ede0;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
@@ -135,13 +136,13 @@ html, body {
 .games-menu {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 4px;
+  gap: 7px;
+  margin-top: 2px;
 }
 
 .games-menu-label {
   margin: 0;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -151,11 +152,28 @@ html, body {
 .btn-game-main {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   text-align: left;
-  padding: 13px 15px;
-  border-radius: 15px;
+  padding: 10px 13px;
+  border-radius: 13px;
+}
+
+@media (min-width: 640px) {
+  .cover-content {
+    max-width: 560px;
+  }
+  .games-menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .games-menu-label {
+    grid-column: 1 / -1;
+  }
+  #btn-game-chips {
+    grid-column: 1 / -1;
+  }
 }
 
 .btn-skins-main {
@@ -247,16 +265,16 @@ html, body {
 
 .cover-card {
   width: 100%;
-  background: rgba(8, 35, 23, 0.78);
+  background: rgba(8, 35, 23, 0.80);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 22px;
-  padding: 22px 20px 18px;
+  border-radius: 20px;
+  padding: 15px 16px 14px;
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 9px;
 }
 
 .cover-register-fields {
