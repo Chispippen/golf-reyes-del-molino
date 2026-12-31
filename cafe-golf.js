@@ -1745,56 +1745,49 @@
             courseGroup.add(tacoGroup);
           }
 
-          // Letrero pequeño oficial de patrocinadores a un lado de cada salida con todos los nombres de los globos (legible en chiquito!)
+          // Letrero pequeño oficial a un lado de cada salida con 1 marca/patrocinador ALEATORIO súper legible por hoyo
           const spx = x + sideSign * 0.96;
           const spz = z - 0.56;
           const spy = getContinuousHeight(spx, spz);
+
+          const sponsorEntries = [
+            { text: 'EL MOLINO', bg: '#facc15', color: '#0f172a', border: '#b45309' },
+            { text: "chula's", bg: '#111827', color: '#ffffff', border: '#f59e0b' },
+            { text: 'seddutti', bg: '#dc2626', color: '#ffffff', border: '#991b1b' },
+            { text: 'AGAZUL', bg: '#1d4ed8', color: '#ffffff', border: '#1e3a8a' },
+            { text: 'Selecta imprenta', bg: '#ffffff', color: '#0f172a', border: '#1e293b' },
+            { text: 'Castores', bg: '#ffffff', color: '#111827', border: '#dc2626' },
+            { text: 'Green Roads', bg: '#ffffff', color: '#15803d', border: '#15803d' },
+            { text: 'Express MG', bg: '#ffffff', color: '#7f1d1d', border: '#7f1d1d' },
+            { text: 'WOKI TOKEE', bg: '#ffffff', color: '#d9534f', border: '#d9534f' },
+            { text: 'Club León', bg: '#15803d', color: '#ffffff', border: '#14532d' },
+            { text: 'crescere tu crédito', bg: '#f97316', color: '#111827', border: '#c2410c' },
+            { text: 'Chukapital', bg: '#111827', color: '#0f172a', border: '#ffffff', whiteBox: true },
+            { text: 'Visconti', bg: '#ffffff', color: '#6b3e26', border: '#6b3e26' }
+          ];
+          const pickedSponsor = sponsorEntries[Math.floor(Math.random() * sponsorEntries.length)];
 
           const spCanvas = document.createElement('canvas');
           spCanvas.width = 512;
           spCanvas.height = 256;
           const spCtx = spCanvas.getContext('2d');
-          spCtx.fillStyle = '#ffffff';
+          spCtx.fillStyle = pickedSponsor.bg;
           spCtx.fillRect(0, 0, 512, 256);
-          spCtx.fillStyle = '#0b3d28';
-          spCtx.fillRect(0, 0, 512, 40);
-          spCtx.strokeStyle = '#d97706';
-          spCtx.lineWidth = 8;
-          spCtx.strokeRect(4, 4, 504, 248);
+          spCtx.strokeStyle = pickedSponsor.border;
+          spCtx.lineWidth = 14;
+          spCtx.strokeRect(7, 7, 498, 242);
 
-          spCtx.fillStyle = '#fef08a';
-          spCtx.font = 'bold 22px Arial, sans-serif';
+          if (pickedSponsor.whiteBox) {
+            spCtx.fillStyle = '#ffffff';
+            spCtx.fillRect(36, 54, 440, 148);
+          }
+
+          spCtx.fillStyle = pickedSponsor.color;
           spCtx.textAlign = 'center';
           spCtx.textBaseline = 'middle';
-          spCtx.fillText('EL MOLINO · PATROCINADORES', 256, 21);
-
-          const sponsorEntries = [
-            { text: "chula's", color: '#111827' },
-            { text: 'seddutti', color: '#dc2626' },
-            { text: 'AGAZUL', color: '#1d4ed8' },
-            { text: 'Selecta imprenta', color: '#0f172a' },
-            { text: 'Castores', color: '#111827' },
-            { text: 'Green Roads', color: '#15803d' },
-            { text: 'Express MG', color: '#7f1d1d' },
-            { text: 'WOKI TOKEE', color: '#d9534f' },
-            { text: 'Club León', color: '#15803d' },
-            { text: 'crescere tu crédito', color: '#ea580c' },
-            { text: 'Chukapital', color: '#0f172a' },
-            { text: 'Visconti', color: '#6b3e26' }
-          ];
-
-          const colsS = 3;
-          const colW = 480 / colsS;
-          const rowH = 48;
-          sponsorEntries.forEach((item, si) => {
-            const col = si % colsS;
-            const row = Math.floor(si / colsS);
-            const cx = 16 + col * colW + colW / 2;
-            const cy = 66 + row * rowH;
-            spCtx.fillStyle = item.color;
-            spCtx.font = `bold ${item.text.length > 13 ? 17 : 21}px Arial, sans-serif`;
-            spCtx.fillText(item.text, cx, cy);
-          });
+          const spFontSize = pickedSponsor.text.length > 15 ? 50 : pickedSponsor.text.length > 10 ? 64 : 84;
+          spCtx.font = `900 ${spFontSize}px Arial, sans-serif`;
+          spCtx.fillText(pickedSponsor.text, 256, 130, 440);
 
           const spTex = new THREE.CanvasTexture(spCanvas);
           spTex.colorSpace = THREE.SRGBColorSpace;
