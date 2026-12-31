@@ -2804,10 +2804,10 @@
       fctx.fillRect(0, 0, 512, 16);
       fctx.fillRect(0, 112, 512, 16);
       fctx.fillStyle = '#0f172a';
-      fctx.font = 'bold 64px Arial, sans-serif';
+      fctx.font = 'bold 68px Arial, sans-serif';
       fctx.textAlign = 'center';
       fctx.textBaseline = 'middle';
-      fctx.fillText('Marco ✌️', 256, 66);
+      fctx.fillText('Marco ✌️', 256, 62);
       const fTex = new THREE.CanvasTexture(fCanvas);
       fTex.colorSpace = THREE.SRGBColorSpace;
       const matFuseSide = new THREE.MeshBasicMaterial({ map: fTex });
@@ -2840,11 +2840,11 @@
       cockpit.position.set(0.32, 0.38, 0);
       planeGroup.add(cockpit);
 
-      // Alas principales y ala trasera horizontal
+      // Alas principales en la PARTE INFERIOR del fuselaje para que "Marco ✌️" se lea 100% despejado
       const wing = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.07, 3.1), matPlaneWhite);
-      wing.position.set(0.18, 0.04, 0);
+      wing.position.set(0.18, -0.26, 0);
       const tailH = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 1.25), matPlaneBlue);
-      tailH.position.set(-1.12, 0.14, 0);
+      tailH.position.set(-1.12, -0.18, 0);
       planeGroup.add(wing, tailH);
 
       // Dibujito simpático de la cara de un CASTOR directamente pintado en el ALA TRASERA VERTICAL del avión!
@@ -2905,11 +2905,11 @@
       tailV.position.set(-1.12, 0.62, 0);
       planeGroup.add(tailV);
 
-      // Avión pasando MUCHO MÁS BAJO (y: 2.9) y MUY LENTO (vx: 0.0075) en Hoyos 3, 9 y 13
-      planeGroup.scale.setScalar(1.22);
-      planeGroup.position.set(-10, 2.9, -1.6);
+      // Avión más chiquito (0.85), alas abajo y pasando un poco más abajo (y: 2.05) y muy lento en Hoyos 3, 9 y 13
+      planeGroup.scale.setScalar(0.85);
+      planeGroup.position.set(-10, 2.05, -1.6);
       courseGroup.add(planeGroup);
-      skyPlane = { mesh: planeGroup, prop: propGroup, x: -10, baseY: 2.9, z: -1.6, vx: 0.0075 };
+      skyPlane = { mesh: planeGroup, prop: propGroup, x: -10, baseY: 2.05, z: -1.6, vx: 0.0075 };
     }
 
     // ==================== ⛳ HOYO 8: CARRITO DE GOLF PARA 8 PERSONAS + LLANTA DE PIEDRA A LA IZQUIERDA DEL GREEN ====================
@@ -4034,7 +4034,7 @@
     if (skyPlane) {
       skyPlane.x += skyPlane.vx;
       if (skyPlane.x > 24) skyPlane.x = -22;
-      skyPlane.mesh.position.set(skyPlane.x, skyPlane.baseY + Math.sin(clockTime * 1.6) * 0.24, skyPlane.z);
+      skyPlane.mesh.position.set(skyPlane.x, skyPlane.baseY + Math.sin(clockTime * 1.6) * 0.16, skyPlane.z);
       skyPlane.prop.rotation.x += 0.55;
     }
 
