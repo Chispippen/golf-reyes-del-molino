@@ -1630,22 +1630,34 @@
       bc.width = 512;
       bc.height = 256;
       const bctx = bc.getContext('2d');
-      if (cfg.isElMolino) {
-        bctx.fillStyle = '#facc15'; // Amarillo brillante
+      if (cfg.label) {
+        bctx.fillStyle = cfg.bg;
         bctx.fillRect(0, 0, 512, 256);
-        // Franjas decorativas verdes y doradas
-        bctx.fillStyle = '#14532d';
-        bctx.fillRect(0, 88, 512, 76);
-        bctx.fillStyle = '#fde047';
-        bctx.fillRect(0, 82, 512, 6);
-        bctx.fillRect(0, 164, 512, 6);
-        // Texto "EL MOLINO" en ambos lados del globo
-        bctx.fillStyle = '#ffffff';
-        bctx.font = 'bold 42px Arial, sans-serif';
+        if (cfg.band) {
+          bctx.fillStyle = cfg.band;
+          bctx.fillRect(0, 86, 512, 80);
+        }
+        if (cfg.trim) {
+          bctx.fillStyle = cfg.trim;
+          bctx.fillRect(0, 80, 512, 6);
+          bctx.fillRect(0, 166, 512, 6);
+        }
+        bctx.fillStyle = cfg.fg;
         bctx.textAlign = 'center';
         bctx.textBaseline = 'middle';
-        bctx.fillText('EL MOLINO', 128, 128);
-        bctx.fillText('EL MOLINO', 384, 128);
+        if (cfg.label2) {
+          // Dos líneas limpias (ej. "Selecta" / "imprenta")
+          bctx.font = 'bold 34px Arial, sans-serif';
+          bctx.fillText(cfg.label, 128, 110);
+          bctx.fillText(cfg.label, 384, 110);
+          bctx.font = 'bold 28px Arial, sans-serif';
+          bctx.fillText(cfg.label2, 128, 146);
+          bctx.fillText(cfg.label2, 384, 146);
+        } else {
+          bctx.font = `bold ${cfg.fontSize || 42}px Arial, sans-serif`;
+          bctx.fillText(cfg.label, 128, 128);
+          bctx.fillText(cfg.label, 384, 128);
+        }
       } else {
         const stripes = cfg.colors;
         const sw = 512 / (stripes.length * 2);
@@ -1662,12 +1674,24 @@
       return bTex;
     }
 
+    // Pool de globos especiales que aparecen de repente / aleatoriamente en cada hoyo
+    const specialBalloons = [
+      { bg: '#111827', band: '#000000', trim: '#e5e7eb', fg: '#ffffff', label: "chula's", fontSize: 44 },
+      { bg: '#dc2626', band: '#b91c1c', trim: '#fecaca', fg: '#ffffff', label: 'seddutti', fontSize: 40 },
+      { bg: '#1d4ed8', band: '#1e40af', trim: '#93c5fd', fg: '#ffffff', label: 'AGAZUL', fontSize: 42 },
+      { bg: '#f8fafc', band: '#ffffff', trim: '#1e293b', fg: '#0f172a', label: 'Selecta', label2: 'imprenta' }
+    ];
+    // Barajar aleatoriamente y elegir 2 globos especiales al azar en este hoyo
+    const shuffledSpecials = [...specialBalloons].sort(() => Math.random() - 0.5);
+    const sp1 = shuffledSpecials[0];
+    const sp2 = shuffledSpecials[1];
+
     const balloonConfigs = [
-      { isElMolino: true, x: -11, y: 8.4, z: -13, vx: 0.015, vz: 0.006, scale: 1.15 },
-      { colors: ['#ef4444', '#facc15', '#22c55e', '#3b82f6'], x: 13, y: 9.8, z: -15, vx: -0.012, vz: 0.005, scale: 1.0 },
-      { colors: ['#f97316', '#ffffff', '#0ea5e9'], x: -15, y: 7.4, z: -4, vx: 0.011, vz: -0.004, scale: 0.92 },
-      { colors: ['#a855f7', '#ec4899', '#14b8a6', '#fde047'], x: 14, y: 8.9, z: 3, vx: -0.010, vz: -0.006, scale: 0.95 },
-      { colors: ['#16a34a', '#ffffff', '#dc2626'], x: 2, y: 10.6, z: -18, vx: 0.009, vz: 0.003, scale: 1.05 }
+      { bg: '#facc15', band: '#14532d', trim: '#fde047', fg: '#ffffff', label: 'EL MOLINO', fontSize: 38, x: -11, y: 8.4, z: -13, vx: 0.015, vz: 0.006, scale: 1.15 },
+      { ...sp1, x: 13, y: 9.2, z: -14, vx: -0.013, vz: 0.005, scale: 1.12 },
+      { ...sp2, x: -15, y: 7.8, z: -3, vx: 0.012, vz: -0.004, scale: 1.08 },
+      { colors: ['#ef4444', '#facc15', '#22c55e', '#3b82f6'], x: 14, y: 8.9, z: 3, vx: -0.010, vz: -0.006, scale: 0.95 },
+      { colors: ['#a855f7', '#ec4899', '#14b8a6', '#fde047'], x: 2, y: 10.6, z: -18, vx: 0.009, vz: 0.003, scale: 1.02 }
     ];
 
     const matBasket = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
