@@ -1690,20 +1690,25 @@
       { bg: '#111827', band: '#000000', trim: '#e5e7eb', fg: '#ffffff', label: "chula's", fontSize: 44 },
       { bg: '#dc2626', band: '#b91c1c', trim: '#fecaca', fg: '#ffffff', label: 'seddutti', fontSize: 40 },
       { bg: '#1d4ed8', band: '#1e40af', trim: '#93c5fd', fg: '#ffffff', label: 'AGAZUL', fontSize: 42 },
-      { bg: '#f8fafc', band: '#ffffff', trim: '#1e293b', fg: '#0f172a', label: 'Selecta', label2: 'imprenta' }
+      { bg: '#f8fafc', band: '#ffffff', trim: '#1e293b', fg: '#0f172a', label: 'Selecta', label2: 'imprenta' },
+      { bg: '#f8fafc', band: '#ffffff', trim: '#111827', fg: '#0f172a', label: 'Castores', fontSize: 40 },
+      { bg: '#f8fafc', band: '#ffffff', trim: '#15803d', fg: '#15803d', label: 'Green', label2: 'Todas' },
+      { bg: '#f8fafc', band: '#ffffff', trim: '#7f1d1d', fg: '#7f1d1d', label: 'Express', label2: 'MG' },
+      { bg: '#f8fafc', band: '#ffffff', trim: '#e05a5a', fg: '#d9534f', label: 'WOKI', label2: 'TOKEE' }
     ];
     // Barajar aleatoriamente y elegir globos especiales al azar en este hoyo (más chicos, volando mucho más bajo y cruzando el campo!)
     const shuffledSpecials = [...specialBalloons].sort(() => Math.random() - 0.5);
     const sp1 = shuffledSpecials[0];
     const sp2 = shuffledSpecials[1];
-    const spLand = shuffledSpecials[2];
+    const sp3 = shuffledSpecials[2];
+    const spLand = shuffledSpecials[3];
 
     const balloonConfigs = [
       { bg: '#facc15', band: '#14532d', trim: '#fde047', fg: '#ffffff', label: 'EL MOLINO', fontSize: 38, x: -8, y: 3.1, z: -5, vx: 0.018, vz: 0.005, scale: 0.64 },
       { ...sp1, x: 9, y: 2.6, z: -1, vx: -0.016, vz: 0.004, scale: 0.62 },
       { ...sp2, x: -10, y: 3.7, z: 4, vx: 0.015, vz: -0.005, scale: 0.60 },
-      { colors: ['#ef4444', '#facc15', '#22c55e', '#3b82f6'], x: 7, y: 4.3, z: -9, vx: -0.012, vz: 0.006, scale: 0.56 },
-      { colors: ['#a855f7', '#ec4899', '#14b8a6', '#fde047'], x: -3, y: 3.4, z: -11, vx: 0.011, vz: 0.007, scale: 0.58 }
+      { ...sp3, x: 7, y: 4.3, z: -9, vx: -0.012, vz: 0.006, scale: 0.60 },
+      { colors: ['#ef4444', '#facc15', '#22c55e', '#3b82f6'], x: -3, y: 3.4, z: -11, vx: 0.011, vz: 0.007, scale: 0.58 }
     ];
 
     const matBasket = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
