@@ -122,24 +122,25 @@
       ]
     },
     {
-      // Hoyo 6 (Par 4 · 435 yds): Fairway muy angosto, río angosto ('W') por TODA la izq.,
-      // rough derecho en declive ('E') que regresa la bola, green más grande con trampas solo a la derecha
-      num: 6, par: 4, yards: 435, si: 7, zone: 'Par 4 · Río Izq. y Declive Der.',
+      // Hoyo 6 (Par 4 · 435 yds): Río pasando por toda la izq. ('WW'), al principio a la der. edificio BLANCO alto alto
+      // y después edificio CAFÉ (ambos con ventanas y balcones), y declive continuo de derecha a izquierda a partir de los edificios
+      num: 6, par: 4, yards: 435, si: 7, zone: 'Par 4 · Edificios Der., Río Izq. y Declive',
       grid: [
-        '.WGPPPPSS..',
-        '.WGPPPPSS..',
-        '.WGPPPPSS..',
-        '.WGG1GGEE..',
-        '.WGG1GEEE..',
-        '.WG1GGEEE..',
-        '.WG1GGEEE..',
-        '.WGG1GEEE..',
-        '.WG1GGEEE..',
-        '.WG1GGEEE..',
-        '.WGG1GEE...',
-        '.WGGGGGG...',
-        '.WGGBGGG...',
-        '.WGGGGGG...'
+        'WWPPPPSS',
+        'WWPPPPSS',
+        'WWPPPPSS',
+        'WWGGGGEE',
+        'WWGGGGEE',
+        'WWGGGGEE',
+        'WWGGGGEE',
+        'WWGGGGE.',
+        'WWGGGGE.',
+        'WWGGGGE.',
+        'WWGGGGE.',
+        'WWGGGGE.',
+        'WWGGGGE.',
+        'WWGGBGG.',
+        'WWGGGGG.'
       ]
     },
     {
@@ -737,13 +738,15 @@
     const dirZ = dz / dist;
 
     // Ángulo exacto detrás de la bola apuntando directo hacia la bandera
+    const isHole6Tee = withIntroOffset && EL_MOLINO_3D_HOLES[currentHoleIdx] && EL_MOLINO_3D_HOLES[currentHoleIdx].num === 6;
+    const extraRad = isHole6Tee ? 2.8 : 0;
     const targetAz = Math.atan2(ball.z - cupPos.z, ball.x - cupPos.x);
     const targetPol = dist < 5.5 ? 0.96 : 1.06;
-    const targetRad = Math.max(9.8, Math.min(23.5, dist * 1.1 + 7.2));
+    const targetRad = Math.max(9.8, Math.min(23.5 + extraRad, dist * 1.1 + 7.2 + extraRad));
 
     const lookAhead = Math.min(dist * 0.36, 4.0);
     desiredTarget = {
-      x: ball.x + dirX * lookAhead,
+      x: isHole6Tee ? (ball.x + dirX * lookAhead) * 0.45 : ball.x + dirX * lookAhead,
       y: Math.max(0.25, ball.y + 0.15),
       z: ball.z + dirZ * lookAhead
     };
@@ -805,6 +808,8 @@
   let teePos = { x: 0, y: 0, z: 0 };
   let treeObstacles = [];
   let rockObstacles = [];
+  let buildingObstacles = []; // Edificios residenciales 3D a la derecha del Hoyo 6 (blanco alto alto + café)
+  let riverFlowStreaks = [];  // Corriente animada de agua y espuma en el río izquierdo
   let leftCanyonWall = null; // Pared rocosa espectacular tipo cañón a la izquierda del Hoyo 18 (rebota hacia la derecha)
 
   let ball = {
@@ -984,6 +989,7 @@
         // Green con desniveles naturales en TODOS los hoyos (+ pisos 'Q'/'Z' en greens multi-piso)
         const gWave = (Math.sin(vr * 1.15 + vc * 0.95 + currentHoleIdx * 1.7) * 0.11 +
           Math.cos(vr * 0.75 - vc * 1.1 + currentHoleIdx * 1.1) * 0.07) * (currentWavyGreen ? 1.45 : 1.0);
+        const isHole6 = EL_MOLINO_3D_HOLES[currentHoleIdx] && EL_MOLINO_3D_HOLES[currentHoleIdx].num === 6;
         if (touchesZ && touchesQ) {
           row.push(currentGreenElev + 0.61 + gWave * 0.5);
         } else if (touchesZ) {
@@ -994,6 +1000,25 @@
           row.push(currentGreenElev + 0.42 + gWave * 0.65);
         } else if (touchesP) {
           row.push(currentGreenElev + gWave);
+        } else if (isHole6) {
+          // Hoyo 6: Declive continuo de derecha (edificios, vc alto) a izquierda (río, vc=2) a partir de los edificios
+          const hByCol = [0.0, 0.0, 0.02, 0.11, 0.22, 0.46, 0.84, 1.38, 1.94];
+          const crossH = hByCol[Math.min(hByCol.length - 1, vc)];
+          if (vr >= 13) {
+            // Salida plana alrededor del tee 'B' para que la bola repose firme, subiendo solo en la base derecha del edificio blanco
+            row.push(vc >= 6 ? crossH * (vr === 13 ? 0.88 : 0.60) : 0.0);
+          } else if (vr === 12) {
+            // Inicio de los edificios: comienza a inclinarse de derecha a izquierda
+            row.push(crossH * (vc >= 6 ? 1.0 : 0.65));
+          } else if (vr >= 5 && vr <= 11) {
+            // Zona completa a partir de los edificios y todo el fairway: declive franco de derecha a izquierda
+            row.push(crossH);
+          } else if (vr === 4) {
+            // Transición suave llegando al green
+            row.push(crossH * 0.62);
+          } else {
+            row.push(count === 0 ? 0 : sum / count);
+          }
         } else {
           row.push(count === 0 ? 0 : sum / count);
         }
@@ -1069,6 +1094,8 @@
     courseGroup = new THREE.Group();
     treeObstacles = [];
     rockObstacles = [];
+    buildingObstacles = [];
+    riverFlowStreaks = [];
     leftCanyonWall = null;
     sandCenters = [];
     edgeRoughSet = new Set();
@@ -1396,6 +1423,26 @@
                 speed: Math.min(0.014, 0.0035 + sMag * 0.026)
               });
             }
+          }
+        }
+
+        // En Hoyo 6, puntitos muy sutiles en el fairway a partir de los edificios indicando el declive de derecha a izquierda
+        if (meta.num === 6 && r >= 3 && r <= 11 && c >= 3 && c <= 6) {
+          const dotGeoF = new THREE.SphereGeometry(0.032, 6, 6);
+          const dotMatF = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.30 });
+          for (let k = 0; k < 2; k++) {
+            const dm = new THREE.Mesh(dotGeoF, dotMatF);
+            courseGroup.add(dm);
+            const laneZ = (k - 0.5) * (TILE_SIZE * 0.44);
+            greenSlopeDots.push({
+              mesh: dm,
+              cx: x,
+              cz: z + laneZ,
+              dirX: -1,
+              dirZ: 0,
+              phase: (k * 0.5 + r * 0.19 + c * 0.27) % 1,
+              speed: 0.0095
+            });
           }
         }
 
@@ -2415,7 +2462,7 @@
           const nearCup = Math.hypot(w.x - cupPos.x, w.z - cupPos.z) < 3.6;
           if (nearTee || nearCup) continue;
           if (cell === 'W') waterSpots.push({ x: w.x, y: -0.10, z: w.z, isWater: true });
-          else if ((cell === 'G' || cell === 'R' || cell === 'E') && (c <= 1 || c >= gridCols - 2)) {
+          else if ((cell === 'G' || cell === 'R' || cell === 'E') && (c <= 1 || (c >= gridCols - 2 && meta.num !== 6))) {
             edgeSpots.push({ x: w.x, y: getContinuousHeight(w.x, w.z) + 0.25, z: w.z, isWater: false });
           }
         }
@@ -2677,7 +2724,7 @@
     } else if (meta.num % 2 === 0) {
       // Cada 2 hoyos: 2 a 5 venados pasando tranquilos caminando por el campo
       const deerCount = 2 + Math.floor(Math.random() * 4);
-      const crossZ = (teePos.z + cupPos.z) * 0.5;
+      const crossZ = meta.num === 6 ? cupPos.z * 0.48 : (teePos.z + cupPos.z) * 0.5;
       for (let di = 0; di < deerCount; di++) {
         const dObj = createDeerMesh();
         const dirSign = di % 2 === 0 ? 1 : -1;
@@ -2992,6 +3039,354 @@
       planeGroup.position.set(-10, 2.05, -1.6);
       courseGroup.add(planeGroup);
       skyPlane = { mesh: planeGroup, prop: propGroup, x: -10, baseY: 2.05, z: -1.6, vx: 0.075, done: false };
+    }
+
+    // ==================== 🏢🌊 HOYO 6: RÍO PASANDO A LA IZQUIERDA + EDIFICIO BLANCO ALTO ALTO Y EDIFICIO CAFÉ A LA DERECHA ====================
+    if (meta.num === 6) {
+      const h6Group = new THREE.Group();
+
+      // 1) Río pasando por todo el lado izquierdo con corriente de agua animada, espuma y orilla exterior con piedras
+      const riverMinZ = gridToWorld(0, 0).z - TILE_SIZE * 0.5;
+      const riverMaxZ = gridToWorld(gridRows - 1, 0).z + TILE_SIZE * 0.5;
+      const riverLeftX = gridToWorld(0, 0).x - TILE_SIZE * 0.5;
+      const riverRightX = gridToWorld(0, 1).x + TILE_SIZE * 0.5;
+      const riverCenterX = (riverLeftX + riverRightX) * 0.5;
+
+      // Ribera exterior izquierda con pasto y piedras de río para enmarcar el cauce
+      const outerBankW = 0.75;
+      const matOuterGrass = new THREE.MeshStandardMaterial({ color: 0x4d9027, roughness: 0.86 });
+      const outerBankTop = new THREE.Mesh(
+        new THREE.BoxGeometry(outerBankW, 0.28, riverMaxZ - riverMinZ),
+        matOuterGrass
+      );
+      outerBankTop.position.set(riverLeftX - outerBankW * 0.5, -0.02, (riverMinZ + riverMaxZ) * 0.5);
+      outerBankTop.receiveShadow = true;
+      h6Group.add(outerBankTop);
+
+      const outerBankBase = new THREE.Mesh(
+        new THREE.BoxGeometry(outerBankW, 1.02, riverMaxZ - riverMinZ),
+        matDirtSide
+      );
+      outerBankBase.position.set(riverLeftX - outerBankW * 0.5, -0.66, (riverMinZ + riverMaxZ) * 0.5);
+      h6Group.add(outerBankBase);
+
+      const riverStoneGeo = new THREE.DodecahedronGeometry(0.22, 0);
+      const matRiverStone = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.88, flatShading: true });
+      for (let ri = 0; ri < 12; ri++) {
+        const st = new THREE.Mesh(riverStoneGeo, matRiverStone);
+        const rz = riverMinZ + 1.1 + (ri / 11) * (riverMaxZ - riverMinZ - 2.2);
+        st.scale.set(1.1, 0.62, 1.25);
+        st.position.set(riverLeftX + (ri % 2 === 0 ? 0.14 : -0.16), -0.08, rz);
+        st.rotation.y = ri * 0.8;
+        h6Group.add(st);
+      }
+
+      // Estelas de corriente y espuma animadas deslizándose continuamente a lo largo del río ("río pasando")
+      const streakGeo1 = new THREE.BoxGeometry(0.11, 0.025, 1.35);
+      const streakGeo2 = new THREE.BoxGeometry(0.07, 0.025, 0.85);
+      const matFoam = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72 });
+      const matCyanRipple = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.55 });
+      const laneXs = [
+        riverCenterX - 1.05,
+        riverCenterX - 0.52,
+        riverCenterX + 0.02,
+        riverCenterX + 0.58,
+        riverCenterX + 1.08
+      ];
+      for (let si = 0; si < 26; si++) {
+        const isFoam = si % 2 === 0;
+        const sm = new THREE.Mesh(isFoam ? streakGeo1 : streakGeo2, isFoam ? matFoam : matCyanRipple);
+        const lx = laneXs[si % laneXs.length] + ((si * 17) % 7 - 3) * 0.05;
+        const sz = riverMinZ + ((si / 26) * (riverMaxZ - riverMinZ));
+        sm.position.set(lx, -0.125, sz);
+        h6Group.add(sm);
+        riverFlowStreaks.push({
+          mesh: sm,
+          baseX: lx,
+          z: sz,
+          minZ: riverMinZ + 0.7,
+          maxZ: riverMaxZ - 0.7,
+          speed: 0.055 + (si % 4) * 0.012,
+          phase: si * 0.6
+        });
+      }
+
+      // 2) Terraza lateral derecha donde se desplantan los dos edificios residenciales (y desde donde nace el declive der -> izq)
+      const rightTileEdgeX = gridToWorld(0, 6).x + TILE_SIZE * 0.5; // +5.16
+      const bldLeftWallX = 4.02;
+      const bldDepthX = 1.92;
+      const bldCenterX = bldLeftWallX + bldDepthX * 0.5;
+
+      // Plataforma/jardín elevado continuo bajo los edificios para que asienten con solidez desde cualquier ángulo 3D
+      const plinthMinZ = -0.35;
+      const plinthMaxZ = 9.65;
+      const plinthLenZ = plinthMaxZ - plinthMinZ;
+      const plinthCenterZ = (plinthMinZ + plinthMaxZ) * 0.5;
+      const plinthW = 2.45;
+      const plinthCenterX = bldLeftWallX + plinthW * 0.5 - 0.12;
+      const plinthTopY = 1.24;
+
+      const matPlinthGrass = new THREE.MeshStandardMaterial({ color: 0x4d9027, roughness: 0.85 });
+      const plinthTop = new THREE.Mesh(new THREE.BoxGeometry(plinthW, 0.22, plinthLenZ), matPlinthGrass);
+      plinthTop.position.set(plinthCenterX, plinthTopY - 0.11, plinthCenterZ);
+      plinthTop.receiveShadow = true;
+      h6Group.add(plinthTop);
+
+      const plinthEarth = new THREE.Mesh(
+        new THREE.BoxGeometry(plinthW, plinthTopY - (-1.15), plinthLenZ),
+        matDirtSide
+      );
+      plinthEarth.position.set(plinthCenterX, (-1.15 + plinthTopY - 0.22) * 0.5, plinthCenterZ);
+      plinthEarth.castShadow = true;
+      plinthEarth.receiveShadow = true;
+      h6Group.add(plinthEarth);
+
+      // Helper para crear textura arquitectónica nítida con ventanas y puertas corredizas de balcón en cada piso
+      const makeBuildingFacadeTexture = (opts) => {
+        const cv = document.createElement('canvas');
+        cv.width = 512;
+        cv.height = 1024;
+        const ctx = cv.getContext('2d');
+
+        ctx.fillStyle = opts.wallHex;
+        ctx.fillRect(0, 0, 512, 1024);
+
+        const floorH = 1024 / opts.floors;
+        for (let f = 0; f < opts.floors; f++) {
+          const y0 = f * floorH;
+          // Losa / franja horizontal entre pisos
+          ctx.fillStyle = opts.slabHex;
+          ctx.fillRect(0, y0, 512, Math.max(5, floorH * 0.09));
+
+          // Columnas arquitectónicas verticales en esquinas y centro
+          ctx.fillStyle = opts.trimHex;
+          ctx.fillRect(0, y0, 20, floorH);
+          ctx.fillRect(492, y0, 20, floorH);
+          ctx.fillRect(248, y0, 16, floorH);
+
+          // Ventanas / ventanales de piso a techo con marcos definidos en cada departamento
+          const cols = opts.winCols || 4;
+          const marginX = 34;
+          const usableW = 512 - marginX * 2;
+          const cellW = usableW / cols;
+
+          for (let c = 0; c < cols; c++) {
+            const wx = marginX + c * cellW + 8;
+            const ww = cellW - 16;
+            const wy = y0 + floorH * 0.17;
+            const wh = floorH * 0.72;
+
+            // Marco exterior de la ventana
+            ctx.fillStyle = opts.frameHex;
+            ctx.fillRect(wx - 4, wy - 4, ww + 8, wh + 8);
+
+            // Cristal (algunas ventanas cálidas iluminadas, la mayoría cristal azulado reflectivo con brillo diagonal)
+            const warmLit = ((f * 7 + c * 5) % 11 === 0);
+            const gGrad = ctx.createLinearGradient(wx, wy, wx + ww, wy + wh);
+            if (warmLit) {
+              gGrad.addColorStop(0, '#fef08a');
+              gGrad.addColorStop(1, '#f59e0b');
+            } else {
+              gGrad.addColorStop(0, '#1e3a8a');
+              gGrad.addColorStop(0.48, '#38bdf8');
+              gGrad.addColorStop(1, '#0f172a');
+            }
+            ctx.fillStyle = gGrad;
+            ctx.fillRect(wx, wy, ww, wh);
+
+            // Cancel central de ventana corrediza + travesaño horizontal
+            ctx.fillStyle = opts.frameHex;
+            ctx.fillRect(wx + ww * 0.48, wy, 3.5, wh);
+            ctx.fillRect(wx, wy + wh * 0.34, ww, 2.8);
+          }
+        }
+
+        const tex = new THREE.CanvasTexture(cv);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        return tex;
+      };
+
+      // Helper para construir un edificio residencial completo con ventanas y balcones 3D salientes en todos sus niveles
+      const createResidentialBuilding = (cfg) => {
+        const bg = new THREE.Group();
+        const facadeTexSide = makeBuildingFacadeTexture({ ...cfg, winCols: 4 });
+        const facadeTexFront = makeBuildingFacadeTexture({ ...cfg, winCols: 3 });
+
+        const matWallPlain = new THREE.MeshStandardMaterial({ color: cfg.wallColorNum, roughness: 0.62 });
+        const matFacadeZ = new THREE.MeshStandardMaterial({ map: facadeTexSide, roughness: 0.48 });
+        const matFacadeX = new THREE.MeshStandardMaterial({ map: facadeTexFront, roughness: 0.48 });
+        const matSlab = new THREE.MeshStandardMaterial({ color: cfg.slabColorNum, roughness: 0.65 });
+        const matRail = new THREE.MeshStandardMaterial({ color: cfg.railColorNum, roughness: 0.45, metalness: 0.35 });
+        const matBalcGlass = new THREE.MeshStandardMaterial({
+          color: cfg.glassColorNum,
+          transparent: true,
+          opacity: 0.52,
+          roughness: 0.15,
+          metalness: 0.25
+        });
+
+        // Cuerpo principal con texturas de ventanas en las 4 caras (+X, -X, +Y techo, -Y base, +Z hacia tee, -Z hacia green)
+        const bodyGeo = new THREE.BoxGeometry(cfg.widthX, cfg.heightY, cfg.lengthZ);
+        const bodyMats = [matFacadeZ, matFacadeZ, matWallPlain, matWallPlain, matFacadeX, matFacadeX];
+        const bodyMesh = new THREE.Mesh(bodyGeo, bodyMats);
+        bodyMesh.position.y = cfg.heightY * 0.5;
+        bodyMesh.castShadow = true;
+        bodyMesh.receiveShadow = true;
+        bg.add(bodyMesh);
+
+        // Cornisa / pretil de azotea + caseta penthouse arquitectónica arriba
+        const roofRim = new THREE.Mesh(
+          new THREE.BoxGeometry(cfg.widthX + 0.14, 0.18, cfg.lengthZ + 0.14),
+          matSlab
+        );
+        roofRim.position.y = cfg.heightY + 0.09;
+        roofRim.castShadow = true;
+        bg.add(roofRim);
+
+        const penthouse = new THREE.Mesh(
+          new THREE.BoxGeometry(cfg.widthX * 0.62, cfg.crownH, cfg.lengthZ * 0.56),
+          matWallPlain
+        );
+        penthouse.position.y = cfg.heightY + 0.18 + cfg.crownH * 0.5;
+        penthouse.castShadow = true;
+        bg.add(penthouse);
+
+        const penthouseRoof = new THREE.Mesh(
+          new THREE.BoxGeometry(cfg.widthX * 0.70, 0.09, cfg.lengthZ * 0.64),
+          matSlab
+        );
+        penthouseRoof.position.y = cfg.heightY + 0.18 + cfg.crownH + 0.045;
+        bg.add(penthouseRoof);
+
+        // Balcones 3D reales sobresaliendo en cada piso hacia el fairway (-X) y en las fachadas frontal (+Z) y trasera (-Z)
+        const floorH = cfg.heightY / cfg.floors;
+        const balcDepth = 0.30;
+        const balcW_Z = cfg.lengthZ * 0.38;
+        const balcSlabGeoZ = new THREE.BoxGeometry(balcDepth, 0.055, balcW_Z);
+        const balcGlassGeoZ = new THREE.BoxGeometry(0.025, floorH * 0.34, balcW_Z - 0.04);
+        const balcRailGeoZ = new THREE.BoxGeometry(0.04, 0.028, balcW_Z);
+        const balcSideGlassGeoZ = new THREE.BoxGeometry(balcDepth, floorH * 0.34, 0.025);
+
+        const balcW_X = cfg.widthX * 0.56;
+        const balcSlabGeoX = new THREE.BoxGeometry(balcW_X, 0.055, balcDepth);
+        const balcGlassGeoX = new THREE.BoxGeometry(balcW_X - 0.04, floorH * 0.34, 0.025);
+        const balcRailGeoX = new THREE.BoxGeometry(balcW_X, 0.028, 0.04);
+
+        for (let f = 1; f < cfg.floors; f++) {
+          const fy = f * floorH + 0.03;
+
+          // 2 columnas de balcones mirando directo hacia el fairway (-X)
+          for (const zOff of [-cfg.lengthZ * 0.25, cfg.lengthZ * 0.25]) {
+            const slab = new THREE.Mesh(balcSlabGeoZ, matSlab);
+            slab.position.set(-cfg.widthX * 0.5 - balcDepth * 0.5, fy, zOff);
+            slab.castShadow = true;
+
+            const glFront = new THREE.Mesh(balcGlassGeoZ, matBalcGlass);
+            glFront.position.set(-cfg.widthX * 0.5 - balcDepth + 0.015, fy + floorH * 0.19, zOff);
+
+            const railTop = new THREE.Mesh(balcRailGeoZ, matRail);
+            railTop.position.set(-cfg.widthX * 0.5 - balcDepth + 0.015, fy + floorH * 0.36, zOff);
+
+            const glSide1 = new THREE.Mesh(balcSideGlassGeoZ, matBalcGlass);
+            glSide1.position.set(-cfg.widthX * 0.5 - balcDepth * 0.5, fy + floorH * 0.19, zOff - balcW_Z * 0.5 + 0.015);
+            const glSide2 = glSide1.clone();
+            glSide2.position.z = zOff + balcW_Z * 0.5 - 0.015;
+
+            bg.add(slab, glFront, railTop, glSide1, glSide2);
+          }
+
+          // Balcones en la cara hacia el tee (+Z, súper visibles desde la salida!) y cara hacia el green (-Z)
+          for (const zSign of [1, -1]) {
+            const bz = zSign * (cfg.lengthZ * 0.5 + balcDepth * 0.5);
+            const edgeZ = zSign * (cfg.lengthZ * 0.5 + balcDepth - 0.015);
+
+            const slabF = new THREE.Mesh(balcSlabGeoX, matSlab);
+            slabF.position.set(0, fy, bz);
+            slabF.castShadow = true;
+
+            const glF = new THREE.Mesh(balcGlassGeoX, matBalcGlass);
+            glF.position.set(0, fy + floorH * 0.19, edgeZ);
+
+            const railF = new THREE.Mesh(balcRailGeoX, matRail);
+            railF.position.set(0, fy + floorH * 0.36, edgeZ);
+
+            bg.add(slabF, glF, railF);
+          }
+        }
+
+        return bg;
+      };
+
+      // A) AL PRINCIPIO DEL HOYO (lado derecho): EDIFICIO BLANCO ALTO ALTO con ventanas y balcones (13 pisos!)
+      const whiteTowerZ = 7.45;
+      const whiteTowerLenZ = 3.25;
+      const whiteTowerH = 7.95;
+      const whiteTower = createResidentialBuilding({
+        widthX: bldDepthX,
+        heightY: whiteTowerH,
+        lengthZ: whiteTowerLenZ,
+        floors: 13,
+        crownH: 0.48,
+        wallHex: '#ffffff',
+        slabHex: '#e2e8f0',
+        trimHex: '#f1f5f9',
+        frameHex: '#cbd5e1',
+        wallColorNum: 0xf8fafc,
+        slabColorNum: 0xe2e8f0,
+        railColorNum: 0x334155,
+        glassColorNum: 0x93c5fd
+      });
+      whiteTower.position.set(bldCenterX, plinthTopY, whiteTowerZ);
+      h6Group.add(whiteTower);
+
+      buildingObstacles.push({
+        minX: bldLeftWallX - 0.32,
+        maxX: bldLeftWallX + bldDepthX + 0.15,
+        minZ: whiteTowerZ - whiteTowerLenZ * 0.5 - 0.30,
+        maxZ: whiteTowerZ + whiteTowerLenZ * 0.5 + 0.30,
+        maxY: plinthTopY + whiteTowerH + 0.75
+      });
+
+      // B) DESPUÉS DEL EDIFICIO BLANCO (lado derecho): EDIFICIO CAFÉ con ventanas y balcones (7 pisos)
+      const brownBldZ = 2.15;
+      const brownBldLenZ = 3.15;
+      const brownBldH = 4.45;
+      const brownBuilding = createResidentialBuilding({
+        widthX: bldDepthX,
+        heightY: brownBldH,
+        lengthZ: brownBldLenZ,
+        floors: 7,
+        crownH: 0.32,
+        wallHex: '#7c4a2d',
+        slabHex: '#d6bfa2',
+        trimHex: '#5c341d',
+        frameHex: '#e6ccb2',
+        wallColorNum: 0x7c4a2d,
+        slabColorNum: 0xd6bfa2,
+        railColorNum: 0x3f200c,
+        glassColorNum: 0xbae6fd
+      });
+      brownBuilding.position.set(bldCenterX, plinthTopY, brownBldZ);
+      h6Group.add(brownBuilding);
+
+      buildingObstacles.push({
+        minX: bldLeftWallX - 0.32,
+        maxX: bldLeftWallX + bldDepthX + 0.15,
+        minZ: brownBldZ - brownBldLenZ * 0.5 - 0.30,
+        maxZ: brownBldZ + brownBldLenZ * 0.5 + 0.30,
+        maxY: plinthTopY + brownBldH + 0.55
+      });
+
+      // Pequeños arbustos ornamentales entre el edificio blanco y el edificio café
+      for (const bz of [4.35, 5.15]) {
+        const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), matLeaves1);
+        bush.position.set(bldLeftWallX + 0.22, plinthTopY + 0.22, bz);
+        bush.castShadow = true;
+        h6Group.add(bush);
+      }
+
+      courseGroup.add(h6Group);
     }
 
     // ==================== ⛳ HOYO 8: CARRITO DE GOLF PARA 8 PERSONAS + LLANTA DE PIEDRA A LA IZQUIERDA DEL GREEN ====================
@@ -4538,6 +4933,14 @@
       car.mesh.position.z = car.z;
     }
 
+    // Animar corriente del río pasando por el lado izquierdo (Hoyo 6)
+    for (const rf of riverFlowStreaks) {
+      rf.z -= rf.speed;
+      if (rf.z < rf.minZ) rf.z = rf.maxZ;
+      rf.mesh.position.z = rf.z;
+      rf.mesh.position.x = rf.baseX + Math.sin(clockTime * 2.4 + rf.phase) * 0.06;
+    }
+
     // Animar galería de espectadores esperando el tiro y aplaudiendo al momento del golpe (Hoyos 1, 9 y 18)
     if (courseSpectators.length > 0) {
       const isClapping = ball.moving || clockTime < spectatorsClapUntil;
@@ -4642,6 +5045,37 @@
       ball.vx = Math.max(0.075, Math.abs(ball.vx) * 0.76 + 0.06);
       ball.vz *= 0.85;
       spawn3DParticles(ball.x, ball.y + 0.08, ball.z, 0xd6c7b2, 10);
+    }
+
+    // Colisión 3D con los edificios del lado derecho del Hoyo 6 (rebota la bola hacia la izquierda sobre el declive!)
+    for (const bld of buildingObstacles) {
+      const rBall = 0.20;
+      if (
+        ball.y <= bld.maxY &&
+        ball.x + rBall > bld.minX &&
+        ball.x - rBall < bld.maxX &&
+        ball.z + rBall > bld.minZ &&
+        ball.z - rBall < bld.maxZ
+      ) {
+        const dLeft = Math.abs((ball.x + rBall) - bld.minX);
+        const dFront = Math.abs((ball.z - rBall) - bld.maxZ);
+        const dBack = Math.abs((ball.z + rBall) - bld.minZ);
+        if (dLeft <= dFront && dLeft <= dBack) {
+          ball.x = bld.minX - rBall - 0.04;
+          ball.vx = -Math.max(0.055, Math.abs(ball.vx) * 0.62);
+          ball.vz *= 0.82;
+        } else if (dFront < dBack) {
+          ball.z = bld.maxZ + rBall + 0.04;
+          ball.vz = Math.abs(ball.vz) * 0.58;
+          ball.vx -= 0.03;
+        } else {
+          ball.z = bld.minZ - rBall - 0.04;
+          ball.vz = -Math.abs(ball.vz) * 0.58;
+          ball.vx -= 0.03;
+        }
+        spawn3DParticles(ball.x, ball.y + 0.08, ball.z, 0xe2e8f0, 10);
+        showCallout('🏢 ¡Rebotó en el edificio!', 1300);
+      }
     }
 
     // Estela continua de fueguito amarillo y naranja detrás de la bola en Driver de Fuego
