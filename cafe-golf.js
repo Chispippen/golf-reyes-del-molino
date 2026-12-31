@@ -1818,7 +1818,48 @@
       bc.width = 512;
       bc.height = 256;
       const bctx = bc.getContext('2d');
-      if (cfg.isCowboysDeflating) {
+      if (cfg.isVisconti) {
+        // Globo blanco "Visconti" en letras color café + bota vaquera/de vestir pequeña dibujada en ambos lados
+        bctx.fillStyle = '#f8fafc';
+        bctx.fillRect(0, 0, 512, 256);
+        bctx.fillStyle = '#6b3e26';
+        bctx.fillRect(0, 74, 512, 5);
+        bctx.fillRect(0, 184, 512, 5);
+
+        const drawViscontiSide = (cx) => {
+          bctx.fillStyle = '#6b3e26';
+          bctx.font = 'bold 42px Georgia, serif';
+          bctx.textAlign = 'center';
+          bctx.textBaseline = 'middle';
+          bctx.fillText('Visconti', cx, 108);
+
+          // Bota pequeña color café dibujada debajo de "Visconti"
+          bctx.save();
+          bctx.translate(cx - 12, 134);
+          bctx.fillStyle = '#6b3e26';
+          bctx.beginPath();
+          bctx.moveTo(0, 0);
+          bctx.lineTo(14, 0);
+          bctx.lineTo(14, 24);
+          bctx.lineTo(30, 26);
+          bctx.quadraticCurveTo(35, 31, 30, 36);
+          bctx.lineTo(0, 36);
+          bctx.closePath();
+          bctx.fill();
+          // Tacón y costura sutil
+          bctx.fillStyle = '#3f200c';
+          bctx.fillRect(0, 34, 11, 5);
+          bctx.strokeStyle = '#d4a373';
+          bctx.lineWidth = 1.6;
+          bctx.beginPath();
+          bctx.moveTo(3, 6);
+          bctx.lineTo(11, 6);
+          bctx.stroke();
+          bctx.restore();
+        };
+        drawViscontiSide(128);
+        drawViscontiSide(384);
+      } else if (cfg.isCowboysDeflating) {
         // Globo de los Cowboys desinflándose con la estrella azul marino YA CHUECA y arrugada!
         bctx.fillStyle = '#cbd5e1'; // Plateado Cowboys
         bctx.fillRect(0, 0, 512, 256);
@@ -2037,6 +2078,7 @@
       { bg: '#15803d', band: '#166534', trim: '#ffffff', fg: '#ffffff', label: 'Club', label2: 'León' },
       { bg: '#f97316', band: '#fb923c', trim: '#111827', fg: '#0f172a', label: 'crescere', label2: 'tu crédito' },
       { bg: '#0b0f19', band: '#ffffff', trim: '#e5e7eb', fg: '#0f172a', label: 'Chukapital', fontSize: 36 },
+      { isVisconti: true },
       { isCartoonHead: true },
       { isSimiStyle: true },
       { isHouseBalloon: true },
