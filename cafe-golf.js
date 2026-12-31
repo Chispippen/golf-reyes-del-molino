@@ -732,6 +732,7 @@
   let currentWavyGreen = false;
   let sandCenters = [];   // Centros de trampas ampliadas
   let edgeRoughSet = new Set(); // Orillas con pasto largo que frenan la bola antes de salirse del campo
+  let greenSlopeDots = []; // Puntitos amarillos muy tenues en el green indicando hacia dónde cae la bola
   let roadCars = [];      // Coches animados en sentido contrario (Hoyo 5)
   let cupPos = { x: 0, y: 0, z: 0 };
   let teePos = { x: 0, y: 0, z: 0 };
@@ -1001,6 +1002,7 @@
     rockObstacles = [];
     sandCenters = [];
     edgeRoughSet = new Set();
+    greenSlopeDots = [];
     roadCars = [];
     flagMesh = null;
 
@@ -1284,6 +1286,36 @@
             const oz = ((k * 59 + c * 17) % 10 - 5) * 0.11;
             tuft.position.set(x + ox, extraH + 0.14, z + oz);
             courseGroup.add(tuft);
+          }
+        }
+
+        // Puntitos amarillos muy tenues en el green moviéndose suavemente hacia donde cae la pendiente
+        if (ch === 'P' || ch === 'Q' || ch === 'Z') {
+          const sx = ((hNE + hSE) - (hNW + hSW)) * 0.5;
+          const sz = ((hSW + hSE) - (hNW + hNE)) * 0.5;
+          const sMag = Math.hypot(sx, sz);
+          if (sMag > 0.025) {
+            const dirX = -sx / sMag;
+            const dirZ = -sz / sMag;
+            const dotGeoS = new THREE.SphereGeometry(0.036, 6, 6);
+            const dotMatS = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.44 });
+            for (let k = 0; k < 3; k++) {
+              const dm = new THREE.Mesh(dotGeoS, dotMatS);
+              courseGroup.add(dm);
+              // 3 filas paralelas dentro del cuadro moviéndose en la dirección de la caída
+              const perpX = -dirZ;
+              const perpZ = dirX;
+              const laneOff = (k - 1) * (TILE_SIZE * 0.27);
+              greenSlopeDots.push({
+                mesh: dm,
+                cx: x + perpX * laneOff,
+                cz: z + perpZ * laneOff,
+                dirX,
+                dirZ,
+                phase: (k * 0.33 + (r * 0.17 + c * 0.23)) % 1,
+                speed: Math.min(0.014, 0.0035 + sMag * 0.026)
+              });
+            }
           }
         }
 
@@ -1765,7 +1797,7 @@
 
     if (selectedClub === 'putter') {
       return {
-        speed: 0.185 * (inSand ? 0.55 : 1.0),
+        speed: 0.275 * (inSand ? 0.55 : 1.0),
         loft: 0.0,
         isPutt: true,
         inSand,
@@ -1857,7 +1889,7 @@
 
   function updateAimPreview(dirX, dirZ, power) {
     if (!aimLine || !aimRing) return;
-    if (power < 0.08) {
+    if (power < 0.15) {
       hideAimPreview();
       return;
     }
@@ -1867,9 +1899,9 @@
     let svx = dirX * prof.speed * power;
     let svz = dirZ * prof.speed * power;
     let svy = prof.loft * (0.45 + 0.55 * power);
-    let inAirSim = prof.loft > 0.01 && power > 0.14;
+    let inAirSim = prof.loft > 0.01 && power > 0.15;
 
-    const maxSteps = prof.isPutt ? 36 : 95;
+    const maxSteps = prof.isPutt ? 44 : 95;
     pts.push(new THREE.Vector3(sx, sy, sz));
     for (let i = 1; i <= maxSteps; i++) {
       if (inAirSim) {
@@ -1889,9 +1921,9 @@
         }
       } else {
         sy = gY;
-        svx *= 0.945;
-        svz *= 0.945;
-        if (Math.hypot(svx, svz) < 0.018) {
+        svx *= 0.922;
+        svz *= 0.922;
+        if (Math.hypot(svx, svz) < 0.014) {
           pts.push(new THREE.Vector3(sx, sy, sz));
           break;
         }
@@ -1899,7 +1931,7 @@
       pts.push(new THREE.Vector3(sx, sy, sz));
     }
 
-    // Colocar línea de puntos 3D bien visibles a lo largo de toda la trayectoria
+    // Colocar línea de puntos 3D delgados (en ROJO muy delgado para Putter, blanco/amarillo para Driver/Fierro)
     const dotCount = aimDots.length;
     for (let di = 0; di < dotCount; di++) {
       const dot = aimDots[di];
@@ -1915,8 +1947,13 @@
         p0.y + (p1.y - p0.y) * alpha + 0.04,
         p0.z + (p1.z - p0.z) * alpha
       );
-      const scale = di === dotCount - 1 ? 1.15 : 0.78 + Math.sin(frac * Math.PI) * 0.25;
-      dot.scale.setScalar(scale);
+      if (prof.isPutt) {
+        dot.material.color.setHex(di === dotCount - 1 ? 0xdc2626 : 0xef4444);
+        dot.scale.setScalar(di === dotCount - 1 ? 0.85 : 0.62);
+      } else {
+        dot.material.color.setHex(di === dotCount - 1 ? 0xfde047 : 0xffffff);
+        dot.scale.setScalar(di === dotCount - 1 ? 1.15 : 0.78 + Math.sin(frac * Math.PI) * 0.25);
+      }
       dot.visible = true;
     }
 
@@ -1925,6 +1962,7 @@
     aimLine.visible = false; // Solo los puntitos delgados, sin línea gruesa encima
 
     const last = pts[pts.length - 1];
+    aimRing.material.color.setHex(prof.isPutt ? 0xef4444 : 0xfde047);
     aimRing.position.set(last.x, last.y + 0.05, last.z);
     aimRing.visible = true;
   }
@@ -1941,6 +1979,17 @@
       car.z += car.speed;
       if (car.z > car.maxZ) car.z = car.minZ;
       car.mesh.position.z = car.z;
+    }
+
+    // Animar puntitos amarillos muy tenues en el green fluyendo suavemente hacia la caída
+    for (const gd of greenSlopeDots) {
+      gd.phase = (gd.phase + gd.speed) % 1;
+      const span = TILE_SIZE * 0.76;
+      const off = (gd.phase - 0.5) * span;
+      const gx = gd.cx + gd.dirX * off;
+      const gz = gd.cz + gd.dirZ * off;
+      const gy = getContinuousHeight(gx, gz) + 0.045;
+      gd.mesh.position.set(gx, gy, gz);
     }
 
     // Seguimiento suave de cámara hacia el objetivo (útil en hoyos largos en L)
@@ -2330,21 +2379,25 @@
     stepPhysics3D();
     updateObstacleTransparency();
 
-    // Velocidad de oscilación dinámica: en Driver se mueve RÁPIDO si estiras más el tiro y LENTO si estiras menos
+    // Velocidad de oscilación dinámica: en Driver se mueve más vivo si estiras más; si regresas a la bola se oculta la trayectoria (cancelar tiro)
     if (dragState.mode === 'shoot' && !ball.moving) {
+      const bScreen = getBallScreenPos();
+      const distToBallNow = Math.hypot(dragState.curX - bScreen.x, dragState.curY - bScreen.y);
       const base = getShotDirectionFromDrag(
         dragState.curX - dragState.startX,
         dragState.curY - dragState.startY
       );
-      const prof = getMaxPowerForHole();
-      if (selectedClub === 'driver') {
-        // Más estirado = oscilación más viva, menos estirado = más lenta; intensidad reducida para mejor control
-        swayPhase += 0.02 + Math.pow(base.power, 1.5) * 0.095;
-      } else if (selectedClub === 'iron') {
-        swayPhase += 0.018 + base.power * 0.032;
+      if (distToBallNow < 36 || base.power < 0.15) {
+        hideAimPreview();
+      } else {
+        if (selectedClub === 'driver') {
+          swayPhase += 0.02 + Math.pow(base.power, 1.5) * 0.095;
+        } else if (selectedClub === 'iron') {
+          swayPhase += 0.018 + base.power * 0.032;
+        }
+        const swayed = applyAimSway(base.dirX, base.dirZ, base.power);
+        updateAimPreview(swayed.dirX, swayed.dirZ, base.power);
       }
-      const swayed = applyAimSway(base.dirX, base.dirZ, base.power);
-      updateAimPreview(swayed.dirX, swayed.dirZ, base.power);
     } else {
       swayPhase += 0.03;
     }
@@ -2429,28 +2482,37 @@
       } else if (dragState.mode === 'shoot') {
         dragState.curX = e.clientX;
         dragState.curY = e.clientY;
+        const bScreen = getBallScreenPos();
+        const distToBallNow = Math.hypot(dragState.curX - bScreen.x, dragState.curY - bScreen.y);
         const base = getShotDirectionFromDrag(
           dragState.curX - dragState.startX,
           dragState.curY - dragState.startY
         );
-        const swayed = applyAimSway(base.dirX, base.dirZ, base.power);
-        updateAimPreview(swayed.dirX, swayed.dirZ, base.power);
+        if (distToBallNow < 36 || base.power < 0.15) {
+          hideAimPreview();
+        } else {
+          const swayed = applyAimSway(base.dirX, base.dirZ, base.power);
+          updateAimPreview(swayed.dirX, swayed.dirZ, base.power);
+        }
       }
     });
 
     const endPointer = (e) => {
       activePointers.delete(e.pointerId);
       if (dragState.mode === 'shoot') {
+        const bScreen = getBallScreenPos();
+        const distToBallNow = Math.hypot(dragState.curX - bScreen.x, dragState.curY - bScreen.y);
         const base = getShotDirectionFromDrag(
           dragState.curX - dragState.startX,
           dragState.curY - dragState.startY
         );
         const swayed = applyAimSway(base.dirX, base.dirZ, base.power);
         hideAimPreview();
-        if (base.power >= 0.08) {
+        // Si regresó el dedo/clic hacia la bola (o potencia muy baja), se cancela el tiro limpiamente!
+        if (distToBallNow >= 36 && base.power >= 0.15) {
           shoot3D(swayed.dirX, swayed.dirZ, base.power);
         } else {
-          // Si canceló el tiro, mostrar solo la pastilla discreta del bastón activo
+          // Tiro cancelado: volver a mostrar el botón discreto del bastón para volver a apuntar o mover cámara
           showClubSelector(false);
         }
       }
