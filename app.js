@@ -925,39 +925,55 @@ async function handleInstallClick() {
     return;
   }
 
-  // iPhone (Safari) o navegador interno de WhatsApp: guía visual de 2 pasos
+  // iPhone (Safari) o Android sin prompt directo / navegador interno de WhatsApp: guía clara y segura
   const ua = navigator.userAgent || '';
   const isIOS =
     /iPad|iPhone|iPod/.test(ua) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isInApp = /WhatsApp|FBAN|FBAV|Instagram/i.test(ua);
+  const isChromeIOS = isIOS && /CriOS/i.test(ua);
 
   let steps = [];
   if (isIOS) {
-    if (isInApp) {
-      steps.push('Toca el ícono de <strong>Safari (🧭)</strong> abajo a la derecha para salir de WhatsApp.');
-    }
-    steps.push('Toca el botón <strong>Compartir (⬆️)</strong> en la barra inferior de Safari.');
-    steps.push('Elige <strong>«Agregar a pantalla de inicio»</strong> y luego <strong>«Agregar»</strong>.');
+    steps.push(
+      '<strong>Importante si entraste desde WhatsApp:</strong> primero toca el ícono de <strong>Safari (🧭)</strong> abajo a la derecha (o copia el link y ábrelo directo en <strong>Safari</strong>). Desde WhatsApp o Chrome en iPhone no deja instalar.'
+    );
+    steps.push(
+      isChromeIOS
+        ? 'Abre este link en <strong>Safari</strong>, toca <strong>Compartir (⬆️)</strong> abajo y desliza hacia abajo en el menú.'
+        : 'Ya en <strong>Safari</strong>, toca el botón <strong>Compartir (⬆️)</strong> abajo y <strong>desliza hacia abajo</strong> en el menú que aparece.'
+    );
+    steps.push('Toca <strong>«Agregar a inicio»</strong> (o «Agregar a pantalla de inicio») y luego <strong>«Agregar»</strong> arriba a la derecha.');
   } else {
-    if (isInApp) {
-      steps.push('Toca los <strong>3 puntitos (⋮)</strong> arriba a la derecha y elige <strong>«Abrir en Chrome»</strong>.');
-    }
-    steps.push('Toca el menú <strong>⋮</strong> de Chrome arriba a la derecha.');
-    steps.push('Selecciona <strong>«Instalar aplicación»</strong> o <strong>«Agregar a pantalla principal»</strong>.');
+    steps.push(
+      '<strong>Si entraste desde WhatsApp:</strong> toca los <strong>3 puntitos (⋮)</strong> arriba a la derecha y elige <strong>«Abrir en Chrome»</strong>.'
+    );
+    steps.push('Ya en <strong>Google Chrome</strong>, toca el menú <strong>⋮</strong> arriba a la derecha.');
+    steps.push('Toca <strong>«Agregar a pantalla principal»</strong> o <strong>«Instalar aplicación»</strong> y confirma <strong>«Instalar»</strong>.');
   }
 
   if (installGuideContent) {
-    installGuideContent.innerHTML = steps
-      .map(
-        (text, idx) => `
+    installGuideContent.innerHTML =
+      steps
+        .map(
+          (text, idx) => `
           <div class="install-step-item">
             <span class="install-step-num">${idx + 1}</span>
             <span>${text}</span>
           </div>
         `
-      )
-      .join('');
+        )
+        .join('') +
+      `
+      <button type="button" id="btn-install-copy-link" class="btn btn-secondary" style="margin-top:10px;width:100%;">
+        📋 Copiar link para abrir en ${isIOS ? 'Safari' : 'Chrome'}
+      </button>
+    `;
+    const btnCopyInModal = document.getElementById('btn-install-copy-link');
+    if (btnCopyInModal) {
+      btnCopyInModal.addEventListener('click', () => {
+        copyShareLink();
+      });
+    }
     openModal('install-guide-modal');
   }
 }
