@@ -7,76 +7,232 @@
 (() => {
   const RECORDS_KEY = 'golf_reyes_molino_cafe_records_v1';
 
-  // Leyenda de tiles 3D:
-  // B = Tee (salida) | P = Green + Hoyo | G = Fairway | H = Fairway elevado
-  // S = Bunker arena | R = Rough alto   | T = Árbol   | W = Agua azul intenso | K = Peñasco
+  // 18 Hoyos 3D inspirados directamente en los mapas reales de Club de Golf El Molino (León, Gto.)
+  // Leyenda: B = Tee | P = Green + Hoyo | G = Fairway | H = Fairway elevado
+  //          S = Bunker arena | R = Rough/cañada | T = Árbol | W = Agua azul | K = Peñasco/Roca
   const EL_MOLINO_3D_HOLES = [
     {
-      num: 1, par: 4, yards: 416, si: 17, zone: 'Lagos',
+      // Hoyo 1 real: Recto con árboles abajo-izq, 3 bunkers al centro-izq, ligera curva izq al green
+      num: 1, par: 4, yards: 416, si: 17, zone: 'Par 4 · 416 yds',
       grid: [
-        'TTRPPPSTT',
-        'TRGPPPPGT',
-        'RGGGSGGGT',
-        'WGGGGGGGW',
+        'TTRPPPGTT',
+        'TRGPPPSTT',
         'RGGGGGGGT',
-        'WGGHHGGGW',
-        'RGGHHGGGT',
-        'TGGGGGGGT',
-        'WGGGGGGGW',
-        'TGRGGGGRT',
-        'TGGGBGGGT',
-        'TTGGGGGTT',
-        'TTTGGGTTT'
+        'RGGGGGGGT',
+        'RGGSGGGGT',
+        'RGSSGGGGT',
+        'RGGGGGGGT',
+        'RGGGGGGGT',
+        'TTGGGGGGT',
+        'TTGGGGGGT',
+        'TTGBGGGRT',
+        'TTTGGGGTT',
+        'TTTTGGTTT'
       ]
     },
     {
-      num: 2, par: 5, yards: 569, si: 9, zone: 'Lagos',
+      // Hoyo 2 real (Par 5 · 569 yds): Gran cadena de bunkers al centro-izq, giro a la izq pegado al lago largo arriba-izq y bunker junto al green
+      num: 2, par: 5, yards: 569, si: 9, zone: 'Par 5 · Lago y Bunkers',
       grid: [
-        'TTWWTPPPT',
-        'TRWGGPPPT',
-        'RRGGGSGGT',
-        'WGGHGGGGT',
-        'WGGHGGGRW',
-        'RGGHGGGTW',
-        'WGGGGGGGT',
-        'RGGHHGGGW',
-        'TGGHHGGGT',
-        'WGGGGGGGT',
-        'RGGGGGGTW',
+        'TWWSPPPTT',
+        'TWWSPPPGT',
+        'WWWGGGGGT',
+        'WWWGGGGGT',
+        'TWWGGGGGT',
+        'TWWGGGGGT',
+        'TTSSGGGGT',
+        'TTSSGGGGT',
+        'TTSSSGGGT',
+        'TTSSGGGGT',
+        'TTSSGGGGT',
         'TGGGGGGGT',
-        'TRBGGGGGT',
+        'TGBGGGGRT',
         'TTGGGGGRT',
         'TTTGGGTTT'
       ]
     },
     {
-      num: 3, par: 4, yards: 325, si: 11, zone: 'Lagos',
+      // Hoyo 3 real (Par 4 · 325 yds): Dogleg fuerte a la DERECHA rodeando gran lago derecho, 2 bunkers esquina izq y 3 bunkers atrás del green
+      num: 3, par: 4, yards: 325, si: 11, zone: 'Par 4 · Dogleg Der.',
       grid: [
-        'TPPPTRWWT',
-        'TPPPGGWWT',
-        'TGGSGGGGT',
-        'RGGGGGGWT',
-        'WGGHHGGWT',
-        'WGGHHGGGT',
-        'RGGGGGGGT',
-        'WGGGGGGWT',
+        'TTTSSSSST',
+        'TTGGPPPGT',
+        'TGGGPPPGW',
+        'TSGGGGWWW',
+        'TSGGGWWWW',
+        'TGGGGWWWW',
+        'TGGGGWWWW',
+        'TGGGGWWWW',
+        'TGGGGGWWG',
         'TGGGGGGGT',
-        'TGGGGGRGT',
-        'TGGGGBGGT',
-        'TTGGGGGTT',
+        'TGGGGGGRT',
+        'TGGGGGBGT',
         'TTTGGGTTT'
       ]
     },
     {
-      num: 4, par: 3, yards: 159, si: 15, zone: 'Lagos',
+      // Hoyo 4 real (Par 3 · 159 yds): Lago abajo-der, racimo de 4-5 bunkers frente-der del green y bunker atrás-izq del green
+      num: 4, par: 3, yards: 159, si: 15, zone: 'Par 3 · 159 yds',
       grid: [
-        'TTRPPPST',
-        'TRGPPPGT',
-        'WWSGGSWW',
-        'WWWWWWWW',
-        'WWRGGRWW',
-        'WGGGGGGW',
-        'TRGGGGGT',
+        'TTSSPPPT',
+        'TTGPPPGT',
+        'TGGGSGGT',
+        'TGGSSGGT',
+        'TGGSSSGT',
+        'TGGGGGGT',
+        'TGGGGWWW',
+        'TGGGGWWW',
+        'TGGGBWWW',
+        'TTGGGWWW',
+        'TTTGGTTT'
+      ]
+    },
+    {
+      // Hoyo 5 real (Hcp 1): Lago continuo a lo largo de TODO el lado izquierdo + fairway angosto a la derecha
+      num: 5, par: 4, yards: 441, si: 1, zone: 'Hcp 1 · Gran Lago Izq.',
+      grid: [
+        'TTGGPPPTT',
+        'TRGGPPSTT',
+        'WWGGGGGGT',
+        'WWGGGGGGT',
+        'WWWGGGGGT',
+        'WWWGGGGGT',
+        'WWWGGGGGT',
+        'WWWGGGGGT',
+        'WWGGGGGGT',
+        'WWGGGGGRT',
+        'TTGBGGGRT',
+        'TTTGGGGTT',
+        'TTTGGGTTT'
+      ]
+    },
+    {
+      // Hoyo 6 real: Recto con árboles densos a la izquierda, ensanche al centro y bunker a la derecha del green
+      num: 6, par: 4, yards: 435, si: 7, zone: 'Par 4 · 435 yds',
+      grid: [
+        'TTTPPPSTT',
+        'TTGPPPSGT',
+        'TTGGGGGGT',
+        'TTGGGGGGT',
+        'TTGGGGGGT',
+        'TGGGGGGGT',
+        'RGGGGGGGT',
+        'RGGGGGGGT',
+        'TTGGGGGGT',
+        'TTGGGGGGT',
+        'TTGBGGGRT',
+        'TTTGGGGTT',
+        'TTTTGGTTT'
+      ]
+    },
+    {
+      // Hoyo 7 real: Dogleg ligero izquierda, bunkers al centro-izq y centro-der, green rodeado de bunkers
+      num: 7, par: 4, yards: 415, si: 3, zone: 'Hcp 3 · Bunkers',
+      grid: [
+        'TTSPPPSTT',
+        'TSGPPPGGT',
+        'RGGGGGGGT',
+        'RGGGGGGGT',
+        'RGGSGGSGT',
+        'RGGSGGSST',
+        'RGGGGGGGT',
+        'TGGGGGGGT',
+        'TGGGGGGGT',
+        'TTGGGGGRT',
+        'TTGBGGGRT',
+        'TTTGGGGTT',
+        'TTTGGGTTT'
+      ]
+    },
+    {
+      // Hoyo 8 real: Par 3 recto sobre barranca rocosa (peñascos), bunker izq y bunker grande derecha
+      num: 8, par: 3, yards: 185, si: 5, zone: 'Par 3 · Barranca',
+      grid: [
+        'TTRPPSTT',
+        'TSGPPSTT',
+        'KKKKKKKK',
+        'RRRRRRRR',
+        'RGGGGGGR',
+        'RGGGGGGR',
+        'RGGGGGGR',
+        'TGGGGGGR',
+        'TGRBGRGT',
+        'TTGGGGTT',
+        'TTTGGTTT'
+      ]
+    },
+    {
+      // Hoyo 9 real: Par 5 largo con barranca/árboles a la izq, 3 bunkers derecha en medio y bunkers derecha del green
+      num: 9, par: 5, yards: 513, si: 13, zone: 'Par 5 · 513 yds',
+      grid: [
+        'KKTPPPSTT',
+        'KRGPPPSGT',
+        'KRGGGGGGT',
+        'KRGGGGGGT',
+        'KRGGGGGGT',
+        'KRGGGGSGT',
+        'KRGGGGSST',
+        'KRGGGGGGT',
+        'KRGGGGGGT',
+        'KRGGGGGGT',
+        'KRGGGGGGT',
+        'KRGGGGGGT',
+        'KRGBGGGRT',
+        'KKGGGGGRT',
+        'KKKGGGTTT'
+      ]
+    },
+    {
+      // Hoyo 10 real: Dogleg izquierda sobre gran cañada arbolada izquierda, bunker frente-izq del green
+      num: 10, par: 4, yards: 392, si: 6, zone: 'Cañada · Dogleg Izq.',
+      grid: [
+        'KKTPPPKTT',
+        'KKSPPPGGT',
+        'KKGGGGGGT',
+        'KKGGGGGGT',
+        'KKKGGGGGT',
+        'KKKGGGGGT',
+        'KKKKGGGGT',
+        'KKKKGGGGT',
+        'KKKGGGGGT',
+        'KKKGGGGGT',
+        'KKKGBGGKT',
+        'KKKGGGGKK',
+        'KKKKGGKKK'
+      ]
+    },
+    {
+      // Hoyo 11 real: Par 5 largo bordeando cañada a la izquierda y giro fuerte a la izq con bunkers protegiendo green
+      num: 11, par: 5, yards: 559, si: 12, zone: 'Par 5 · Cañada Izq.',
+      grid: [
+        'KKKSSPPKK',
+        'KKKPPPGKT',
+        'KKGSGGSKT',
+        'KKKGGGSGT',
+        'KKKKGGGGT',
+        'KKKKGGGGT',
+        'KKKKGGGGT',
+        'KKKKGGGGT',
+        'KKKKGGGGT',
+        'KKKKGGGGT',
+        'KKKGGGGGT',
+        'KKKGGGGGT',
+        'KKKGBGGKT',
+        'KKKGGGGKK',
+        'KKKKGGKKK'
+      ]
+    },
+    {
+      // Hoyo 12 real: Par 3 recto con dos bunkers grandes protegiendo la izquierda del green
+      num: 12, par: 3, yards: 165, si: 18, zone: 'Par 3 · Bunkers Izq.',
+      grid: [
+        'TTSSPPPT',
+        'TTSSPPPT',
+        'TGGGGGGT',
+        'TGGGGGGT',
+        'TGGGGGGT',
+        'TGGGGGGT',
+        'TGGGGGGT',
         'TGGGGGGT',
         'TGRBGRGT',
         'TTGGGGTT',
@@ -84,215 +240,74 @@
       ]
     },
     {
-      num: 5, par: 4, yards: 441, si: 1, zone: 'Hcp 1 · Agua y OB',
+      // Hoyo 13 real: Par 5 más largo (575 yds), bunker izq a mitad, giro ligero a la derecha al green con bunkers izq y der
+      num: 13, par: 5, yards: 575, si: 14, zone: 'Par 5 · 575 yds',
       grid: [
-        'TWWGPPPST',
-        'WWGGPPPGT',
-        'WWGGSGGGT',
-        'WWGGHGGGT',
-        'WWGGHGGGT',
-        'WWGGHHGGT',
-        'WWGGHHGGT',
-        'WWGGGGGGT',
-        'WWGGGGGGT',
-        'WRGGGGGRT',
-        'WRGBGGGGT',
-        'TTGGGGGTT',
-        'TTTGGGTTT'
-      ]
-    },
-    {
-      num: 6, par: 4, yards: 435, si: 7, zone: 'Lagos',
-      grid: [
-        'TPPPSTWWT',
-        'TPPPGGWWT',
-        'TGGSGGGGT',
-        'WWGGHGGGT',
-        'WWGGHGGGT',
-        'RGGHHGGWT',
-        'WGGHHGGGT',
-        'RGGGGGGWT',
-        'TGGGGGGGT',
-        'TGGGGGRGT',
-        'TGGGGBGGT',
-        'TTGGGGGTT',
-        'TTTGGGTTT'
-      ]
-    },
-    {
-      num: 7, par: 4, yards: 415, si: 3, zone: 'Lagos',
-      grid: [
-        'TTRPPPSTT',
-        'WGGPPPGGW',
-        'WGGGSGGGW',
-        'RGGGGGGGT',
-        'WGGHHGGGW',
-        'WGGHHGGGW',
-        'RGGGGGGGT',
-        'WGGGGGGGW',
-        'TGGGGGGGT',
-        'TGRGGGGRT',
-        'TGGGBGGGT',
-        'TTGGGGGTT',
-        'TTTGGGTTT'
-      ]
-    },
-    {
-      num: 8, par: 3, yards: 185, si: 5, zone: 'Isla de Agua',
-      grid: [
-        'WWWWWWWW',
-        'WWGPPPGW',
-        'WWGPPPGW',
-        'WWGSSSGW',
-        'WWWWWWWW',
-        'WWGGGGWW',
-        'WGGGGGGW',
-        'TGGGGGGT',
-        'TGRBGRGT',
-        'TTGGGGTT',
-        'TTTGGTTT'
-      ]
-    },
-    {
-      num: 9, par: 5, yards: 513, si: 13, zone: 'Lagos · Curva S',
-      grid: [
-        'TTWSPPPTT',
-        'TRWGGPPPT',
-        'RRGGGSGGT',
-        'WGGHWWGGT',
-        'WGGHWWGGT',
-        'RGGHHGGGT',
-        'WGGHHGGGW',
-        'WGGGGGGGW',
-        'RGGGGWWGT',
-        'TGGGGWWGT',
-        'TGGGGGGGT',
-        'TGGGGGRGT',
-        'TRBGGGGGT',
-        'TTGGGGGRT',
-        'TTTGGGTTT'
-      ]
-    },
-    // ==================== SEGUNDA VUELTA: CAÑADAS Y PEÑASCOS ====================
-    {
-      num: 10, par: 4, yards: 392, si: 6, zone: 'Cañadas',
-      grid: [
-        'KPPPSTWWK',
-        'KPPPGGWWK',
-        'KGGSGGGGK',
-        'WWGGHGGGK',
-        'KRGGHGGGK',
-        'KGGHHGGWK',
-        'WGGHHGGGK',
-        'KGGGGGGWK',
-        'KGGGGGGGK',
-        'KGGGGGRGK',
-        'KGGGGBGGK',
-        'KKGGGGGKK',
-        'KKKGGGKKK'
-      ]
-    },
-    {
-      num: 11, par: 5, yards: 559, si: 12, zone: 'Cañadas',
-      grid: [
-        'KKWWSPPPK',
-        'KRWGGPPPK',
-        'KRGGGSGGK',
-        'WGGHGGGGK',
-        'WGGHGGGRW',
-        'KGGHGGGKw'.toUpperCase(),
-        'WGGGGGGGK',
-        'KGGHHGGGW',
-        'KGGHHGGGK',
-        'WGGGGGGGK',
-        'KGGGGGGKW',
-        'KGGGGGGGK',
-        'KRBGGGGGK',
-        'KKGGGGGRK',
-        'KKKGGGKKK'
-      ]
-    },
-    {
-      num: 12, par: 3, yards: 165, si: 18, zone: 'Cañadas',
-      grid: [
-        'KKSPPPKK',
-        'KRGPPPGK',
-        'WWSGGSWW',
-        'KWWWWWWK',
-        'WWGGGGWW',
-        'KGGGGGGK',
-        'KRGGGGGK',
-        'KGGGGGGK',
-        'KGRBGRGK',
-        'KKGGGGKK',
-        'KKKGGKKK'
-      ]
-    },
-    {
-      num: 13, par: 5, yards: 575, si: 14, zone: 'Cañadas · 575 yds',
-      grid: [
-        'KKWSPPPKK',
-        'KRWGGPPPK',
-        'KRGGGSGGK',
-        'WGGHWWGGK',
-        'WGGHWWGGK',
-        'KGGHHGGGK',
-        'WGGHHGGGW',
-        'WGGGGGGGW',
-        'KGGGGWWGK',
-        'KGGGGWWGK',
-        'KGGGGGGGK',
-        'KGGGGGRGK',
-        'KRBGGGGGK',
-        'KKGGGGGRK',
-        'KKKGGGKKK'
-      ]
-    },
-    {
-      num: 14, par: 4, yards: 455, si: 2, zone: 'Hcp 2 · Cañada',
-      grid: [
-        'KPPPSTKKK',
-        'KPPPGGWWK',
-        'KGGSGGGGK',
-        'WWGGHGGGK',
-        'WWGGHGGGK',
-        'KGGHHGGGK',
-        'WGGHHGGGK',
+        'KKKSPPSTK',
+        'KKKGPPPGK',
+        'KKKGGGGGK',
+        'KKGGGGGGK',
+        'KKGGGGGGK',
         'KGGGGGGKK',
-        'KGGGGGGGK',
-        'KGGGGGRGK',
-        'KGGGGBGGK',
+        'KGGGGGGKK',
+        'KSGGGGKKK',
+        'KSGGGGKKK',
+        'KGGGGGGKK',
+        'KGGGGGGKK',
+        'KGGGGGGKK',
+        'KKGBGGGKK',
         'KKGGGGGKK',
         'KKKGGGKKK'
       ]
     },
     {
-      num: 15, par: 4, yards: 420, si: 4, zone: 'Cañadas',
+      // Hoyo 14 real (Hcp 2): 3 bunkers escalonados al centro-der, LAGO a la derecha antes del green, bunkers izq/der green
+      num: 14, par: 4, yards: 455, si: 2, zone: 'Hcp 2 · Lago Der.',
       grid: [
-        'KKWWSPPPK',
-        'KRWGGPPPK',
-        'KRGGSGGGK',
-        'KGGHGGWWK',
-        'KGGHGGWWK',
-        'KGGHHGGGK',
-        'WGGHHGGGK',
-        'KGGGGGGWK',
-        'KGGGGGGGK',
-        'KRGGGGRGK',
-        'KRBGGGGGK',
+        'KKSPPPSTK',
+        'KKGPPPGKK',
+        'KKGGGGGWW',
+        'KKGGGGWWW',
+        'KGGGGGGWW',
+        'KGGGSGGKK',
+        'KGGGGSGKK',
+        'KGGGGSGKK',
+        'KGGGGGGKK',
+        'KGGGGGGKK',
+        'KKGBGGGKK',
         'KKGGGGGKK',
         'KKKGGGKKK'
       ]
     },
     {
-      num: 16, par: 3, yards: 179, si: 16, zone: 'Cañada · Isla',
+      // Hoyo 15 real: Dogleg izquierda con LAGO a la derecha en la salida y GRAN LAGO oscuro pegado al green a la izquierda
+      num: 15, par: 4, yards: 420, si: 4, zone: 'Hcp 4 · Doble Lago',
       grid: [
-        'KWWWWWWK',
-        'WWGPPPGW',
-        'WWGPPPGW',
-        'WWGSSSGW',
-        'KWWWWWWK',
-        'WWGGGGWW',
+        'WWWGPPPKK',
+        'WWWGPPPGK',
+        'WWWGGGGGK',
+        'WWGGGGGGK',
+        'KKGGGGGGK',
+        'KKGGGGGGK',
+        'KKKGGGGGK',
+        'KKKGGGGWW',
+        'KKKGGGGWW',
+        'KKGGGGWWW',
+        'KKGBGGGKK',
+        'KKGGGGGKK',
+        'KKKGGGKKK'
+      ]
+    },
+    {
+      // Hoyo 16 real: Par 3 sobre cañada con GRAN BUNKER a la frente-izquierda del green y bunker chico derecha
+      num: 16, par: 3, yards: 179, si: 16, zone: 'Par 3 · Gran Bunker',
+      grid: [
+        'KKGPPPSK',
+        'KSSPPPGK',
+        'KSSGGGGK',
+        'KSSGGGGK',
+        'KKKKKKKK',
+        'KRRRRRRK',
         'KGGGGGGK',
         'KGGGGGGK',
         'KGRBGRGK',
@@ -301,37 +316,39 @@
       ]
     },
     {
-      num: 17, par: 4, yards: 455, si: 8, zone: 'Cañadas',
+      // Hoyo 17 real: Par 4 largo en cañada, bunker alargado a la izq + chico der, bunker frente-izq del green
+      num: 17, par: 4, yards: 455, si: 8, zone: 'Par 4 · 455 yds',
       grid: [
-        'KKRPPPSTK',
-        'WGGPPPGGW',
-        'WGGGSGGGW',
-        'KGGHHGGGK',
-        'WGGHHGGGW',
-        'KGGHHGGGK',
-        'WGGGGGGGW',
-        'KGGGGGGGK',
-        'KGGGGGGGK',
-        'KGRGGGGRK',
-        'KGGGBGGGK',
+        'KKKPPPKKK',
+        'KKSPPPGGK',
+        'KKGGGGGGK',
+        'KKGGGGGGK',
+        'KKGGGGGGK',
+        'KKGGGGSGK',
+        'KKSGGGGGK',
+        'KKSGGGGGK',
+        'KKGGGGGGK',
+        'KKGGGGGGK',
+        'KKGBGGGKK',
         'KKGGGGGKK',
         'KKKGGGKKK'
       ]
     },
     {
-      num: 18, par: 4, yards: 397, si: 10, zone: 'Cierre · Peñascos',
+      // Hoyo 18 real: Salida sobre cañada, ligera curva a la derecha hacia green rodeado por enorme bunker en herradura atrás
+      num: 18, par: 4, yards: 397, si: 10, zone: 'Cierre · Bunker Herradura',
       grid: [
         'KKSSSSSKK',
-        'KWGPPPGWK',
-        'KGGPPPGGK',
-        'KGGHHGGGK',
-        'WGGHHGGGW',
-        'KGGHHGGGK',
-        'WGGGGGGGW',
-        'KGGGGGGGK',
-        'KGGGGGGGK',
-        'KGRGGGGRK',
-        'KGGGBGGGK',
+        'KSSPPPSSK',
+        'KKGPPPGKK',
+        'KKGGGGGGK',
+        'KKGGGGGGK',
+        'KGGGGGGKK',
+        'KGGGGGGKK',
+        'KGGGGGGKK',
+        'KKKKKKKKK',
+        'KKRRRRRKK',
+        'KKGBGGGKK',
         'KKGGGGGKK',
         'KKKGGGKKK'
       ]
