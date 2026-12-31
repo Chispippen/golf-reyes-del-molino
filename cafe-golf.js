@@ -371,6 +371,8 @@
   const btnZoomOut = document.getElementById('cafe-zoom-out');
   const btnMode = document.getElementById('cafe-btn-mode');
   const btnRetry = document.getElementById('cafe-btn-retry');
+  const clubsBarEl = document.getElementById('cafe-clubs-bar');
+  const clubTogglePill = document.getElementById('cafe-club-toggle-pill');
   const clubBtns = document.querySelectorAll('.cafe3d-club-btn');
   const holeTitleEl = document.getElementById('cafe-hole-title');
   const holeParEl = document.getElementById('cafe-hole-par');
@@ -1125,9 +1127,33 @@
     camTarget = { ...desiredTarget };
     camRadius = meta.par === 5 ? 24.5 : meta.par === 3 ? 17.5 : 21.5;
     setSelectedClub(meta.par === 3 ? 'iron' : 'driver');
+    showClubSelector(true);
     updateBallVisuals();
     updateCameraTransform();
     renderHoleUI();
+  }
+
+  const CLUB_LABELS = {
+    driver: '🪵 Driver ▾',
+    iron: '🏌️ Fierro ▾',
+    putter: '⛳ Putter ▾'
+  };
+
+  function showClubSelector(open) {
+    if (!clubsBarEl || !clubTogglePill) return;
+    if (open) {
+      clubsBarEl.classList.remove('hidden');
+      clubTogglePill.classList.add('hidden');
+    } else {
+      clubsBarEl.classList.add('hidden');
+      clubTogglePill.textContent = CLUB_LABELS[selectedClub] || '🪵 Driver ▾';
+      clubTogglePill.classList.remove('hidden');
+    }
+  }
+
+  function hideAllClubUI() {
+    if (clubsBarEl) clubsBarEl.classList.add('hidden');
+    if (clubTogglePill) clubTogglePill.classList.add('hidden');
   }
 
   function setSelectedClub(clubId) {
@@ -1135,15 +1161,27 @@
     clubBtns.forEach((b) => {
       b.classList.toggle('active', b.getAttribute('data-club') === clubId);
     });
+    if (clubTogglePill) {
+      clubTogglePill.textContent = CLUB_LABELS[clubId] || '🪵 Driver ▾';
+    }
   }
 
   clubBtns.forEach((b) => {
     b.addEventListener('click', () => {
       if (ball.moving) return;
       setSelectedClub(b.getAttribute('data-club'));
+      // Al elegir el bastón, se ocultan las opciones para dejar la pantalla limpia al tirar
+      showClubSelector(false);
       renderHoleUI();
     });
   });
+
+  if (clubTogglePill) {
+    clubTogglePill.addEventListener('click', () => {
+      if (ball.moving) return;
+      showClubSelector(true);
+    });
+  }
 
   function isWithinPuttRange() {
     const tile = worldToTile(ball.x, ball.z);
@@ -1497,10 +1535,11 @@
       ball.vz = 0;
       ball.moving = false;
       desiredTarget = { x: ball.x * 0.72, y: 0.3, z: ball.z * 0.72 };
-      // Sugerir Putter automáticamente al quedar a menos de 3 cuadros de la bandera (pero el usuario puede cambiar)
+      // Sugerir Putter automáticamente al quedar a menos de 3 cuadros de la bandera
       if (isWithinPuttRange()) {
         setSelectedClub('putter');
       }
+      showClubSelector(false);
       renderHoleUI();
     }
 
@@ -1525,6 +1564,7 @@
     ball.inAir = false;
     strokesNumEl.textContent = String(holeStrokes);
     updateBallVisuals();
+    showClubSelector(false);
     renderHoleUI();
     showCallout(type === 'W' ? '💧 ¡Al agua! +1 golpe' : '🚩 ¡Out of Bounds! +1 golpe', 1300);
   }
@@ -1725,6 +1765,8 @@
       if (e.button === 2 || interactMode === 'camera' || ball.moving || distToBall > 96) {
         dragState = { mode: 'orbit', startX: e.clientX, startY: e.clientY, curX: e.clientX, curY: e.clientY, lastPinch: 0 };
       } else {
+        // Al estar a punto de golpear la bola, ocultar todas las opciones de bastón
+        hideAllClubUI();
         dragState = { mode: 'shoot', startX: e.clientX, startY: e.clientY, curX: e.clientX, curY: e.clientY, lastPinch: 0 };
       }
     });
@@ -1772,7 +1814,12 @@
         const swayed = applyAimSway(base.dirX, base.dirZ, base.power);
         if (aimLine) aimLine.visible = false;
         if (aimRing) aimRing.visible = false;
-        if (base.power >= 0.08) shoot3D(swayed.dirX, swayed.dirZ, base.power);
+        if (base.power >= 0.08) {
+          shoot3D(swayed.dirX, swayed.dirZ, base.power);
+        } else {
+          // Si canceló el tiro, mostrar solo la pastilla discreta del bastón activo
+          showClubSelector(false);
+        }
       }
       if (activePointers.size === 0) {
         dragState.mode = null;

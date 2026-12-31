@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=7" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=7" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=7" />
-  <link rel="stylesheet" href="./styles.css?v=23" />
+  <link rel="stylesheet" href="./styles.css?v=24" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
@@ -857,9 +857,9 @@
 
       <div id="cafe-callout" class="cafe-callout hidden"></div>
 
-      <!-- Pie limpio estilo diorama + Selector de bastones (Driver / Fierro / Putter) -->
+      <!-- Pie limpio estilo diorama + Selector colapsable de bastones (Driver / Fierro / Putter) -->
       <div class="cafe3d-bottom-info">
-        <div class="cafe3d-clubs-bar" role="group" aria-label="Elegir bastón">
+        <div id="cafe-clubs-bar" class="cafe3d-clubs-bar" role="group" aria-label="Elegir bastón">
           <button type="button" class="cafe3d-club-btn active" data-club="driver">
             <span>🪵</span><strong>Driver</strong><small>Largo · Impreciso</small>
           </button>
@@ -870,6 +870,10 @@
             <span>⛳</span><strong>Putter</strong><small>Raso · Exacto</small>
           </button>
         </div>
+
+        <button type="button" id="cafe-club-toggle-pill" class="cafe3d-club-pill hidden" title="Cambiar bastón">
+          🪵 Driver ▾
+        </button>
 
         <h2 id="cafe-hole-title" class="cafe3d-hole-title">Hoyo 1</h2>
         <p id="cafe-hole-par" class="cafe3d-hole-par">Par 4 · 416 yds · El Molino</p>
@@ -950,10 +954,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./chips.js?v=23"></script>
-  <script src="./app.js?v=23"></script>
-  <script src="./skins.js?v=23"></script>
-  <script src="./club-steal.js?v=23"></script>
-  <script src="./cafe-golf.js?v=23"></script>
+  <script src="./chips.js?v=24"></script>
+  <script src="./app.js?v=24"></script>
+  <script src="./skins.js?v=24"></script>
+  <script src="./club-steal.js?v=24"></script>
+  <script src="./cafe-golf.js?v=24"></script>
 </body>
 </html>

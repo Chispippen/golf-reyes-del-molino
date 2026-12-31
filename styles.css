@@ -2287,6 +2287,23 @@ html, body {
   color: #fde047;
 }
 
+.cafe3d-club-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid #eab308;
+  background: rgba(11, 61, 40, 0.92);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 13px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(11, 61, 40, 0.28);
+}
+
 .cafe3d-hole-title {
   margin: 0;
   font-size: 24px;
