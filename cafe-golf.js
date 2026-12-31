@@ -1766,7 +1766,72 @@
       bc.width = 512;
       bc.height = 256;
       const bctx = bc.getContext('2d');
-      if (cfg.label) {
+      if (cfg.isCartoonHead) {
+        // Cabeza caricaturesca graciosa: piel cálida, frente amplia con 3 arrugas, pelo peinado hacia atrás, cejas/ojos/sonrisa
+        bctx.fillStyle = '#f6c79c';
+        bctx.fillRect(0, 0, 512, 256);
+
+        // Cabello castaño oscuro peinado hacia atrás (empieza más arriba para dejar frente amplia y cubre la parte trasera)
+        bctx.fillStyle = '#2b1b12';
+        bctx.fillRect(0, 0, 512, 54); // Parte superior de la cabeza
+        // Parte trasera de la cabeza cubierta de pelo largo (x: 240..512 y laterales)
+        bctx.fillRect(235, 34, 277, 175);
+        // Rayitas de peinado hacia atrás
+        bctx.strokeStyle = '#4a3122';
+        bctx.lineWidth = 4;
+        for (let hx = 10; hx < 512; hx += 18) {
+          bctx.beginPath(); bctx.moveTo(hx, 6); bctx.lineTo(hx + 16, 48); bctx.stroke();
+        }
+        // Entradas pronunciadas (frente amplia caricaturesca en la cara x = 128)
+        bctx.fillStyle = '#f6c79c';
+        bctx.beginPath();
+        bctx.ellipse(128, 72, 76, 38, 0, 0, Math.PI * 2);
+        bctx.fill();
+
+        // 3 arrugas graciosas en la frente amplia
+        bctx.strokeStyle = '#b97b4c';
+        bctx.lineWidth = 4;
+        bctx.lineCap = 'round';
+        for (let wi = 0; wi < 3; wi++) {
+          const wy = 66 + wi * 13;
+          bctx.beginPath();
+          bctx.moveTo(84 + wi * 4, wy);
+          bctx.quadraticCurveTo(128, wy - 7, 172 - wi * 4, wy);
+          bctx.stroke();
+        }
+
+        // Cejas arqueadas graciosas
+        bctx.strokeStyle = '#2b1b12';
+        bctx.lineWidth = 7;
+        bctx.beginPath(); bctx.moveTo(82, 114); bctx.quadraticCurveTo(100, 102, 116, 114); bctx.stroke();
+        bctx.beginPath(); bctx.moveTo(140, 114); bctx.quadraticCurveTo(156, 102, 174, 114); bctx.stroke();
+
+        // Ojos caricaturescos grandes
+        bctx.fillStyle = '#ffffff';
+        bctx.beginPath(); bctx.ellipse(100, 134, 15, 17, 0, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.ellipse(156, 134, 15, 17, 0, 0, Math.PI * 2); bctx.fill();
+        bctx.fillStyle = '#111827';
+        bctx.beginPath(); bctx.arc(102, 136, 7, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.arc(154, 136, 7, 0, Math.PI * 2); bctx.fill();
+
+        // Sonrisa caricaturesca pícara + mejillas sonrojadas
+        bctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+        bctx.beginPath(); bctx.arc(76, 162, 14, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.arc(180, 162, 14, 0, Math.PI * 2); bctx.fill();
+
+        bctx.strokeStyle = '#7c2d12';
+        bctx.lineWidth = 6;
+        bctx.beginPath();
+        bctx.moveTo(92, 178);
+        bctx.quadraticCurveTo(128, 206, 164, 176);
+        bctx.stroke();
+        bctx.fillStyle = '#ffffff';
+        bctx.beginPath();
+        bctx.moveTo(100, 180);
+        bctx.quadraticCurveTo(128, 198, 156, 179);
+        bctx.closePath();
+        bctx.fill();
+      } else if (cfg.label) {
         bctx.fillStyle = cfg.bg;
         bctx.fillRect(0, 0, 512, 256);
         if (cfg.band) {
@@ -1817,11 +1882,12 @@
       { bg: '#1d4ed8', band: '#1e40af', trim: '#93c5fd', fg: '#ffffff', label: 'AGAZUL', fontSize: 42 },
       { bg: '#f8fafc', band: '#ffffff', trim: '#1e293b', fg: '#0f172a', label: 'Selecta', label2: 'imprenta' },
       { bg: '#f8fafc', band: '#ffffff', trim: '#111827', fg: '#0f172a', label: 'Castores', fontSize: 40 },
-      { bg: '#f8fafc', band: '#ffffff', trim: '#15803d', fg: '#15803d', label: 'Green', label2: 'Todas' },
+      { bg: '#f8fafc', band: '#ffffff', trim: '#15803d', fg: '#15803d', label: 'Green', label2: 'Roads' },
       { bg: '#f8fafc', band: '#ffffff', trim: '#7f1d1d', fg: '#7f1d1d', label: 'Express', label2: 'MG' },
-      { bg: '#f8fafc', band: '#ffffff', trim: '#e05a5a', fg: '#d9534f', label: 'WOKI', label2: 'TOKEE' }
+      { bg: '#f8fafc', band: '#ffffff', trim: '#e05a5a', fg: '#d9534f', label: 'WOKI', label2: 'TOKEE' },
+      { isCartoonHead: true }
     ];
-    // Barajar aleatoriamente y elegir globos especiales al azar en este hoyo (más chicos, volando mucho más bajo y cruzando el campo!)
+    // Barajar aleatoriamente y elegir globos especiales al azar en este hoyo (más lentos y bajitos!)
     const shuffledSpecials = [...specialBalloons].sort(() => Math.random() - 0.5);
     const sp1 = shuffledSpecials[0];
     const sp2 = shuffledSpecials[1];
@@ -1829,11 +1895,11 @@
     const spLand = shuffledSpecials[3];
 
     const balloonConfigs = [
-      { bg: '#facc15', band: '#14532d', trim: '#fde047', fg: '#ffffff', label: 'EL MOLINO', fontSize: 38, x: -8, y: 3.1, z: -5, vx: 0.018, vz: 0.005, scale: 0.64 },
-      { ...sp1, x: 9, y: 2.6, z: -1, vx: -0.016, vz: 0.004, scale: 0.62 },
-      { ...sp2, x: -10, y: 3.7, z: 4, vx: 0.015, vz: -0.005, scale: 0.60 },
-      { ...sp3, x: 7, y: 4.3, z: -9, vx: -0.012, vz: 0.006, scale: 0.60 },
-      { colors: ['#ef4444', '#facc15', '#22c55e', '#3b82f6'], x: -3, y: 3.4, z: -11, vx: 0.011, vz: 0.007, scale: 0.58 }
+      { bg: '#facc15', band: '#14532d', trim: '#fde047', fg: '#ffffff', label: 'EL MOLINO', fontSize: 38, x: -8, y: 3.1, z: -5, vx: 0.0085, vz: 0.0025, scale: 0.64 },
+      { ...sp1, x: 9, y: 2.6, z: -1, vx: -0.0075, vz: 0.002, scale: sp1.isCartoonHead ? 0.72 : 0.62 },
+      { ...sp2, x: -10, y: 3.7, z: 4, vx: 0.007, vz: -0.0022, scale: sp2.isCartoonHead ? 0.72 : 0.60 },
+      { ...sp3, x: 7, y: 4.3, z: -9, vx: -0.006, vz: 0.0028, scale: sp3.isCartoonHead ? 0.72 : 0.60 },
+      { colors: ['#ef4444', '#facc15', '#22c55e', '#3b82f6'], x: -3, y: 3.4, z: -11, vx: 0.0055, vz: 0.003, scale: 0.58 }
     ];
 
     const matBasket = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
@@ -1846,9 +1912,42 @@
       const envMat = new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.55 });
 
       const envTop = new THREE.Mesh(new THREE.SphereGeometry(1.15, 20, 16), envMat);
-      envTop.scale.set(1, 1.12, 1);
+      envTop.scale.set(1, cfg.isCartoonHead ? 1.18 : 1.12, 1);
       envTop.position.y = 1.65;
       bg.add(envTop);
+
+      // Si es el globo de CABEZA CARICATURESCA, agregar nariz graciosa 3D, orejitas y pelo largo atrás en la nuca!
+      if (cfg.isCartoonHead) {
+        const skinMat3D = new THREE.MeshStandardMaterial({ color: 0xf6c79c, roughness: 0.7 });
+        const hairMat3D = new THREE.MeshStandardMaterial({ color: 0x2b1b12, roughness: 0.8 });
+
+        // Nariz prominente caricaturesca saliendo hacia el frente (+Z corresponde a u=0.25 -> x=128)
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), skinMat3D);
+        nose.scale.set(0.85, 1.1, 1.25);
+        nose.position.set(0, 1.48, 1.14);
+        bg.add(nose);
+
+        // Orejas graciosas a los lados
+        const earL = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), skinMat3D);
+        earL.scale.set(0.55, 1.15, 0.75);
+        earL.position.set(-1.12, 1.55, 0.05);
+        const earR = earL.clone();
+        earR.position.x = 1.12;
+        bg.add(earL, earR);
+
+        // Copete peinado hacia atrás arriba + mechones de pelo largo colgando en la nuca (-Z)
+        const slickTop = new THREE.Mesh(new THREE.SphereGeometry(0.88, 12, 10), hairMat3D);
+        slickTop.scale.set(1.05, 0.45, 1.08);
+        slickTop.position.set(0, 2.68, -0.25);
+        bg.add(slickTop);
+
+        for (let hi = -2; hi <= 2; hi++) {
+          const strand = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.15, 7), hairMat3D);
+          strand.rotation.x = Math.PI + 0.18;
+          strand.position.set(hi * 0.34, 0.92, -0.92 + Math.abs(hi) * 0.12);
+          bg.add(strand);
+        }
+      }
 
       const envNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.30, 0.85, 16), envMat);
       envNeck.position.y = 0.62;
@@ -1945,7 +2044,7 @@
       zctx.fillRect(0, 92, 512, 4);
       zctx.fillRect(0, 160, 512, 4);
       zctx.fillStyle = '#ffffff';
-      zctx.font = 'bold 26px Arial, sans-serif';
+      zctx.font = 'bold 34px Arial, sans-serif';
       zctx.textAlign = 'center';
       zctx.textBaseline = 'middle';
       zctx.fillText('tu madre castor!', 128, 128);
@@ -1976,9 +2075,11 @@
       gondola.position.set(0.08, -0.58, 0);
       blimpGroup.add(gondola);
 
-      blimpGroup.position.set(-16, 4.9, -5.5);
+      // Zepelín más grande y despacio para que se lea clarito "tu madre castor!"
+      blimpGroup.scale.setScalar(1.65);
+      blimpGroup.position.set(-16, 5.1, -5.5);
       courseGroup.add(blimpGroup);
-      skyBlimp = { mesh: blimpGroup, x: -16, baseY: 4.9, z: -5.5, vx: 0.042 };
+      skyBlimp = { mesh: blimpGroup, x: -16, baseY: 5.1, z: -5.5, vx: 0.022 };
     }
 
     // Letrerito de madera "Torreón" en las trampas de arena de los Hoyos 2, 3, 6, 9, 11, 14 y 16
