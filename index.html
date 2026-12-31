@@ -32,7 +32,8 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=7" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=7" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=7" />
-  <link rel="stylesheet" href="./styles.css?v=12" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
   <!-- PANTALLA 1: PRESENTACIÓN / MENÚ PRINCIPAL -->
@@ -813,46 +814,83 @@
     </div>
   </div>
 
-  <!-- PANTALLA 5: MINIJUEGO CAFÉ GOLF · 18 HOYOS CLUB DE GOLF EL MOLINO (LEÓN, GTO.) -->
-  <section id="cafe-screen" class="screen cafe-screen" aria-label="Café Golf El Molino">
-    <header class="topbar">
-      <div class="topbar-left">
-        <button type="button" id="cafe-btn-home" class="topbar-home-btn" title="Volver al inicio">
-          <img src="./assets/icon-192.png" alt="Logo" class="topbar-logo" />
-        </button>
-        <div>
-          <h2 class="topbar-title">☕ Café Golf · El Molino</h2>
-          <p class="topbar-sub" id="cafe-subtitle">Hoyo 1/18 · Par 4 · 416 yds · León, Gto.</p>
+  <!-- PANTALLA 5: MINIJUEGO 3D CAFÉ GOLF · 18 HOYOS EL MOLINO (LEÓN, GTO.) -->
+  <section id="cafe-screen" class="screen cafe-screen cafe-3d-screen" aria-label="Café Golf 3D El Molino">
+    <div class="cafe3d-topbar">
+      <button type="button" id="cafe-btn-home" class="cafe3d-circle-btn" title="Volver al inicio">
+        ←
+      </button>
+
+      <div class="cafe3d-dots-wrap">
+        <button type="button" id="cafe-btn-prev" class="cafe3d-nav-arrow" title="Hoyo anterior">◀</button>
+        <div id="cafe-hole-dots" class="cafe3d-hole-dots"></div>
+        <button type="button" id="cafe-btn-next" class="cafe3d-nav-arrow" title="Siguiente hoyo">▶</button>
+      </div>
+
+      <button type="button" id="cafe-btn-ranking" class="cafe3d-stars-pill" title="Ranking y Mejores Puntuaciones">
+        <span id="cafe-total-stars">0</span> ★
+      </button>
+    </div>
+
+    <div class="cafe-canvas-wrap cafe3d-wrap" id="cafe-canvas-wrap">
+      <canvas id="cafe-canvas"></canvas>
+
+      <!-- Brújula de viento + Golpes actuales -->
+      <div class="cafe3d-float-left">
+        <div class="cafe3d-stat-pill">
+          <span class="cafe3d-stat-k">GOLPES</span>
+          <strong id="cafe-strokes-num">0</strong>
+        </div>
+        <div class="cafe3d-stat-pill wind-pill">
+          <span id="cafe-wind-arrow" class="cafe3d-wind-arrow">➤</span>
+          <strong id="cafe-wind-kmh">10 km/h</strong>
         </div>
       </div>
 
-      <div class="topbar-actions">
-        <button type="button" id="cafe-btn-prev" class="btn-icon-action" title="Hoyo anterior">
-          ◀
-        </button>
-        <button type="button" id="cafe-btn-next" class="btn-icon-action" title="Siguiente hoyo">
-          ▶
-        </button>
-        <button type="button" id="cafe-btn-retry" class="btn-icon-action" title="Reiniciar hoyo">
-          🔄
-        </button>
+      <!-- Controles de Zoom + Reiniciar + Cámara/Tiro -->
+      <div class="cafe3d-float-right">
+        <button type="button" id="cafe-zoom-in" class="cafe3d-mini-btn" title="Acercar zoom">＋</button>
+        <button type="button" id="cafe-zoom-out" class="cafe3d-mini-btn" title="Alejar zoom">－</button>
+        <button type="button" id="cafe-btn-mode" class="cafe3d-mini-btn active" title="Cambiar entre Tirar y Mover Cámara">🎯</button>
+        <button type="button" id="cafe-btn-retry" class="cafe3d-mini-btn" title="Reiniciar hoyo">🔄</button>
       </div>
-    </header>
 
-    <div class="cafe-hud">
-      <div id="cafe-flags-bar" class="cafe-flags-bar"></div>
-      <div class="cafe-strokes-pill">
-        <span class="cafe-strokes-label" id="cafe-par-label">PAR 4</span>
-        <strong id="cafe-strokes-num">0</strong>
-      </div>
-    </div>
-
-    <div class="cafe-canvas-wrap" id="cafe-canvas-wrap">
-      <canvas id="cafe-canvas"></canvas>
       <div id="cafe-callout" class="cafe-callout hidden"></div>
-      <div class="cafe-hint" id="cafe-hint">Arrastra con tu dedo hacia atrás y suelta para tirar</div>
+
+      <!-- Pie limpio estilo diorama (Hoyo, Par, Mejor puntuación y Estrellas) -->
+      <div class="cafe3d-bottom-info">
+        <h2 id="cafe-hole-title" class="cafe3d-hole-title">Hoyo 1</h2>
+        <p id="cafe-hole-par" class="cafe3d-hole-par">Par 4 · 416 yds · El Molino</p>
+        <div class="cafe3d-best-row">
+          <span id="cafe-best-text">Mejor puntuación: —</span>
+          <span id="cafe-hole-stars" class="cafe3d-stars">☆☆☆</span>
+        </div>
+        <p id="cafe-hint" class="cafe3d-hint">Arrastra desde la bola para tirar · Arrastra afuera para girar cámara 3D</p>
+      </div>
     </div>
   </section>
+
+  <!-- MODAL CAFÉ GOLF: RANKING Y MEJORES PUNTUACIONES -->
+  <div id="cafe-ranking-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">🏆 Mejores Puntuaciones · 18 Hoyos</h3>
+        <button type="button" class="btn-close-x" data-close="cafe-ranking-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <p class="helper-text">Compite con el grupo en los 18 hoyos de El Molino. Comparte tu récord por WhatsApp para que aparezca en el ranking de tus amigos.</p>
+        <div id="cafe-ranking-list" class="summary-list"></div>
+        <div class="summary-footer-actions">
+          <button type="button" id="cafe-btn-share-record" class="btn btn-whatsapp">
+            💬 Retar con mi récord en WhatsApp
+          </button>
+          <button type="button" class="btn btn-secondary" data-close="cafe-ranking-modal">
+            Seguir jugando
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL CAFÉ GOLF: RESULTADO FINAL -->
   <div id="cafe-win-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
@@ -900,10 +938,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./chips.js?v=14"></script>
-  <script src="./app.js?v=14"></script>
-  <script src="./skins.js?v=14"></script>
-  <script src="./club-steal.js?v=14"></script>
-  <script src="./cafe-golf.js?v=14"></script>
+  <script src="./chips.js?v=15"></script>
+  <script src="./app.js?v=15"></script>
+  <script src="./skins.js?v=15"></script>
+  <script src="./club-steal.js?v=15"></script>
+  <script src="./cafe-golf.js?v=15"></script>
 </body>
 </html>
