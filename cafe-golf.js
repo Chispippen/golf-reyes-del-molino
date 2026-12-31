@@ -710,6 +710,7 @@
   let shadowMesh = null;
   let flagMesh = null;
   let aimLine = null;
+  let aimDots = [];
   let aimRing = null;
   let particles3D = [];
 
@@ -805,13 +806,29 @@
     shadowMesh.rotation.x = -Math.PI / 2;
     scene.add(shadowMesh);
 
+    // Línea de puntos 3D (esferas brillantes) para mostrar la trayectoria parabólica real antes de soltar el tiro
+    aimDots = [];
+    const dotGeo = new THREE.SphereGeometry(0.115, 10, 10);
+    for (let i = 0; i < 24; i++) {
+      const t = i / 23;
+      const dotMat = new THREE.MeshBasicMaterial({
+        color: i === 23 ? 0xfde047 : 0xffffff,
+        transparent: true,
+        opacity: 0.95 - t * 0.25
+      });
+      const dot = new THREE.Mesh(dotGeo, dotMat);
+      dot.visible = false;
+      scene.add(dot);
+      aimDots.push(dot);
+    }
+
     const lineGeo = new THREE.BufferGeometry();
-    const lineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.24, gapSize: 0.14 });
+    const lineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.24, gapSize: 0.14, transparent: true, opacity: 0.35 });
     aimLine = new THREE.Line(lineGeo, lineMat);
     aimLine.visible = false;
     scene.add(aimLine);
 
-    const ringGeo = new THREE.RingGeometry(0.24, 0.33, 24);
+    const ringGeo = new THREE.RingGeometry(0.28, 0.42, 24);
     const ringMat = new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide });
     aimRing = new THREE.Mesh(ringGeo, ringMat);
     aimRing.rotation.x = -Math.PI / 2;
@@ -1009,15 +1026,14 @@
     gridCols = holeGrid[0].length;
     computeVertexHeights();
 
-    // Helper para construir un bloque 3D con la cara superior suavemente inclinada (conectada sin escalones con los vecinos!)
-    function createSlopedTileGeometry(x, z, hNW, hNE, hSE, hSW, bottomY) {
+    // Helper para construir un bloque 3D con la cara superior suavemente inclinada y paredes de tierra rojiza solo en bordes exteriores (sin líneas de cuadrícula!)
+    function createSlopedTileGeometry(x, z, hNW, hNE, hSE, hSW, bottomY, expN, expS, expW, expE) {
       const half = TILE_SIZE * 0.502;
       const x0 = x - half, x1 = x + half;
       const z0 = z - half, z1 = z + half;
 
-      // 8 vértices: 4 arriba con alturas compartidas + 4 abajo en bottomY
+      // Top (2 triángulos: NW-SW-SE y NW-SE-NE)
       const positions = new Float32Array([
-        // Top (2 triángulos: NW-SW-SE y NW-SE-NE)
         x0, hNW, z0,  x0, hSW, z1,  x1, hSE, z1,
         x0, hNW, z0,  x1, hSE, z1,  x1, hNE, z0
       ]);
@@ -1025,30 +1041,59 @@
       topGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
       topGeo.computeVertexNormals();
 
-      // Paredes laterales de tierra café siguiendo exactamente las alturas de las esquinas
-      const sidePos = new Float32Array([
-        // Norte (z0)
-        x1, hNE, z0,  x0, hNW, z0,  x0, bottomY, z0,
-        x1, hNE, z0,  x0, bottomY, z0,  x1, bottomY, z0,
-        // Sur (z1)
-        x0, hSW, z1,  x1, hSE, z1,  x1, bottomY, z1,
-        x0, hSW, z1,  x1, bottomY, z1,  x0, bottomY, z1,
-        // Oeste (x0)
-        x0, hNW, z0,  x0, hSW, z1,  x0, bottomY, z1,
-        x0, hNW, z0,  x0, bottomY, z1,  x0, bottomY, z0,
-        // Este (x1)
-        x1, hSE, z1,  x1, hNE, z0,  x1, bottomY, z0,
-        x1, hSE, z1,  x1, bottomY, z0,  x1, bottomY, z1
-      ]);
+      // Paredes exteriores de tierra rojiza + tapa inferior sólida (sin líneas de cuadrícula internas!)
+      const sp = [];
+      const suv = [];
+      const pushQuad = (ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz) => {
+        sp.push(ax, ay, az, bx, by, bz, cx, cy, cz, ax, ay, az, cx, cy, cz, dx, dy, dz);
+        suv.push(0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0);
+      };
+      if (expN) pushQuad(x1, hNE, z0, x0, hNW, z0, x0, bottomY, z0, x1, bottomY, z0);
+      if (expS) pushQuad(x0, hSW, z1, x1, hSE, z1, x1, bottomY, z1, x0, bottomY, z1);
+      if (expW) pushQuad(x0, hNW, z0, x0, hSW, z1, x0, bottomY, z1, x0, bottomY, z0);
+      if (expE) pushQuad(x1, hSE, z1, x1, hNE, z0, x1, bottomY, z0, x1, bottomY, z1);
+
+      // Tapa inferior sólida de tierra rojiza (sin líneas)
+      pushQuad(x0, bottomY, z0, x1, bottomY, z0, x1, bottomY, z1, x0, bottomY, z1);
+
       const sideGeo = new THREE.BufferGeometry();
-      sideGeo.setAttribute('position', new THREE.BufferAttribute(sidePos, 3));
+      sideGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(sp), 3));
+      sideGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(suv), 2));
       sideGeo.computeVertexNormals();
 
       return { topGeo, sideGeo };
     }
 
-    const matDirtSide = new THREE.MeshStandardMaterial({ color: 0x7a4b2a, roughness: 0.92 });
-    const matWaterBed = new THREE.MeshStandardMaterial({ color: 0x0a3b6e, roughness: 0.95 });
+    // Textura cálida de tierra rojiza estratificada para la base y costados del hoyo
+    const earthCanvas = document.createElement('canvas');
+    earthCanvas.width = 256;
+    earthCanvas.height = 128;
+    const ectx = earthCanvas.getContext('2d');
+    const eg = ectx.createLinearGradient(0, 0, 0, 128);
+    eg.addColorStop(0, '#9d4429');
+    eg.addColorStop(0.38, '#87361f');
+    eg.addColorStop(0.75, '#722c18');
+    eg.addColorStop(1, '#5e2212');
+    ectx.fillStyle = eg;
+    ectx.fillRect(0, 0, 256, 128);
+    ectx.strokeStyle = 'rgba(196, 108, 72, 0.28)';
+    ectx.lineWidth = 5;
+    for (let ly = 22; ly <= 104; ly += 26) {
+      ectx.beginPath();
+      for (let lx = 0; lx <= 256; lx += 16) {
+        const wy = ly + Math.sin(lx * 0.05 + ly) * 4;
+        if (lx === 0) ectx.moveTo(lx, wy);
+        else ectx.lineTo(lx, wy);
+      }
+      ectx.stroke();
+    }
+    const redEarthTex = new THREE.CanvasTexture(earthCanvas);
+    redEarthTex.colorSpace = THREE.SRGBColorSpace;
+    redEarthTex.wrapS = THREE.RepeatWrapping;
+    redEarthTex.wrapT = THREE.ClampToEdgeWrapping;
+
+    const matDirtSide = new THREE.MeshStandardMaterial({ map: redEarthTex, roughness: 0.94, side: THREE.DoubleSide });
+    const matWaterBed = new THREE.MeshStandardMaterial({ color: 0x722c18, roughness: 0.95 });
     const matWater = new THREE.MeshStandardMaterial({
       color: 0x0e63c2,
       roughness: 0.16,
@@ -1151,8 +1196,16 @@
         else if (ch === 'C') topColor = 0x334155;
         else if (ch === 'T' || ch === 'K') topColor = 0x6f4d2d;
 
+        const isExposed = (nr, nc) => {
+          if (nr < 0 || nr >= gridRows || nc < 0 || nc >= gridCols) return true;
+          const nch = holeGrid[nr][nc];
+          return !nch || nch === '.' || nch === 'W';
+        };
         const topMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.82, flatShading: false });
-        const { topGeo, sideGeo } = createSlopedTileGeometry(x, z, hNW, hNE, hSE, hSW, slabBottom);
+        const { topGeo, sideGeo } = createSlopedTileGeometry(
+          x, z, hNW, hNE, hSE, hSW, slabBottom,
+          isExposed(r - 1, c), isExposed(r + 1, c), isExposed(r, c - 1), isExposed(r, c + 1)
+        );
 
         const topMesh = new THREE.Mesh(
           topGeo,
@@ -1666,27 +1719,27 @@
     }
 
     if (selectedClub === 'iron') {
-      // Fierro: alcance medio-alto y buena exactitud (oscilación ligera)
-      const baseSpeed = meta.par === 3 ? 0.245 : 0.195;
+      // Fierro: trayectoria MÁS ALTA que el Driver y movimiento lateral muy suave y controlable
+      const baseSpeed = meta.par === 3 ? 0.25 : 0.205;
       return {
         speed: baseSpeed * sandMult,
-        loft: inSand ? 0.17 : 0.19,
+        loft: inSand ? 0.24 : 0.34,
         isPutt: false,
         inSand,
-        swayAmp: 0.075,    // Oscilación pequeña (~0.5 cuadros)
-        swayFreq: 2.2
+        swayAmp: 0.032,    // Movimiento lateral reducido (muy preciso)
+        swayFreq: 1.5
       };
     }
 
-    // Driver: el más largo, pero impreciso (oscila 2 a 3 cuadros hacia los lados al jalar el tiro!)
-    const driverBase = meta.par === 3 ? 0.26 : 0.235;
+    // Driver: más potente, un poco más alto y movimiento lateral mucho más controlable
+    const driverBase = meta.par === 3 ? 0.285 : 0.268;
     return {
       speed: driverBase * sandMult,
-      loft: inSand ? 0.17 : 0.20,
+      loft: inSand ? 0.21 : 0.265,
       isPutt: false,
       inSand,
-      swayAmp: 0.26,       // Oscilación amplia (~2 a 3 cuadros a los lados)
-      swayFreq: 3.1
+      swayAmp: 0.105,      // Intensidad de movimiento lateral reducida
+      swayFreq: 2.0
     };
   }
 
@@ -1728,11 +1781,16 @@
     hintEl.classList.add('hidden');
   }
 
+  function hideAimPreview() {
+    if (aimLine) aimLine.visible = false;
+    if (aimRing) aimRing.visible = false;
+    for (const d of aimDots) d.visible = false;
+  }
+
   function updateAimPreview(dirX, dirZ, power) {
     if (!aimLine || !aimRing) return;
     if (power < 0.08) {
-      aimLine.visible = false;
-      aimRing.visible = false;
+      hideAimPreview();
       return;
     }
     const prof = getMaxPowerForHole();
@@ -1741,25 +1799,57 @@
     let svx = dirX * prof.speed * power;
     let svz = dirZ * prof.speed * power;
     let svy = prof.loft * (0.45 + 0.55 * power);
+    let inAirSim = prof.loft > 0.01 && power > 0.14;
 
-    const steps = prof.isPutt ? 20 : 28;
-    for (let i = 0; i <= steps; i++) {
-      pts.push(new THREE.Vector3(sx, Math.max(ball.y, sy), sz));
+    const maxSteps = prof.isPutt ? 36 : 95;
+    pts.push(new THREE.Vector3(sx, sy, sz));
+    for (let i = 1; i <= maxSteps; i++) {
+      if (inAirSim) {
+        svx += wind.vx;
+        svz += wind.vz;
+      }
       sx += svx;
       sz += svz;
-      if (!prof.isPutt) {
+      const gY = getContinuousHeight(sx, sz) + 0.19;
+      if (inAirSim) {
         sy += svy;
         svy -= 0.012;
-        if (sy <= ball.y) {
-          sy = ball.y;
-          svy = 0;
-          svx *= 0.86;
-          svz *= 0.86;
+        if (sy <= gY) {
+          sy = gY;
+          pts.push(new THREE.Vector3(sx, sy, sz));
+          break; // Termina la curva de vuelo justo en el punto de caída!
         }
       } else {
-        svx *= 0.94;
-        svz *= 0.94;
+        sy = gY;
+        svx *= 0.945;
+        svz *= 0.945;
+        if (Math.hypot(svx, svz) < 0.018) {
+          pts.push(new THREE.Vector3(sx, sy, sz));
+          break;
+        }
       }
+      pts.push(new THREE.Vector3(sx, sy, sz));
+    }
+
+    // Colocar línea de puntos 3D bien visibles a lo largo de toda la trayectoria
+    const dotCount = aimDots.length;
+    for (let di = 0; di < dotCount; di++) {
+      const dot = aimDots[di];
+      const frac = (di + 1) / dotCount;
+      const exactIdx = frac * (pts.length - 1);
+      const i0 = Math.floor(exactIdx);
+      const i1 = Math.min(pts.length - 1, i0 + 1);
+      const alpha = exactIdx - i0;
+      const p0 = pts[i0];
+      const p1 = pts[i1];
+      dot.position.set(
+        p0.x + (p1.x - p0.x) * alpha,
+        p0.y + (p1.y - p0.y) * alpha + 0.04,
+        p0.z + (p1.z - p0.z) * alpha
+      );
+      const scale = di === dotCount - 1 ? 1.25 : 0.72 + Math.sin(frac * Math.PI) * 0.35;
+      dot.scale.setScalar(scale);
+      dot.visible = true;
     }
 
     aimLine.geometry.setFromPoints(pts);
@@ -1767,7 +1857,7 @@
     aimLine.visible = true;
 
     const last = pts[pts.length - 1];
-    aimRing.position.set(last.x, last.y + 0.04, last.z);
+    aimRing.position.set(last.x, last.y + 0.05, last.z);
     aimRing.visible = true;
   }
 
@@ -2125,10 +2215,10 @@
       );
       const prof = getMaxPowerForHole();
       if (selectedClub === 'driver') {
-        // Más estirado = oscilación mucho más rápida; menos estirado = más lenta y controlable
-        swayPhase += 0.032 + Math.pow(base.power, 1.5) * 0.19;
+        // Más estirado = oscilación más viva, menos estirado = más lenta; intensidad reducida para mejor control
+        swayPhase += 0.02 + Math.pow(base.power, 1.5) * 0.095;
       } else if (selectedClub === 'iron') {
-        swayPhase += 0.03 + base.power * 0.07;
+        swayPhase += 0.018 + base.power * 0.032;
       }
       const swayed = applyAimSway(base.dirX, base.dirZ, base.power);
       updateAimPreview(swayed.dirX, swayed.dirZ, base.power);
@@ -2175,8 +2265,7 @@
         const pts = [...activePointers.values()];
         dragState.mode = 'pinch';
         dragState.lastPinch = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        if (aimLine) aimLine.visible = false;
-        if (aimRing) aimRing.visible = false;
+        hideAimPreview();
         return;
       }
 
@@ -2217,11 +2306,12 @@
       } else if (dragState.mode === 'shoot') {
         dragState.curX = e.clientX;
         dragState.curY = e.clientY;
-        const { dirX, dirZ, power } = getShotDirectionFromDrag(
+        const base = getShotDirectionFromDrag(
           dragState.curX - dragState.startX,
           dragState.curY - dragState.startY
         );
-        updateAimPreview(dirX, dirZ, power);
+        const swayed = applyAimSway(base.dirX, base.dirZ, base.power);
+        updateAimPreview(swayed.dirX, swayed.dirZ, base.power);
       }
     });
 
@@ -2233,8 +2323,7 @@
           dragState.curY - dragState.startY
         );
         const swayed = applyAimSway(base.dirX, base.dirZ, base.power);
-        if (aimLine) aimLine.visible = false;
-        if (aimRing) aimRing.visible = false;
+        hideAimPreview();
         if (base.power >= 0.08) {
           shoot3D(swayed.dirX, swayed.dirZ, base.power);
         } else {
