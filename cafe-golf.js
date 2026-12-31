@@ -1,247 +1,339 @@
-// Golf Reyes del Molino — Café Golf 3D (Diorama Low-Poly estilo OK Golf / Vista Golf)
-// 18 Hoyos inspirados en Club de Golf El Molino (León, Guanajuato)
-// Cámara 3D orbital (izq/der/arriba/abajo) + Zoom + Viento + Ranking de Mejores Puntuaciones
+// Golf Reyes del Molino — Café Golf 3D (Diorama Low-Poly · Club de Golf El Molino, León, Gto.)
+// - Bola mate con hoyitos (bumpMap) y marca de arbolito Pinus torreyana
+// - Agua azul más intenso
+// - Putt raso automático a menos de 3 cuadros de la bandera
+// - Hoyos más grandes y alargados (Par 3: 11x8, Par 4: 13x9, Par 5: 15x9)
 
 (() => {
   const RECORDS_KEY = 'golf_reyes_molino_cafe_records_v1';
 
-  // Leyenda de mapa 3D (8x8 o 9x9 tiles):
+  // Leyenda de tiles 3D:
   // B = Tee (salida) | P = Green + Hoyo | G = Fairway | H = Fairway elevado
-  // S = Bunker arena | R = Rough alto   | T = Árbol   | W = Agua | K = Peñasco (roca)
+  // S = Bunker arena | R = Rough alto   | T = Árbol   | W = Agua azul intenso | K = Peñasco
   const EL_MOLINO_3D_HOLES = [
     {
       num: 1, par: 4, yards: 416, si: 17, zone: 'Lagos',
       grid: [
-        'TTRPPSTT',
-        'TRGPPGGT',
-        'RGGGGGRT',
-        'WGGSGGGW',
-        'RGGGGGRT',
-        'TGGGGGGT',
-        'TGRBGRGT',
-        'TTGGGGTT'
+        'TTRPPPSTT',
+        'TRGPPPPGT',
+        'RGGGSGGGT',
+        'WGGGGGGGW',
+        'RGGGGGGGT',
+        'WGGHHGGGW',
+        'RGGHHGGGT',
+        'TGGGGGGGT',
+        'WGGGGGGGW',
+        'TGRGGGGRT',
+        'TGGGBGGGT',
+        'TTGGGGGTT',
+        'TTTGGGTTT'
       ]
     },
     {
       num: 2, par: 5, yards: 569, si: 9, zone: 'Lagos',
       grid: [
-        'TTWWTPPT',
-        'TRWGGPGT',
-        'RRGGGSGT',
-        'WGGHTGGT',
-        'WGGHGGRW',
-        'RGGHGGTW',
-        'TRBGGGRT',
-        'TTGGGRTT'
+        'TTWWTPPPT',
+        'TRWGGPPPT',
+        'RRGGGSGGT',
+        'WGGHGGGGT',
+        'WGGHGGGRW',
+        'RGGHGGGTW',
+        'WGGGGGGGT',
+        'RGGHHGGGW',
+        'TGGHHGGGT',
+        'WGGGGGGGT',
+        'RGGGGGGTW',
+        'TGGGGGGGT',
+        'TRBGGGGGT',
+        'TTGGGGGRT',
+        'TTTGGGTTT'
       ]
     },
     {
       num: 3, par: 4, yards: 325, si: 11, zone: 'Lagos',
       grid: [
-        'TPPTRWWT',
-        'TPGGWWGT',
-        'TGSGGGGT',
-        'RGGSGGWT',
-        'WGGHTGWT',
-        'WGGHGGGT',
-        'TGGGBGRT',
-        'TTGGGTTT'
+        'TPPPTRWWT',
+        'TPPPGGWWT',
+        'TGGSGGGGT',
+        'RGGGGGGWT',
+        'WGGHHGGWT',
+        'WGGHHGGGT',
+        'RGGGGGGGT',
+        'WGGGGGGWT',
+        'TGGGGGGGT',
+        'TGGGGGRGT',
+        'TGGGGBGGT',
+        'TTGGGGGTT',
+        'TTTGGGTTT'
       ]
     },
     {
       num: 4, par: 3, yards: 159, si: 15, zone: 'Lagos',
       grid: [
-        'TTRPPSTT',
-        'TRGPPGGT',
+        'TTRPPPST',
+        'TRGPPPGT',
         'WWSGGSWW',
         'WWWWWWWW',
-        'WWGGGGWW',
+        'WWRGGRWW',
+        'WGGGGGGW',
         'TRGGGGGT',
+        'TGGGGGGT',
         'TGRBGRGT',
-        'TTGGGGTT'
+        'TTGGGGTT',
+        'TTTGGTTT'
       ]
     },
     {
       num: 5, par: 4, yards: 441, si: 1, zone: 'Hcp 1 · Agua y OB',
       grid: [
-        'TWWGPPST',
-        'WWGGPPGT',
-        'WWGGSGGT',
-        'WWGGHTGT',
-        'WWGGHGGT',
-        'WWGGGGGT',
-        'WRGBGGRT',
-        'TTGGGTTT'
+        'TWWGPPPST',
+        'WWGGPPPGT',
+        'WWGGSGGGT',
+        'WWGGHGGGT',
+        'WWGGHGGGT',
+        'WWGGHHGGT',
+        'WWGGHHGGT',
+        'WWGGGGGGT',
+        'WWGGGGGGT',
+        'WRGGGGGRT',
+        'WRGBGGGGT',
+        'TTGGGGGTT',
+        'TTTGGGTTT'
       ]
     },
     {
       num: 6, par: 4, yards: 435, si: 7, zone: 'Lagos',
       grid: [
-        'TPPSTWWT',
-        'TPGGWWGT',
-        'TGGSGGGT',
-        'WWGHTGGT',
-        'WWGHGGGT',
-        'RGGGGGWT',
-        'TGGGBGRT',
-        'TTGGGTTT'
+        'TPPPSTWWT',
+        'TPPPGGWWT',
+        'TGGSGGGGT',
+        'WWGGHGGGT',
+        'WWGGHGGGT',
+        'RGGHHGGWT',
+        'WGGHHGGGT',
+        'RGGGGGGWT',
+        'TGGGGGGGT',
+        'TGGGGGRGT',
+        'TGGGGBGGT',
+        'TTGGGGGTT',
+        'TTTGGGTTT'
       ]
     },
     {
       num: 7, par: 4, yards: 415, si: 3, zone: 'Lagos',
       grid: [
-        'TTRPPSTT',
-        'WGGPPGGW',
-        'WGGSGGGW',
-        'RGGGGGRT',
-        'WGGHTGGW',
-        'WGGHGGGW',
-        'TGRBGRGT',
-        'TTGGGGTT'
+        'TTRPPPSTT',
+        'WGGPPPGGW',
+        'WGGGSGGGW',
+        'RGGGGGGGT',
+        'WGGHHGGGW',
+        'WGGHHGGGW',
+        'RGGGGGGGT',
+        'WGGGGGGGW',
+        'TGGGGGGGT',
+        'TGRGGGGRT',
+        'TGGGBGGGT',
+        'TTGGGGGTT',
+        'TTTGGGTTT'
       ]
     },
     {
       num: 8, par: 3, yards: 185, si: 5, zone: 'Isla de Agua',
       grid: [
         'WWWWWWWW',
-        'WWGPPGWW',
-        'WWGPPGWW',
-        'WWGSSGWW',
+        'WWGPPPGW',
+        'WWGPPPGW',
+        'WWGSSSGW',
         'WWWWWWWW',
         'WWGGGGWW',
+        'WGGGGGGW',
+        'TGGGGGGT',
         'TGRBGRGT',
-        'TTGGGGTT'
+        'TTGGGGTT',
+        'TTTGGTTT'
       ]
     },
     {
       num: 9, par: 5, yards: 513, si: 13, zone: 'Lagos · Curva S',
       grid: [
-        'TTWSPPTT',
-        'TRWGGPGT',
-        'RRGGGSGT',
-        'GGGHWWGT',
-        'WGGHWWGT',
-        'WGGGGGGT',
-        'TRBGGGRT',
-        'TTGGGTTT'
+        'TTWSPPPTT',
+        'TRWGGPPPT',
+        'RRGGGSGGT',
+        'WGGHWWGGT',
+        'WGGHWWGGT',
+        'RGGHHGGGT',
+        'WGGHHGGGW',
+        'WGGGGGGGW',
+        'RGGGGWWGT',
+        'TGGGGWWGT',
+        'TGGGGGGGT',
+        'TGGGGGRGT',
+        'TRBGGGGGT',
+        'TTGGGGGRT',
+        'TTTGGGTTT'
       ]
     },
     // ==================== SEGUNDA VUELTA: CAÑADAS Y PEÑASCOS ====================
     {
       num: 10, par: 4, yards: 392, si: 6, zone: 'Cañadas',
       grid: [
-        'KPPSTWWK',
-        'KPGGWWGK',
-        'KGGSGGGK',
-        'WWGHTGGK',
-        'KRGHGGGK',
-        'KGGGGGWT',
-        'KGGGBGRK',
-        'KKGGGKKK'
+        'KPPPSTWWK',
+        'KPPPGGWWK',
+        'KGGSGGGGK',
+        'WWGGHGGGK',
+        'KRGGHGGGK',
+        'KGGHHGGWK',
+        'WGGHHGGGK',
+        'KGGGGGGWK',
+        'KGGGGGGGK',
+        'KGGGGGRGK',
+        'KGGGGBGGK',
+        'KKGGGGGKK',
+        'KKKGGGKKK'
       ]
     },
     {
       num: 11, par: 5, yards: 559, si: 12, zone: 'Cañadas',
       grid: [
-        'KKWWSPPK',
-        'KRWGGPGK',
-        'KRGGGSGK',
-        'WGGHTGGK',
-        'WGGHGGRW',
-        'KGGHGGKW',
-        'KRBGGGRK',
-        'KKGGGKKK'
+        'KKWWSPPPK',
+        'KRWGGPPPK',
+        'KRGGGSGGK',
+        'WGGHGGGGK',
+        'WGGHGGGRW',
+        'KGGHGGGKw'.toUpperCase(),
+        'WGGGGGGGK',
+        'KGGHHGGGW',
+        'KGGHHGGGK',
+        'WGGGGGGGK',
+        'KGGGGGGKW',
+        'KGGGGGGGK',
+        'KRBGGGGGK',
+        'KKGGGGGRK',
+        'KKKGGGKKK'
       ]
     },
     {
       num: 12, par: 3, yards: 165, si: 18, zone: 'Cañadas',
       grid: [
         'KKSPPPKK',
-        'KRGPPGGK',
+        'KRGPPPGK',
         'WWSGGSWW',
         'KWWWWWWK',
         'WWGGGGWW',
+        'KGGGGGGK',
         'KRGGGGGK',
+        'KGGGGGGK',
         'KGRBGRGK',
-        'KKGGGGKK'
+        'KKGGGGKK',
+        'KKKGGKKK'
       ]
     },
     {
       num: 13, par: 5, yards: 575, si: 14, zone: 'Cañadas · 575 yds',
       grid: [
-        'KKWSPPKK',
-        'KRWGGPGK',
-        'KRGGGSGK',
-        'GGGHWWGK',
-        'WGGHWWGK',
-        'WGGGGGGK',
-        'KRBGGGRK',
-        'KKGGGKKK'
+        'KKWSPPPKK',
+        'KRWGGPPPK',
+        'KRGGGSGGK',
+        'WGGHWWGGK',
+        'WGGHWWGGK',
+        'KGGHHGGGK',
+        'WGGHHGGGW',
+        'WGGGGGGGW',
+        'KGGGGWWGK',
+        'KGGGGWWGK',
+        'KGGGGGGGK',
+        'KGGGGGRGK',
+        'KRBGGGGGK',
+        'KKGGGGGRK',
+        'KKKGGGKKK'
       ]
     },
     {
       num: 14, par: 4, yards: 455, si: 2, zone: 'Hcp 2 · Cañada',
       grid: [
-        'KPPSTKKK',
-        'KPGGWWGK',
-        'KGGSGGGK',
-        'WWGHTGGK',
-        'WWGHGGGK',
-        'KGGGGGKK',
-        'KGGGBGRK',
-        'KKGGGKKK'
+        'KPPPSTKKK',
+        'KPPPGGWWK',
+        'KGGSGGGGK',
+        'WWGGHGGGK',
+        'WWGGHGGGK',
+        'KGGHHGGGK',
+        'WGGHHGGGK',
+        'KGGGGGGKK',
+        'KGGGGGGGK',
+        'KGGGGGRGK',
+        'KGGGGBGGK',
+        'KKGGGGGKK',
+        'KKKGGGKKK'
       ]
     },
     {
       num: 15, par: 4, yards: 420, si: 4, zone: 'Cañadas',
       grid: [
-        'KKWWSPPK',
-        'KRWGGPGK',
-        'KRGGSGGK',
-        'KGGHTWWK',
-        'KGGHGWWK',
-        'KGGGGGGK',
-        'KRBGGGRK',
-        'KKGGGKKK'
+        'KKWWSPPPK',
+        'KRWGGPPPK',
+        'KRGGSGGGK',
+        'KGGHGGWWK',
+        'KGGHGGWWK',
+        'KGGHHGGGK',
+        'WGGHHGGGK',
+        'KGGGGGGWK',
+        'KGGGGGGGK',
+        'KRGGGGRGK',
+        'KRBGGGGGK',
+        'KKGGGGGKK',
+        'KKKGGGKKK'
       ]
     },
     {
       num: 16, par: 3, yards: 179, si: 16, zone: 'Cañada · Isla',
       grid: [
         'KWWWWWWK',
-        'WWGPPGWW',
-        'WWGPPGWW',
-        'WWGSSGWW',
+        'WWGPPPGW',
+        'WWGPPPGW',
+        'WWGSSSGW',
         'KWWWWWWK',
         'WWGGGGWW',
+        'KGGGGGGK',
+        'KGGGGGGK',
         'KGRBGRGK',
-        'KKGGGGKK'
+        'KKGGGGKK',
+        'KKKGGKKK'
       ]
     },
     {
       num: 17, par: 4, yards: 455, si: 8, zone: 'Cañadas',
       grid: [
-        'KKRPPSTK',
-        'WGGPPGGW',
-        'WGGSGGGW',
-        'KGGHHGGK',
-        'WGGHHGGW',
-        'KGGGGGGK',
-        'KGRBGRGK',
-        'KKGGGGKK'
+        'KKRPPPSTK',
+        'WGGPPPGGW',
+        'WGGGSGGGW',
+        'KGGHHGGGK',
+        'WGGHHGGGW',
+        'KGGHHGGGK',
+        'WGGGGGGGW',
+        'KGGGGGGGK',
+        'KGGGGGGGK',
+        'KGRGGGGRK',
+        'KGGGBGGGK',
+        'KKGGGGGKK',
+        'KKKGGGKKK'
       ]
     },
     {
       num: 18, par: 4, yards: 397, si: 10, zone: 'Cierre · Peñascos',
       grid: [
-        'KKSSSSKK',
-        'KWGPPGWK',
-        'KGGPPGGK',
-        'KGGHHGGK',
-        'WGGHHGGW',
-        'KGGGGGGK',
-        'KGRBGRGK',
-        'KKGGGGKK'
+        'KKSSSSSKK',
+        'KWGPPPGWK',
+        'KGGPPPGGK',
+        'KGGHHGGGK',
+        'WGGHHGGGW',
+        'KGGHHGGGK',
+        'WGGGGGGGW',
+        'KGGGGGGGK',
+        'KGGGGGGGK',
+        'KGRGGGGRK',
+        'KGGGBGGGK',
+        'KKGGGGGKK',
+        'KKKGGGKKK'
       ]
     }
   ];
@@ -280,7 +372,7 @@
   const btnNewCourse = document.getElementById('cafe-btn-new-course');
   const btnBackMenu = document.getElementById('cafe-btn-back-menu');
 
-  // ==================== RÉCORDS Y RANKING DE JUGADORES ====================
+  // ==================== RÉCORDS Y RANKING ====================
   function loadRecords() {
     try {
       const raw = localStorage.getItem(RECORDS_KEY);
@@ -348,7 +440,6 @@
     return { played, total, parSum };
   }
 
-  // Importar récord compartido desde enlace de WhatsApp (?rec=...)
   function importSharedRecordFromUrl() {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -358,14 +449,10 @@
       if (!decoded || !decoded.n || !decoded.h) return;
       const recs = loadRecords();
       const key = 'shared_' + decoded.n.toLowerCase().replace(/[^a-z0-9]/g, '_');
-      recs[key] = {
-        name: decoded.n,
-        holes: decoded.h,
-        updatedAt: Date.now()
-      };
+      recs[key] = { name: decoded.n, holes: decoded.h, updatedAt: Date.now() };
       saveRecords(recs);
     } catch {
-      // ignore invalid share payload
+      // ignore
     }
   }
   importSharedRecordFromUrl();
@@ -398,11 +485,6 @@
       });
 
     rankingListEl.innerHTML = '';
-    if (list.length === 0) {
-      rankingListEl.innerHTML = `<p class="helper-text">Aún no hay puntuaciones registradas.</p>`;
-      return;
-    }
-
     list.forEach((item, idx) => {
       const diffStr = item.played === 0 ? '—' : item.diff === 0 ? 'E' : item.diff > 0 ? `+${item.diff}` : String(item.diff);
       const card = document.createElement('div');
@@ -420,8 +502,121 @@
     });
   }
 
+  // ==================== TEXTURA DE BOLA MATE CON HOYITOS Y PINUS TORREYANA ====================
+  function createGolfBallTextures() {
+    const W = 512, H = 256;
+
+    // 1. Color map (blanco mate + hoyitos suaves + marca pequeña Pinus torreyana)
+    const colorCanvas = document.createElement('canvas');
+    colorCanvas.width = W;
+    colorCanvas.height = H;
+    const cctx = colorCanvas.getContext('2d');
+
+    cctx.fillStyle = '#f3f4f1';
+    cctx.fillRect(0, 0, W, H);
+
+    // 2. Bump map (hoyitos 3D reales en relieve)
+    const bumpCanvas = document.createElement('canvas');
+    bumpCanvas.width = W;
+    bumpCanvas.height = H;
+    const bctx = bumpCanvas.getContext('2d');
+
+    bctx.fillStyle = '#ffffff';
+    bctx.fillRect(0, 0, W, H);
+
+    // Dibujar patrón de hoyitos (dimples) en cuadrícula hexagonal
+    const rows = 14;
+    const cols = 28;
+    for (let r = 1; r < rows; r++) {
+      const y = (r / rows) * H;
+      const offset = (r % 2) * (W / cols / 2);
+      const latScale = Math.sin((r / rows) * Math.PI);
+      const rx = 5.4;
+      const ry = Math.max(2.6, 5.4 * latScale);
+
+      for (let c = 0; c < cols; c++) {
+        const x = (c / cols) * W + offset;
+
+        // Sombreado sutil del hoyito en mapa de color
+        const cg = cctx.createRadialGradient(x - 1, y - 1, 0.5, x, y, rx);
+        cg.addColorStop(0, '#d9ddd8');
+        cg.addColorStop(0.75, '#e8ebe6');
+        cg.addColorStop(1, '#f3f4f1');
+        cctx.fillStyle = cg;
+        cctx.beginPath();
+        cctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        cctx.fill();
+
+        // Profundidad en bump map
+        const bg = bctx.createRadialGradient(x, y, 0.5, x, y, rx);
+        bg.addColorStop(0, '#444444');
+        bg.addColorStop(0.72, '#999999');
+        bg.addColorStop(1, '#ffffff');
+        bctx.fillStyle = bg;
+        bctx.beginPath();
+        bctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        bctx.fill();
+      }
+    }
+
+    // Marca pequeña de arbolito tipo Pinus torreyana (en ambos hemisferios de la bola)
+    function drawTorreyPineMark(cx, cy, s) {
+      cctx.save();
+      cctx.translate(cx, cy);
+      cctx.scale(s, s);
+
+      // Tronco curvado icónico del Pinus torreyana (inclinado por el viento)
+      cctx.strokeStyle = '#3f2e1e';
+      cctx.lineWidth = 3.2;
+      cctx.lineCap = 'round';
+      cctx.beginPath();
+      cctx.moveTo(-2, 16);
+      cctx.quadraticCurveTo(-5, 5, 2, -6);
+      cctx.stroke();
+
+      // Ramas laterales
+      cctx.lineWidth = 2.0;
+      cctx.beginPath();
+      cctx.moveTo(-1, 3);
+      cctx.lineTo(-10, -2);
+      cctx.moveTo(1, -1);
+      cctx.lineTo(11, -5);
+      cctx.stroke();
+
+      // Copa amplia en capas tipo pino torreyana (verde bosque oscuro)
+      cctx.fillStyle = '#0f5132';
+      cctx.beginPath();
+      cctx.ellipse(0, -10, 15, 6.5, -0.1, 0, Math.PI * 2);
+      cctx.fill();
+
+      cctx.fillStyle = '#157347';
+      cctx.beginPath();
+      cctx.ellipse(-9, -4, 9.5, 4.5, -0.15, 0, Math.PI * 2);
+      cctx.ellipse(10, -6, 10, 4.8, 0.1, 0, Math.PI * 2);
+      cctx.fill();
+
+      // Línea base de pasto
+      cctx.strokeStyle = '#157347';
+      cctx.lineWidth = 2;
+      cctx.beginPath();
+      cctx.moveTo(-9, 17);
+      cctx.lineTo(9, 17);
+      cctx.stroke();
+
+      cctx.restore();
+    }
+
+    drawTorreyPineMark(W * 0.25, H * 0.5, 0.92);
+    drawTorreyPineMark(W * 0.75, H * 0.5, 0.92);
+
+    const colorTex = new THREE.CanvasTexture(colorCanvas);
+    colorTex.colorSpace = THREE.SRGBColorSpace;
+    const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+    return { colorTex, bumpTex };
+  }
+
   // ==================== THREE.JS 3D ENGINE ====================
-  const TILE_SIZE = 1.4;
+  const TILE_SIZE = 1.45;
   let renderer = null;
   let scene = null;
   let camera = null;
@@ -434,23 +629,22 @@
   let particles3D = [];
 
   // Cámara orbital 3D (izq/der + arriba/abajo + zoom)
-  let camAzimuth = Math.PI * 0.25;  // 45° isométrico clásico
-  let camPolar = 0.92;              // inclinación arriba/abajo
-  let camRadius = 15.5;             // zoom
-  let camTarget = { x: 0, y: 0.4, z: 0 };
+  let camAzimuth = Math.PI * 0.26;
+  let camPolar = 0.88;
+  let camRadius = 19.5;
+  let camTarget = { x: 0, y: 0.3, z: 0 };
 
   let currentHoleIdx = 0;
   let currentRoundScores = new Array(18).fill(null);
   let holeStrokes = 0;
-  let interactMode = 'shoot'; // 'shoot' | 'camera'
+  let interactMode = 'shoot';
   let wind = { angle: 0, speedKmh: 10, vx: 0, vz: 0 };
   let animId = null;
   let clockTime = 0;
   let calloutTimer = null;
 
-  // Datos del hoyo 3D actual
-  let gridRows = 8;
-  let gridCols = 8;
+  let gridRows = 13;
+  let gridCols = 9;
   let holeGrid = [];
   let cupPos = { x: 0, y: 0, z: 0 };
   let teePos = { x: 0, y: 0, z: 0 };
@@ -464,7 +658,6 @@
     moving: false, inAir: false
   };
 
-  // Interacción táctil / mouse (1 dedo tirar o girar, 2 dedos pinch-zoom)
   let activePointers = new Map();
   let dragState = { mode: null, startX: 0, startY: 0, curX: 0, curY: 0, lastPinch: 0 };
 
@@ -476,52 +669,57 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(37, 1, 0.1, 120);
 
-    camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-
-    // Iluminación limpia de estudio (como tus capturas!)
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x7c8ea0, 0.95);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x7c8ea0, 0.92);
     scene.add(hemi);
 
     const sun = new THREE.DirectionalLight(0xfffaf0, 1.05);
-    sun.position.set(10, 18, 12);
+    sun.position.set(12, 22, 14);
     sun.castShadow = true;
     sun.shadow.mapSize.width = 1024;
     sun.shadow.mapSize.height = 1024;
     sun.shadow.camera.near = 2;
-    sun.shadow.camera.far = 45;
-    sun.shadow.camera.left = -10;
-    sun.shadow.camera.right = 10;
-    sun.shadow.camera.top = 10;
-    sun.shadow.camera.bottom = -10;
+    sun.shadow.camera.far = 60;
+    sun.shadow.camera.left = -15;
+    sun.shadow.camera.right = 15;
+    sun.shadow.camera.top = 15;
+    sun.shadow.camera.bottom = -15;
     scene.add(sun);
 
     const fill = new THREE.DirectionalLight(0xdbeafe, 0.35);
-    fill.position.set(-10, 8, -8);
+    fill.position.set(-12, 10, -10);
     scene.add(fill);
 
-    // Pelota 3D blanca
-    const ballGeo = new THREE.SphereGeometry(0.16, 20, 20);
-    const ballMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.05 });
+    // Bola de golf 3D mate con hoyitos y marca Pinus torreyana
+    const { colorTex, bumpTex } = createGolfBallTextures();
+    const ballGeo = new THREE.SphereGeometry(0.19, 28, 24);
+    const ballMat = new THREE.MeshStandardMaterial({
+      map: colorTex,
+      bumpMap: bumpTex,
+      bumpScale: 0.035,
+      roughness: 0.82,   // Acabado mate (menos brillosa)
+      metalness: 0.0
+    });
     ballMesh = new THREE.Mesh(ballGeo, ballMat);
     ballMesh.castShadow = true;
     scene.add(ballMesh);
 
     // Sombra bajo la pelota
-    const shGeo = new THREE.CircleGeometry(0.18, 16);
+    const shGeo = new THREE.CircleGeometry(0.21, 16);
     const shMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false });
     shadowMesh = new THREE.Mesh(shGeo, shMat);
     shadowMesh.rotation.x = -Math.PI / 2;
     scene.add(shadowMesh);
 
-    // Guía 3D de tiro (línea punteada + aro objetivo)
+    // Guía 3D de tiro
     const lineGeo = new THREE.BufferGeometry();
-    const lineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.22, gapSize: 0.14 });
+    const lineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.24, gapSize: 0.14 });
     aimLine = new THREE.Line(lineGeo, lineMat);
     aimLine.visible = false;
     scene.add(aimLine);
 
-    const ringGeo = new THREE.RingGeometry(0.22, 0.30, 24);
+    const ringGeo = new THREE.RingGeometry(0.24, 0.33, 24);
     const ringMat = new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide });
     aimRing = new THREE.Mesh(ringGeo, ringMat);
     aimRing.rotation.x = -Math.PI / 2;
@@ -542,8 +740,8 @@
 
   function updateCameraTransform() {
     if (!camera) return;
-    camPolar = Math.max(0.30, Math.min(1.22, camPolar));
-    camRadius = Math.max(7.2, Math.min(24.0, camRadius));
+    camPolar = Math.max(0.28, Math.min(1.24, camPolar));
+    camRadius = Math.max(6.5, Math.min(32.0, camRadius));
 
     const sinP = Math.sin(camPolar);
     camera.position.set(
@@ -565,11 +763,11 @@
     const r = Math.round(z / TILE_SIZE + (gridRows - 1) / 2);
     if (r < 0 || r >= gridRows || c < 0 || c >= gridCols) return { type: 'O', h: 0 };
     const ch = holeGrid[r][c];
-    const h = ch === 'H' ? 0.38 : ch === 'S' ? -0.05 : ch === 'W' ? -0.22 : 0;
+    const h = ch === 'H' ? 0.40 : ch === 'S' ? -0.05 : ch === 'W' ? -0.22 : 0;
     return { type: ch, h, r, c };
   }
 
-  // ==================== CONSTRUIR DIORAMA 3D DEL HOYO ====================
+  // ==================== CONSTRUIR DIORAMA 3D ====================
   function build3DHole(idx) {
     if (!scene) return;
     if (courseGroup) {
@@ -594,13 +792,14 @@
     gridCols = holeGrid[0].length;
 
     const matDirtSide = new THREE.MeshStandardMaterial({ color: 0x7a4b2a, roughness: 0.92 });
-    const matDirtDark = new THREE.MeshStandardMaterial({ color: 0x5c361c, roughness: 0.95 });
+    const matWaterBed = new THREE.MeshStandardMaterial({ color: 0x0a3b6e, roughness: 0.95 });
+    // Azul mucho más intenso y profundo para lagos/aguas
     const matWater = new THREE.MeshStandardMaterial({
-      color: 0x3a94cc,
-      roughness: 0.15,
-      metalness: 0.12,
+      color: 0x0e63c2,
+      roughness: 0.16,
+      metalness: 0.14,
       transparent: true,
-      opacity: 0.88
+      opacity: 0.92
     });
     const matSand = new THREE.MeshStandardMaterial({ color: 0xf4df8c, roughness: 0.9 });
     const matTreeDirt = new THREE.MeshStandardMaterial({ color: 0x6f4d2d, roughness: 0.95 });
@@ -610,7 +809,21 @@
     const matRoughTuft = new THREE.MeshStandardMaterial({ color: 0x3d8b27, roughness: 0.85, flatShading: true });
     const matRock = new THREE.MeshStandardMaterial({ color: 0x8c8478, roughness: 0.9, flatShading: true });
 
-    let foundCup = false;
+    // Calcular centro del green (promedio de tiles 'P') para colocar la bandera bien centrada
+    let pSumX = 0, pSumZ = 0, pCount = 0;
+    for (let r = 0; r < gridRows; r++) {
+      for (let c = 0; c < gridCols; c++) {
+        if (holeGrid[r][c] === 'P') {
+          const w = gridToWorld(r, c);
+          pSumX += w.x;
+          pSumZ += w.z;
+          pCount++;
+        }
+      }
+    }
+    const avgPX = pCount ? pSumX / pCount : 0;
+    const avgPZ = pCount ? pSumZ / pCount : -4;
+
     let foundTee = false;
 
     for (let r = 0; r < gridRows; r++) {
@@ -620,21 +833,20 @@
         const checker = (r + c) % 2 === 0;
 
         if (ch === 'W') {
-          // Canal de agua cortado en el diorama
           const baseGeo = new THREE.BoxGeometry(TILE_SIZE, 0.55, TILE_SIZE);
-          const base = new THREE.Mesh(baseGeo, matDirtDark);
+          const base = new THREE.Mesh(baseGeo, matWaterBed);
           base.position.set(x, -0.85, z);
           courseGroup.add(base);
 
-          const wGeo = new THREE.BoxGeometry(TILE_SIZE, 0.42, TILE_SIZE);
+          const wGeo = new THREE.BoxGeometry(TILE_SIZE, 0.44, TILE_SIZE);
           const wMesh = new THREE.Mesh(wGeo, matWater);
-          wMesh.position.set(x, -0.38, z);
+          wMesh.position.set(x, -0.36, z);
           wMesh.receiveShadow = true;
           courseGroup.add(wMesh);
           continue;
         }
 
-        const extraH = ch === 'H' ? 0.38 : 0;
+        const extraH = ch === 'H' ? 0.40 : 0;
         const slabH = 1.05 + extraH;
 
         let topColor = checker ? 0x87d446 : 0x72c23c;
@@ -643,9 +855,8 @@
         else if (ch === 'S') topColor = 0xf4df8c;
         else if (ch === 'T' || ch === 'K') topColor = 0x6f4d2d;
 
-        const topMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.8 });
+        const topMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.82 });
 
-        // Bloque de tierra + capa superior de pasto
         const dirtGeo = new THREE.BoxGeometry(TILE_SIZE, slabH - 0.14, TILE_SIZE);
         const dirt = new THREE.Mesh(dirtGeo, matDirtSide);
         dirt.position.set(x, (extraH - 1.05) / 2 - 0.07, z);
@@ -660,7 +871,6 @@
         cap.receiveShadow = true;
         courseGroup.add(cap);
 
-        // Árbol low-poly estilizado (como en tus fotos!)
         if (ch === 'T') {
           const trunkGeo = new THREE.CylinderGeometry(0.08, 0.13, 0.55, 6);
           const trunk = new THREE.Mesh(trunkGeo, matTrunk);
@@ -668,20 +878,18 @@
           trunk.castShadow = true;
           courseGroup.add(trunk);
 
-          // Copa alargada low-poly (tronco de pirámide suavizado)
-          const crownGeo = new THREE.CylinderGeometry(0.18, 0.42, 1.45, 6);
+          const crownGeo = new THREE.CylinderGeometry(0.18, 0.43, 1.5, 6);
           const crown = new THREE.Mesh(crownGeo, checker ? matLeaves1 : matLeaves2);
-          crown.position.set(x, extraH + 1.18, z);
+          crown.position.set(x, extraH + 1.2, z);
           crown.rotation.y = (r * 0.7 + c * 1.1) % Math.PI;
           crown.castShadow = true;
           courseGroup.add(crown);
 
-          treeObstacles.push({ x, z, r: 0.32 });
+          treeObstacles.push({ x, z, r: 0.34 });
         }
 
-        // Peñasco / roca low-poly (Segunda vuelta El Molino)
         if (ch === 'K') {
-          const rockGeo = new THREE.DodecahedronGeometry(0.48, 0);
+          const rockGeo = new THREE.DodecahedronGeometry(0.5, 0);
           const rock = new THREE.Mesh(rockGeo, matRock);
           rock.position.set(x, extraH + 0.28, z);
           rock.scale.set(1.1, 0.85, 0.95);
@@ -690,10 +898,9 @@
           rock.receiveShadow = true;
           courseGroup.add(rock);
 
-          rockObstacles.push({ x, z, r: 0.48 });
+          rockObstacles.push({ x, z, r: 0.5 });
         }
 
-        // Mechones de pasto alto (Rough)
         if (ch === 'R') {
           for (let k = 0; k < 5; k++) {
             const tuftGeo = new THREE.ConeGeometry(0.12, 0.38, 4);
@@ -705,40 +912,36 @@
           }
         }
 
-        // Hoyo y bandera roja (primer tile 'P' que encontremos con posición centrada)
-        if (ch === 'P' && !foundCup) {
-          foundCup = true;
-          cupPos = { x, y: extraH + 0.03, z };
-
-          const cupGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.04, 20);
-          const cupMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
-          const cup = new THREE.Mesh(cupGeo, cupMat);
-          cup.position.set(x, extraH + 0.015, z);
-          courseGroup.add(cup);
-
-          const poleGeo = new THREE.CylinderGeometry(0.03, 0.03, 1.85, 8);
-          const poleMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.3, roughness: 0.3 });
-          const pole = new THREE.Mesh(poleGeo, poleMat);
-          pole.position.set(x, extraH + 0.92, z);
-          pole.castShadow = true;
-          courseGroup.add(pole);
-
-          const flagGeo = new THREE.BoxGeometry(0.55, 0.30, 0.04);
-          flagGeo.translate(0.27, 0, 0);
-          const flagMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.5 });
-          flagMesh = new THREE.Mesh(flagGeo, flagMat);
-          flagMesh.position.set(x, extraH + 1.68, z);
-          flagMesh.castShadow = true;
-          courseGroup.add(flagMesh);
-        }
-
-        // Tee de salida
         if (ch === 'B' && !foundTee) {
           foundTee = true;
-          teePos = { x, y: extraH + 0.16, z };
+          teePos = { x, y: extraH + 0.19, z };
         }
       }
     }
+
+    // Colocar el hoyo y bandera centrados en el green
+    cupPos = { x: avgPX, y: 0.03, z: avgPZ };
+
+    const cupGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.04, 20);
+    const cupMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+    const cup = new THREE.Mesh(cupGeo, cupMat);
+    cup.position.set(cupPos.x, 0.015, cupPos.z);
+    courseGroup.add(cup);
+
+    const poleGeo = new THREE.CylinderGeometry(0.032, 0.032, 1.95, 8);
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.3, roughness: 0.3 });
+    const pole = new THREE.Mesh(poleGeo, poleMat);
+    pole.position.set(cupPos.x, 0.97, cupPos.z);
+    pole.castShadow = true;
+    courseGroup.add(pole);
+
+    const flagGeo = new THREE.BoxGeometry(0.58, 0.32, 0.04);
+    flagGeo.translate(0.29, 0, 0);
+    const flagMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.5 });
+    flagMesh = new THREE.Mesh(flagGeo, flagMat);
+    flagMesh.position.set(cupPos.x, 1.76, cupPos.z);
+    flagMesh.castShadow = true;
+    courseGroup.add(flagMesh);
 
     scene.add(courseGroup);
   }
@@ -781,9 +984,17 @@
     };
 
     camTarget = { x: 0, y: 0.3, z: 0 };
+    camRadius = meta.par === 5 ? 23.0 : meta.par === 3 ? 17.5 : 20.5;
     updateBallVisuals();
     updateCameraTransform();
     renderHoleUI();
+  }
+
+  function isWithinPuttRange() {
+    const tile = worldToTile(ball.x, ball.z);
+    if (tile.type === 'P') return true;
+    const distTiles = Math.hypot(ball.x - cupPos.x, ball.z - cupPos.z) / TILE_SIZE;
+    return distTiles < 3.0;
   }
 
   function renderHoleUI() {
@@ -792,15 +1003,15 @@
     const me = getOrCreateUserRecord(recs);
     const best = me.holes[meta.num];
     const stars = calcStarsForHole(best, meta.par);
+    const puttTag = isWithinPuttRange() ? ' · 🏌️ Putt raso' : '';
 
     holeTitleEl.textContent = `Hoyo ${meta.num}`;
-    holeParEl.textContent = `Par ${meta.par} · ${meta.yards} yds · ${meta.zone}`;
+    holeParEl.textContent = `Par ${meta.par} · ${meta.yards} yds · ${meta.zone}${puttTag}`;
     bestTextEl.textContent = `Mejor puntuación: ${typeof best === 'number' ? best : '—'}`;
     holeStarsEl.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     strokesNumEl.textContent = String(holeStrokes);
     totalStarsEl.textContent = String(calcTotalStars(me));
 
-    // Puntos de los 18 hoyos (mostramos una ventana limpia de 9 puntos centrada o todos compactos)
     const startDot = currentHoleIdx < 9 ? 0 : 9;
     holeDotsEl.innerHTML = '';
     for (let i = startDot; i < startDot + 9; i++) {
@@ -842,14 +1053,12 @@
 
   // ==================== DISPARO Y FÍSICA 3D ====================
   function getShotDirectionFromDrag(dxScreen, dyScreen) {
-    // Convierte el arrastre de pantalla a vector XZ relativo al ángulo actual de la cámara 3D
     const forward = new THREE.Vector3();
     camera.getWorldDirection(forward);
     forward.y = 0;
     forward.normalize();
     const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
 
-    // Al jalar el dedo hacia abajo/atrás, disparamos hacia adelante
     const dir = new THREE.Vector3()
       .addScaledVector(right, -dxScreen)
       .addScaledVector(forward, dyScreen);
@@ -857,17 +1066,19 @@
     const len = dir.length();
     if (len < 0.001) return { dirX: 0, dirZ: 0, power: 0 };
     dir.divideScalar(len);
-    const power = Math.min(1, len / 135);
+    const power = Math.min(1, len / 130);
     return { dirX: dir.x, dirZ: dir.z, power };
   }
 
   function getMaxPowerForHole() {
     const meta = EL_MOLINO_3D_HOLES[currentHoleIdx];
-    const tile = worldToTile(ball.x, ball.z);
-    if (tile.type === 'P') return { speed: 0.17, loft: 0.0, isPutt: true };
-    if (meta.par === 3) return { speed: 0.25, loft: 0.20, isPutt: false };
-    if (meta.par === 5) return { speed: 0.30, loft: 0.22, isPutt: false };
-    return { speed: 0.27, loft: 0.20, isPutt: false };
+    // ¡A menos de 3 cuadros de la bandera, golpe raso por debajo tipo Putter!
+    if (isWithinPuttRange()) {
+      return { speed: 0.21, loft: 0.0, isPutt: true };
+    }
+    if (meta.par === 3) return { speed: 0.29, loft: 0.22, isPutt: false };
+    if (meta.par === 5) return { speed: 0.36, loft: 0.24, isPutt: false };
+    return { speed: 0.32, loft: 0.22, isPutt: false };
   }
 
   function shoot3D(dirX, dirZ, power) {
@@ -880,7 +1091,7 @@
     ball.vx = dirX * prof.speed * power;
     ball.vz = dirZ * prof.speed * power;
     ball.vy = prof.loft * (0.45 + 0.55 * power);
-    ball.inAir = prof.loft > 0.01 && power > 0.15;
+    ball.inAir = prof.loft > 0.01 && power > 0.14;
     ball.moving = true;
 
     holeStrokes++;
@@ -902,7 +1113,7 @@
     let svz = dirZ * prof.speed * power;
     let svy = prof.loft * (0.45 + 0.55 * power);
 
-    const steps = prof.isPutt ? 18 : 26;
+    const steps = prof.isPutt ? 20 : 28;
     for (let i = 0; i <= steps; i++) {
       pts.push(new THREE.Vector3(sx, Math.max(ball.y, sy), sz));
       sx += svx;
@@ -934,12 +1145,10 @@
   function stepPhysics3D() {
     clockTime += 0.03;
 
-    // Bandera ondeando en la dirección del viento
     if (flagMesh) {
       flagMesh.rotation.y = -wind.angle + Math.sin(clockTime * 3) * 0.14;
     }
 
-    // Partículas 3D
     for (let i = particles3D.length - 1; i >= 0; i--) {
       const p = particles3D[i];
       p.mesh.position.x += p.vx;
@@ -956,7 +1165,6 @@
 
     if (!ball.moving) return;
 
-    // Viento empuja la bola mientras vuela
     if (ball.inAir) {
       ball.vx += wind.vx;
       ball.vz += wind.vz;
@@ -965,8 +1173,14 @@
     ball.x += ball.vx;
     ball.z += ball.vz;
 
+    // Rotación realista de la bola para que se noten los hoyitos y el arbolito Pinus torreyana rodando
+    if (ballMesh) {
+      ballMesh.rotation.x += ball.vz * 4.2;
+      ballMesh.rotation.z -= ball.vx * 4.2;
+    }
+
     const tile = worldToTile(ball.x, ball.z);
-    const groundY = tile.h + 0.16;
+    const groundY = tile.h + 0.19;
 
     if (ball.inAir) {
       ball.y += ball.vy;
@@ -997,15 +1211,13 @@
         return;
       }
 
-      // Ajuste suave de altura si sube/baja terraza
       ball.y += (groundY - ball.y) * 0.35;
 
-      // Colisiones con árboles y rocas
       for (const obs of [...treeObstacles, ...rockObstacles]) {
         const dx = ball.x - obs.x;
         const dz = ball.z - obs.z;
         const d = Math.hypot(dx, dz);
-        const minD = obs.r + 0.16;
+        const minD = obs.r + 0.19;
         if (d < minD && d > 0.001) {
           const nx = dx / d;
           const nz = dz / d;
@@ -1025,10 +1237,9 @@
       ball.vz *= fric;
     }
 
-    // Revisar si emboca en el hoyo
     const spd = Math.hypot(ball.vx, ball.vz);
     const dCup = Math.hypot(ball.x - cupPos.x, ball.z - cupPos.z);
-    if (dCup < 0.34 && Math.abs(ball.y - (cupPos.y + 0.13)) < 0.45 && spd < 0.20) {
+    if (dCup < 0.36 && Math.abs(ball.y - (cupPos.y + 0.16)) < 0.45 && spd < 0.22) {
       completeHole3D();
       return;
     }
@@ -1037,6 +1248,7 @@
       ball.vx = 0;
       ball.vz = 0;
       ball.moving = false;
+      renderHoleUI(); // Actualiza si ya entró a rango de Putt (< 3 cuadros)
     }
 
     updateBallVisuals();
@@ -1050,7 +1262,7 @@
   }
 
   function handleHazard3D(type) {
-    spawn3DParticles(ball.x, ball.y, ball.z, type === 'W' ? 0xbae6fd : 0xfecaca, 14);
+    spawn3DParticles(ball.x, ball.y, ball.z, type === 'W' ? 0x60a5fa : 0xfecaca, 14);
     holeStrokes++;
     ball.x = ball.lastSafeX;
     ball.y = ball.lastSafeY;
@@ -1060,6 +1272,7 @@
     ball.inAir = false;
     strokesNumEl.textContent = String(holeStrokes);
     updateBallVisuals();
+    renderHoleUI();
     showCallout(type === 'W' ? '💧 ¡Al agua! +1 golpe' : '🚩 ¡Fuera! +1 golpe', 1200);
   }
 
@@ -1073,7 +1286,6 @@
     ball.inAir = false;
     updateBallVisuals();
 
-    // Guardar mejor puntuación del usuario en este hoyo
     currentRoundScores[currentHoleIdx] = holeStrokes;
     const recs = loadRecords();
     const me = getOrCreateUserRecord(recs);
@@ -1173,7 +1385,7 @@
     }
   }
 
-  // ==================== CONTROLES 3D (TIRAR + GIRAR CÁMARA + ZOOM) ====================
+  // ==================== CONTROLES 3D ====================
   function getBallScreenPos() {
     if (!camera || !canvas) return { x: 0, y: 0 };
     const v = new THREE.Vector3(ball.x, ball.y, ball.z).project(camera);
@@ -1192,7 +1404,6 @@
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (activePointers.size === 2) {
-        // Pinch-to-zoom con 2 dedos
         const pts = [...activePointers.values()];
         dragState.mode = 'pinch';
         dragState.lastPinch = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
@@ -1204,11 +1415,9 @@
       const bScreen = getBallScreenPos();
       const distToBall = Math.hypot(e.clientX - bScreen.x, e.clientY - bScreen.y);
 
-      if (e.button === 2 || interactMode === 'camera' || ball.moving || distToBall > 92) {
-        // Mover cámara 3D (izquierda/derecha y arriba/abajo)
+      if (e.button === 2 || interactMode === 'camera' || ball.moving || distToBall > 96) {
         dragState = { mode: 'orbit', startX: e.clientX, startY: e.clientY, curX: e.clientX, curY: e.clientY, lastPinch: 0 };
       } else {
-        // Apuntar y jalar desde la pelota para tirar
         dragState = { mode: 'shoot', startX: e.clientX, startY: e.clientY, curX: e.clientX, curY: e.clientY, lastPinch: 0 };
       }
     });
@@ -1221,7 +1430,7 @@
         const pts = [...activePointers.values()];
         const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         const delta = dragState.lastPinch - d;
-        camRadius += delta * 0.035;
+        camRadius += delta * 0.04;
         dragState.lastPinch = d;
         updateCameraTransform();
         return;
@@ -1265,12 +1474,11 @@
     canvas.addEventListener('pointerup', endPointer);
     canvas.addEventListener('pointercancel', endPointer);
 
-    // Zoom con rueda del mouse en PC
     canvas.addEventListener(
       'wheel',
       (e) => {
         e.preventDefault();
-        camRadius += e.deltaY * 0.012;
+        camRadius += e.deltaY * 0.014;
         updateCameraTransform();
       },
       { passive: false }
@@ -1308,12 +1516,12 @@
   });
 
   btnZoomIn.addEventListener('click', () => {
-    camRadius -= 2.0;
+    camRadius -= 2.2;
     updateCameraTransform();
   });
 
   btnZoomOut.addEventListener('click', () => {
-    camRadius += 2.0;
+    camRadius += 2.2;
     updateCameraTransform();
   });
 
