@@ -1,5 +1,5 @@
 // Golf Reyes del Molino — Minijuego integrado: Café Golf · 18 Hoyos Club de Golf El Molino (León, Gto.)
-// Inspirado en el diseño oficial von Hagge, Smelek & Baril (Par 72, 7,055 yds Blancas)
+// Con viento real (dirección y km/h), múltiples lagos/arroyos y potencia mejorada
 
 (() => {
   const WORLD_W = 600;
@@ -8,53 +8,53 @@
   // Datos oficiales de los 18 hoyos de Club de Golf El Molino (León, Guanajuato)
   const EL_MOLINO_HOLES = [
     { num: 1,  par: 4, yards: 416, si: 17, shape: 'straight',    water: 'right',  bunkers: 3, trees: 10 },
-    { num: 2,  par: 5, yards: 569, si: 9,  shape: 'doglegRight', water: 'left',   bunkers: 4, trees: 12 },
-    { num: 3,  par: 4, yards: 325, si: 11, shape: 'doglegLeft',  water: 'front',  bunkers: 3, trees: 11 },
+    { num: 2,  par: 5, yards: 569, si: 9,  shape: 'doglegRight', water: 'left',   bunkers: 4, trees: 11 },
+    { num: 3,  par: 4, yards: 325, si: 11, shape: 'doglegLeft',  water: 'front',  bunkers: 3, trees: 10 },
     { num: 4,  par: 3, yards: 159, si: 15, shape: 'par3Water',   water: 'front',  bunkers: 3, trees: 8  },
-    { num: 5,  par: 4, yards: 441, si: 1,  shape: 'doglegRight', water: 'right',  bunkers: 5, trees: 13 },
-    { num: 6,  par: 4, yards: 435, si: 7,  shape: 'doglegLeft',  water: 'left',   bunkers: 4, trees: 11 },
-    { num: 7,  par: 4, yards: 415, si: 3,  shape: 'straight',    water: 'right',  bunkers: 4, trees: 12 },
+    { num: 5,  par: 4, yards: 441, si: 1,  shape: 'doglegRight', water: 'right',  bunkers: 4, trees: 11 },
+    { num: 6,  par: 4, yards: 435, si: 7,  shape: 'doglegLeft',  water: 'left',   bunkers: 4, trees: 10 },
+    { num: 7,  par: 4, yards: 415, si: 3,  shape: 'straight',    water: 'right',  bunkers: 4, trees: 11 },
     { num: 8,  par: 3, yards: 185, si: 5,  shape: 'par3Island',  water: 'around', bunkers: 2, trees: 7  },
-    { num: 9,  par: 5, yards: 513, si: 13, shape: 'sCurve',      water: 'left',   bunkers: 5, trees: 12 },
-    { num: 10, par: 4, yards: 392, si: 6,  shape: 'doglegLeft',  water: 'right',  bunkers: 4, trees: 11 },
-    { num: 11, par: 5, yards: 559, si: 12, shape: 'doglegRight', water: 'right',  bunkers: 5, trees: 13 },
-    { num: 12, par: 3, yards: 165, si: 18, shape: 'par3Water',   water: 'left',   bunkers: 3, trees: 9  },
-    { num: 13, par: 5, yards: 575, si: 14, shape: 'sCurve',      water: 'right',  bunkers: 5, trees: 13 },
-    { num: 14, par: 4, yards: 455, si: 2,  shape: 'doglegLeft',  water: 'left',   bunkers: 5, trees: 12 },
-    { num: 15, par: 4, yards: 420, si: 4,  shape: 'doglegRight', water: 'front',  bunkers: 4, trees: 11 },
-    { num: 16, par: 3, yards: 179, si: 16, shape: 'par3Island',  water: 'around', bunkers: 2, trees: 8  },
-    { num: 17, par: 4, yards: 455, si: 8,  shape: 'straight',    water: 'left',   bunkers: 4, trees: 12 },
-    { num: 18, par: 4, yards: 397, si: 10, shape: 'doglegRight', water: 'front',  bunkers: 5, trees: 11 }
+    { num: 9,  par: 5, yards: 513, si: 13, shape: 'sCurve',      water: 'left',   bunkers: 4, trees: 11 },
+    { num: 10, par: 4, yards: 392, si: 6,  shape: 'doglegLeft',  water: 'right',  bunkers: 4, trees: 10 },
+    { num: 11, par: 5, yards: 559, si: 12, shape: 'doglegRight', water: 'right',  bunkers: 4, trees: 11 },
+    { num: 12, par: 3, yards: 165, si: 18, shape: 'par3Water',   water: 'left',   bunkers: 3, trees: 8  },
+    { num: 13, par: 5, yards: 575, si: 14, shape: 'sCurve',      water: 'right',  bunkers: 4, trees: 11 },
+    { num: 14, par: 4, yards: 455, si: 2,  shape: 'doglegLeft',  water: 'left',   bunkers: 4, trees: 11 },
+    { num: 15, par: 4, yards: 420, si: 4,  shape: 'doglegRight', water: 'front',  bunkers: 4, trees: 10 },
+    { num: 16, par: 3, yards: 179, si: 16, shape: 'par3Island',  water: 'around', bunkers: 2, trees: 7  },
+    { num: 17, par: 4, yards: 455, si: 8,  shape: 'straight',    water: 'left',   bunkers: 4, trees: 11 },
+    { num: 18, par: 4, yards: 397, si: 10, shape: 'doglegRight', water: 'front',  bunkers: 4, trees: 10 }
   ];
 
-  // Potencia y vuelo automáticos según el Par del hoyo (Par 3, Par 4, Par 5) y la superficie
+  // Potencia mejorada y vuelo automático según el Par del hoyo y la superficie
   function getAutoShotProfile() {
     if (!holeData) {
-      return { maxDist: 320, flightRatio: 0.65, maxHeight: 72, friction: 0.96, isPutt: false };
+      return { maxDist: 420, flightRatio: 0.68, maxHeight: 78, friction: 0.962, isPutt: false };
     }
     const surf = getSurface(ball.x, ball.y);
     const distToGreen = dist(ball.x, ball.y, holeData.green.x, holeData.green.y);
 
     // En el green: tiro raso preciso para embocar
     if (surf === 'green') {
-      return { maxDist: 160, flightRatio: 0, maxHeight: 0, friction: 0.974, isPutt: true };
+      return { maxDist: 190, flightRatio: 0, maxHeight: 0, friction: 0.974, isPutt: true };
     }
 
-    // Aproximación corta fuera del green: chip suave que frena rápido
+    // Aproximación corta fuera del green: chip controlado
     if (distToGreen < 145) {
-      return { maxDist: 195, flightRatio: 0.82, maxHeight: 68, friction: 0.925, isPutt: false };
+      return { maxDist: 245, flightRatio: 0.80, maxHeight: 70, friction: 0.93, isPutt: false };
     }
 
-    // Potencia calibrada según el Par del hoyo actual de El Molino
+    // Potencia reforzada según el Par del hoyo para superar lagos y viento en contra
     const par = holeData.meta.par;
     if (par === 3) {
-      return { maxDist: 330, flightRatio: 0.80, maxHeight: 82, friction: 0.935, isPutt: false };
+      return { maxDist: 400, flightRatio: 0.78, maxHeight: 84, friction: 0.94, isPutt: false };
     }
     if (par === 5) {
-      return { maxDist: 370, flightRatio: 0.68, maxHeight: 76, friction: 0.966, isPutt: false };
+      return { maxDist: 490, flightRatio: 0.70, maxHeight: 84, friction: 0.968, isPutt: false };
     }
     // Par 4
-    return { maxDist: 345, flightRatio: 0.72, maxHeight: 76, friction: 0.956, isPutt: false };
+    return { maxDist: 445, flightRatio: 0.72, maxHeight: 80, friction: 0.96, isPutt: false };
   }
 
   // ==================== DOM ====================
@@ -98,6 +98,8 @@
   let holeStrokes = 0;
   let holeData = null;
   let currentShotProfile = null;
+  let wind = { angle: 0, speedKmh: 12, vx: 0, vy: 0 };
+  let windStreaks = [];
   let particles = [];
   let waterTime = 0;
   let animId = null;
@@ -113,7 +115,33 @@
   let drag = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
   let view = { scale: 1, offsetX: 0, offsetY: 0, dpr: 1 };
 
-  // ==================== GENERADOR DE CADA HOYO DE EL MOLINO ====================
+  // ==================== GENERADOR DE VIENTO ====================
+  function generateWindForHole(meta) {
+    // Viento dinámico pero divertido en cada hoyo (6 a 22 km/h)
+    const angle = Math.random() * Math.PI * 2;
+    const base = meta.shape === 'par3Island' ? 10 : 6;
+    const speedKmh = Math.round(base + Math.random() * 14); // 6–24 km/h
+    // Fuerza que empuja la bola en el aire cada frame
+    const force = speedKmh * 0.0044;
+    wind = {
+      angle,
+      speedKmh,
+      vx: Math.cos(angle) * force,
+      vy: Math.sin(angle) * force
+    };
+
+    windStreaks = [];
+    for (let i = 0; i < 14; i++) {
+      windStreaks.push({
+        x: Math.random() * WORLD_W,
+        y: Math.random() * WORLD_H,
+        len: 26 + Math.random() * 34,
+        alpha: 0.14 + Math.random() * 0.22
+      });
+    }
+  }
+
+  // ==================== GENERADOR DE CADA HOYO DE EL MOLINO (CON MUCHAS MÁS AGUAS) ====================
   function buildElMolinoHole(meta) {
     const rand = mulberry32(meta.num * 7919 + meta.yards * 31);
 
@@ -123,28 +151,24 @@
     let lakes = [];
 
     if (meta.shape === 'par3Island') {
-      // Hoyo Par 3 icónico tipo isla (Hoyos 8 y 16 de El Molino)
-      tee = { x: 300, y: 650 };
-      green = { x: 300 + (rand() - 0.5) * 60, y: 235, r: 58, cupR: 11 };
-      fairwayPts = [
-        { x: 240, y: 720 }, { x: 360, y: 720 }, { x: 375, y: 590 }, { x: 225, y: 590 }
-      ];
-      lakes.push({ x: 300, y: 390, rx: 245, ry: 220, rot: 0, isIslandSea: true });
-    } else if (meta.shape === 'par3Water') {
-      // Par 3 sobre agua (Hoyos 4 y 12)
+      // Par 3 isla rodeado de agua por todos lados
       tee = { x: 300, y: 660 };
-      green = { x: meta.water === 'left' ? 355 : 275, y: 220, r: 50, cupR: 11 };
+      green = { x: 300 + (rand() - 0.5) * 70, y: 220, r: 58, cupR: 11 };
       fairwayPts = [
-        { x: 185, y: 730 }, { x: 415, y: 730 }, { x: 440, y: 520 },
-        { x: 465, y: 160 }, { x: 155, y: 160 }, { x: 165, y: 520 }
+        { x: 235, y: 730 }, { x: 365, y: 730 }, { x: 380, y: 595 }, { x: 220, y: 595 }
       ];
-      lakes.push({
-        x: meta.water === 'left' ? 195 : 300,
-        y: meta.water === 'front' ? 405 : 375,
-        rx: meta.water === 'front' ? 135 : 95,
-        ry: 78,
-        rot: (rand() - 0.5) * 0.3
-      });
+      lakes.push({ x: 300, y: 390, rx: 265, ry: 235, rot: 0, isIslandSea: true });
+    } else if (meta.shape === 'par3Water') {
+      // Par 3 con lago frontal y lagos laterales vigilando el green
+      tee = { x: 300, y: 665 };
+      green = { x: meta.water === 'left' ? 355 : 275, y: 210, r: 50, cupR: 11 };
+      fairwayPts = [
+        { x: 185, y: 735 }, { x: 415, y: 735 }, { x: 440, y: 520 },
+        { x: 465, y: 145 }, { x: 155, y: 145 }, { x: 165, y: 520 }
+      ];
+      lakes.push({ x: 300, y: 425, rx: 165, ry: 82, rot: (rand() - 0.5) * 0.25 });
+      lakes.push({ x: meta.water === 'left' ? 140 : 465, y: 230, rx: 88, ry: 85, rot: 0.2 });
+      lakes.push({ x: meta.water === 'left' ? 495 : 115, y: 520, rx: 75, ry: 70, rot: -0.2 });
     } else if (meta.shape === 'doglegRight') {
       tee = { x: 215, y: 725 };
       green = { x: 415, y: 145, r: 46, cupR: 11 };
@@ -153,11 +177,11 @@
         { x: 495, y: 230 }, { x: 480, y: 85 }, { x: 325, y: 95 },
         { x: 175, y: 380 }, { x: 130, y: 580 }
       ];
-      lakes.push({
-        x: meta.water === 'front' ? 375 : 445,
-        y: meta.water === 'front' ? 275 : 495,
-        rx: 82, ry: 64, rot: -0.25
-      });
+      // Lago interior del dogleg + lago protegiendo el green + lago izquierdo
+      lakes.push({ x: 445, y: 495, rx: 98, ry: 88, rot: -0.2 });
+      lakes.push({ x: 310, y: 255, rx: 72, ry: 52, rot: 0.3 });
+      lakes.push({ x: 105, y: 345, rx: 74, ry: 84, rot: 0.15 });
+      lakes.push({ x: 525, y: 215, rx: 62, ry: 76, rot: -0.1 });
     } else if (meta.shape === 'doglegLeft') {
       tee = { x: 385, y: 725 };
       green = { x: 185, y: 145, r: 46, cupR: 11 };
@@ -166,13 +190,13 @@
         { x: 425, y: 375 }, { x: 275, y: 95 }, { x: 115, y: 90 },
         { x: 105, y: 245 }, { x: 285, y: 475 }
       ];
-      lakes.push({
-        x: meta.water === 'front' ? 235 : 155,
-        y: meta.water === 'front' ? 280 : 490,
-        rx: 82, ry: 64, rot: 0.25
-      });
+      // Múltiples lagos en el quiebre, frente al green y costado derecho
+      lakes.push({ x: 155, y: 495, rx: 98, ry: 88, rot: 0.2 });
+      lakes.push({ x: 295, y: 265, rx: 72, ry: 52, rot: -0.3 });
+      lakes.push({ x: 495, y: 340, rx: 74, ry: 86, rot: -0.15 });
+      lakes.push({ x: 80, y: 210, rx: 58, ry: 72, rot: 0.1 });
     } else if (meta.shape === 'sCurve') {
-      // Par 5 tipo S (Hoyos 9 y 13 de El Molino)
+      // Par 5 tipo S con arroyo cruzando y lagos en ambas curvas
       tee = { x: 240, y: 740 };
       green = { x: 350, y: 120, r: 45, cupR: 11 };
       fairwayPts = [
@@ -180,24 +204,24 @@
         { x: 330, y: 330 }, { x: 460, y: 165 }, { x: 430, y: 70 },
         { x: 245, y: 75 }, { x: 175, y: 305 }, { x: 265, y: 520 }, { x: 145, y: 635 }
       ];
-      lakes.push({ x: 155, y: 465, rx: 75, ry: 58, rot: 0.2 });
-      lakes.push({ x: 455, y: 315, rx: 72, ry: 54, rot: -0.2 });
+      lakes.push({ x: 145, y: 485, rx: 88, ry: 74, rot: 0.2 });
+      lakes.push({ x: 465, y: 335, rx: 86, ry: 72, rot: -0.2 });
+      lakes.push({ x: 225, y: 205, rx: 68, ry: 48, rot: 0.25 });
+      lakes.push({ x: 485, y: 605, rx: 76, ry: 66, rot: -0.15 });
     } else {
-      // Recto clásico con agua lateral (Hoyos 1, 7, 17)
+      // Recto con agua a ambos lados y lago protegiendo el green
       tee = { x: 300, y: 730 };
       green = { x: 300 + (rand() - 0.5) * 60, y: 135, r: 46, cupR: 11 };
       fairwayPts = [
         { x: 195, y: 765 }, { x: 405, y: 765 }, { x: 430, y: 440 },
         { x: 410, y: 85 }, { x: 190, y: 85 }, { x: 170, y: 440 }
       ];
-      lakes.push({
-        x: meta.water === 'left' ? 125 : 475,
-        y: 360 + (rand() - 0.5) * 120,
-        rx: 78, ry: 95, rot: 0
-      });
+      lakes.push({ x: 115, y: 490, rx: 84, ry: 105, rot: 0.1 });
+      lakes.push({ x: 485, y: 325, rx: 86, ry: 105, rot: -0.1 });
+      lakes.push({ x: green.x > 300 ? 185 : 415, y: 215, rx: 68, ry: 52, rot: 0 });
     }
 
-    // Bunkers estilo von Hagge (profundos y estratégicos alrededor del green y fairway)
+    // Bunkers estilo von Hagge
     const bunkers = [];
     for (let i = 0; i < meta.bunkers; i++) {
       for (let tries = 0; tries < 25; tries++) {
@@ -208,12 +232,12 @@
         const by = nearGreen
           ? green.y + (rand() - 0.5) * 120
           : 230 + rand() * 410;
-        const brx = 24 + rand() * 14;
-        const bry = 16 + rand() * 10;
+        const brx = 23 + rand() * 13;
+        const bry = 15 + rand() * 10;
         const bad =
           dist(bx, by, tee.x, tee.y) < 75 ||
           dist(bx, by, green.x, green.y) < green.r + brx - 4 ||
-          lakes.some((l) => !l.isIslandSea && pointInEllipse(bx, by, l.x, l.y, l.rx + brx, l.ry + bry, l.rot)) ||
+          lakes.some((l) => !l.isIslandSea && pointInEllipse(bx, by, l.x, l.y, l.rx + brx + 6, l.ry + bry + 6, l.rot)) ||
           (meta.shape === 'par3Island' && dist(bx, by, green.x, green.y) > green.r + 18) ||
           bunkers.some((b) => dist(bx, by, b.x, b.y) < 58);
         if (!bad) {
@@ -223,7 +247,7 @@
       }
     }
 
-    // Árboles (mezquites y pinos bordeando el hoyo)
+    // Árboles
     const trees = [];
     for (let i = 0; i < meta.trees; i++) {
       for (let tries = 0; tries < 30; tries++) {
@@ -233,7 +257,7 @@
         const bad =
           dist(side, ty, tee.x, tee.y) < 75 ||
           dist(side, ty, green.x, green.y) < green.r + tr + 18 ||
-          lakes.some((l) => pointInEllipse(side, ty, l.x, l.y, l.rx + tr + 6, l.ry + tr + 6, l.rot)) ||
+          lakes.some((l) => pointInEllipse(side, ty, l.x, l.y, l.rx + tr + 8, l.ry + tr + 8, l.rot)) ||
           bunkers.some((b) => dist(side, ty, b.x, b.y) < Math.max(b.rx, b.ry) + tr + 8) ||
           trees.some((t) => dist(side, ty, t.x, t.y) < t.r + tr + 10);
         if (!bad) {
@@ -278,14 +302,13 @@
     for (const b of holeData.bunkers) {
       if (pointInEllipse(x, y, b.x, b.y, b.rx, b.ry, b.rot)) return 'bunker';
     }
-    if (pointInPoly(x, y, holeData.fairwayPts)) {
-      for (const l of holeData.lakes) {
-        if (!l.isIslandSea && pointInEllipse(x, y, l.x, l.y, l.rx, l.ry, l.rot)) return 'water';
-      }
-      return 'fairway';
-    }
+    // Primero revisamos los lagos normales (pueden morder el fairway para hacerlo más retador!)
     for (const l of holeData.lakes) {
-      if (pointInEllipse(x, y, l.x, l.y, l.rx, l.ry, l.rot)) return 'water';
+      if (!l.isIslandSea && pointInEllipse(x, y, l.x, l.y, l.rx, l.ry, l.rot)) return 'water';
+    }
+    if (pointInPoly(x, y, holeData.fairwayPts)) return 'fairway';
+    for (const l of holeData.lakes) {
+      if (l.isIslandSea && pointInEllipse(x, y, l.x, l.y, l.rx, l.ry, l.rot)) return 'water';
     }
     return 'rough';
   }
@@ -295,6 +318,7 @@
     currentHoleIdx = Math.max(0, Math.min(17, idx));
     const meta = EL_MOLINO_HOLES[currentHoleIdx];
     holeData = buildElMolinoHole(meta);
+    generateWindForHole(meta);
     holeStrokes = 0;
     particles = [];
 
@@ -309,7 +333,7 @@
       inAir: false
     };
 
-    subtitleEl.textContent = `Hoyo ${meta.num}/18 · Par ${meta.par} · ${meta.yards} yds · SI ${meta.si}`;
+    subtitleEl.textContent = `Hoyo ${meta.num}/18 · Par ${meta.par} · ${meta.yards} yds · 💨 ${wind.speedKmh} km/h`;
     parLabelEl.textContent = `PAR ${meta.par}`;
     renderHud();
     hintEl.classList.remove('hidden');
@@ -339,8 +363,8 @@
     const tot = getTotalVsPar();
     const meta = EL_MOLINO_HOLES[currentHoleIdx];
     flagsBarEl.innerHTML = `
-      <span class="cafe-flag-pill done">⛳ Hoyo ${meta.num}/18</span>
-      <span class="cafe-flag-pill">León, Gto.</span>
+      <span class="cafe-flag-pill done">⛳ H${meta.num}/18</span>
+      <span class="cafe-flag-pill">💨 ${wind.speedKmh} km/h</span>
       <span class="cafe-flag-pill">Ronda: ${tot.played}/18 (${formatVsPar(tot.diff)})</span>
     `;
   }
@@ -367,7 +391,7 @@
     }
   }
 
-  // ==================== FÍSICA ====================
+  // ==================== FÍSICA CON VIENTO REAL ====================
   function shoot(dx, dy, power) {
     if (ball.moving || power < 0.08) return;
     const profile = getAutoShotProfile();
@@ -381,7 +405,7 @@
 
     const targetDist = profile.maxDist * power;
     if (profile.flightRatio > 0) {
-      const airTime = 24 + power * 24;
+      const airTime = 24 + power * 26;
       const airDist = targetDist * profile.flightRatio;
       const speed = airDist / airTime;
       ball.vx = nx * speed;
@@ -390,7 +414,7 @@
       ball.z = 1;
       ball.inAir = true;
     } else {
-      const speed = targetDist * (1 - profile.friction) * 1.18;
+      const speed = targetDist * (1 - profile.friction) * 1.22;
       ball.vx = nx * speed;
       ball.vy = ny * speed;
       ball.vz = 0;
@@ -407,6 +431,19 @@
   function stepPhysics() {
     waterTime += 0.025;
 
+    // Mover ráfagas visuales de viento
+    const wsSpeed = Math.max(0.8, wind.speedKmh * 0.14);
+    const wdx = Math.cos(wind.angle) * wsSpeed;
+    const wdy = Math.sin(wind.angle) * wsSpeed;
+    for (const s of windStreaks) {
+      s.x += wdx;
+      s.y += wdy;
+      if (s.x < -50) s.x = WORLD_W + 40;
+      if (s.x > WORLD_W + 50) s.x = -40;
+      if (s.y < -50) s.y = WORLD_H + 40;
+      if (s.y > WORLD_H + 50) s.y = -40;
+    }
+
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx;
@@ -420,6 +457,14 @@
     if (!ball.moving || !holeData) return;
 
     const profile = currentShotProfile || getAutoShotProfile();
+
+    if (ball.inAir) {
+      // ¡El viento empuja la pelota mientras vuela!
+      const heightFactor = 0.65 + Math.min(1.2, ball.z / 55);
+      ball.vx += wind.vx * heightFactor;
+      ball.vy += wind.vy * heightFactor;
+    }
+
     ball.x += ball.vx;
     ball.y += ball.vy;
 
@@ -479,7 +524,7 @@
 
     const speed = Math.hypot(ball.vx, ball.vy);
     const dCup = dist(ball.x, ball.y, holeData.green.x, holeData.green.y);
-    if (ball.z < 10 && dCup < holeData.green.cupR + 6 && speed < 6.8) {
+    if (ball.z < 10 && dCup < holeData.green.cupR + 6 && speed < 7.2) {
       completeCurrentHole();
       return;
     }
@@ -492,7 +537,7 @@
   }
 
   function handleHazard(surf) {
-    spawnParticles(ball.x, ball.y, surf === 'water' ? '#e0f2fe' : '#fecaca', 16);
+    spawnParticles(ball.x, ball.y, surf === 'water' ? '#e0f2fe' : '#fecaca', 18);
     holeStrokes++;
     ball.x = ball.lastSafeX;
     ball.y = ball.lastSafeY;
@@ -501,7 +546,7 @@
     ball.moving = false;
     ball.inAir = false;
     renderHud();
-    showCallout(surf === 'water' ? '💧 ¡Agua! +1 golpe' : '🚩 ¡OB! +1 golpe', 1200);
+    showCallout(surf === 'water' ? '💧 ¡Al agua! +1 golpe' : '🚩 ¡OB! +1 golpe', 1200);
   }
 
   function completeCurrentHole() {
@@ -568,7 +613,7 @@
       user ? `Jugador: *${user}*` : '',
       `Resultado: *${tot.strokes} golpes (${formatVsPar(tot.diff)})* en ${tot.played} hoyos`,
       '',
-      'Juega los 18 hoyos de El Molino aquí:',
+      'Juega los 18 hoyos de El Molino (con viento y lagos) aquí:',
       window.GolfApp.getShareUrl()
     ]
       .filter(Boolean)
@@ -602,6 +647,50 @@
     };
   }
 
+  function drawWindCompass(ctx, w) {
+    // Brújula visual de viento en la esquina superior derecha
+    const cx = w - 46;
+    const cy = 46;
+    const r = 30;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(7, 38, 25, 0.82)';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#eab308';
+    ctx.stroke();
+
+    // Flecha girada hacia la dirección real del viento
+    ctx.translate(cx, cy);
+    ctx.rotate(wind.angle);
+    ctx.beginPath();
+    ctx.moveTo(-14, 0);
+    ctx.lineTo(13, 0);
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(15, 0);
+    ctx.lineTo(6, -6);
+    ctx.lineTo(6, 6);
+    ctx.closePath();
+    ctx.fillStyle = '#fde047';
+    ctx.fill();
+    ctx.restore();
+
+    // Etiqueta km/h debajo de la brújula
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`💨 ${wind.speedKmh} km/h`, cx, cy + r + 14);
+    ctx.restore();
+  }
+
   function draw() {
     if (!ctx || !holeData) return;
     const w = canvas.width / view.dpr;
@@ -610,30 +699,21 @@
     ctx.save();
     ctx.scale(view.dpr, view.dpr);
 
-    // Rough exterior (verdes de El Molino)
+    // Rough exterior
     const roughGrad = ctx.createLinearGradient(0, 0, 0, h);
     roughGrad.addColorStop(0, '#2a7d46');
     roughGrad.addColorStop(1, '#1e6336');
     ctx.fillStyle = roughGrad;
     ctx.fillRect(0, 0, w, h);
 
+    ctx.save();
     ctx.translate(view.offsetX, view.offsetY);
     ctx.scale(view.scale, view.scale);
 
-    // Lagos estilo von Hagge
+    // Lagos isla (debajo del fairway)
     for (const l of holeData.lakes) {
-      ctx.save();
-      ctx.translate(l.x, l.y);
-      ctx.rotate(l.rot);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, l.rx + 7, l.ry + 7, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,0.28)';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(0, 0, l.rx, l.ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#1b99bf';
-      ctx.fill();
-      ctx.restore();
+      if (!l.isIslandSea) continue;
+      drawLake(l);
     }
 
     // Fairway moldeado
@@ -644,7 +724,6 @@
     ctx.fillStyle = fwGrad;
     ctx.fill();
 
-    // Franjas de corte de fairway
     ctx.save();
     drawPolyPath(holeData.fairwayPts);
     ctx.clip();
@@ -659,7 +738,13 @@
     ctx.strokeStyle = '#2d8841';
     ctx.stroke();
 
-    // Bunkers de arena blanca/dorada
+    // Lagos y arroyos adicionales (visibles y retadores alrededor y mordiendo el fairway)
+    for (const l of holeData.lakes) {
+      if (l.isIslandSea) continue;
+      drawLake(l);
+    }
+
+    // Bunkers
     for (const b of holeData.bunkers) {
       ctx.save();
       ctx.translate(b.x, b.y);
@@ -674,7 +759,7 @@
       ctx.restore();
     }
 
-    // Green y bandera roja de El Molino
+    // Green y bandera ondeando según dirección del viento
     const g = holeData.green;
     ctx.beginPath();
     ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
@@ -689,7 +774,8 @@
     ctx.fillStyle = '#0f172a';
     ctx.fill();
 
-    const wave = Math.sin(waterTime * 2) * 3;
+    const flagDir = Math.cos(wind.angle) >= 0 ? 1 : -1;
+    const flutter = Math.sin(waterTime * (2 + wind.speedKmh * 0.15)) * (2 + wind.speedKmh * 0.12);
     ctx.beginPath();
     ctx.moveTo(g.x, g.y);
     ctx.lineTo(g.x, g.y - 40);
@@ -699,7 +785,7 @@
 
     ctx.beginPath();
     ctx.moveTo(g.x, g.y - 40);
-    ctx.lineTo(g.x + 26, g.y - 32 + wave);
+    ctx.lineTo(g.x + 27 * flagDir, g.y - 32 + flutter);
     ctx.lineTo(g.x, g.y - 22);
     ctx.closePath();
     ctx.fillStyle = '#ef4444';
@@ -709,12 +795,12 @@
     ctx.fillStyle = 'rgba(255,255,255,0.35)';
     ctx.fillRect(holeData.tee.x - 22, holeData.tee.y - 8, 44, 16);
 
-    // Guía de tiro
+    // Guía de tiro (más responsiva: maxPull = 125)
     if (drag.active && !ball.moving) {
       const pullX = drag.startX - drag.curX;
       const pullY = drag.startY - drag.curY;
       const pullLen = Math.hypot(pullX, pullY);
-      const power = Math.min(1, pullLen / 140);
+      const power = Math.min(1, pullLen / 125);
       if (power >= 0.08) {
         const profile = getAutoShotProfile();
         const aimDist = profile.maxDist * power;
@@ -728,14 +814,14 @@
         ctx.beginPath();
         ctx.moveTo(ball.x, ball.y);
         ctx.lineTo(endX, endY);
-        ctx.strokeStyle = power > 0.82 ? '#fde047' : '#ffffff';
+        ctx.strokeStyle = power > 0.8 ? '#fde047' : '#ffffff';
         ctx.lineWidth = 3.5;
         ctx.stroke();
         ctx.restore();
 
         ctx.beginPath();
         ctx.arc(endX, endY, 10 + power * 6, 0, Math.PI * 2);
-        ctx.strokeStyle = power > 0.82 ? '#fde047' : '#ffffff';
+        ctx.strokeStyle = power > 0.8 ? '#fde047' : '#ffffff';
         ctx.lineWidth = 2.5;
         ctx.stroke();
       }
@@ -774,6 +860,21 @@
       ctx.fill();
     }
 
+    // Ráfagas visuales de viento cruzando el campo
+    ctx.save();
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    const cosW = Math.cos(wind.angle);
+    const sinW = Math.sin(wind.angle);
+    for (const s of windStreaks) {
+      ctx.strokeStyle = `rgba(255, 255, 255, ${s.alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x + cosW * s.len, s.y + sinW * s.len);
+      ctx.stroke();
+    }
+    ctx.restore();
+
     for (const p of particles) {
       ctx.globalAlpha = Math.max(0, p.life);
       ctx.beginPath();
@@ -783,6 +884,32 @@
     }
     ctx.globalAlpha = 1;
 
+    ctx.restore();
+
+    // Brújula de viento fija en pantalla
+    drawWindCompass(ctx, w);
+
+    ctx.restore();
+  }
+
+  function drawLake(l) {
+    ctx.save();
+    ctx.translate(l.x, l.y);
+    ctx.rotate(l.rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, l.rx + 7, l.ry + 7, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, l.rx, l.ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#1898c0';
+    ctx.fill();
+    // Brillo suave de agua
+    ctx.beginPath();
+    const waveOff = Math.sin(waterTime + l.x) * 6;
+    ctx.ellipse(-l.rx * 0.2 + waveOff, -l.ry * 0.18, l.rx * 0.45, l.ry * 0.2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fill();
     ctx.restore();
   }
 
@@ -844,7 +971,7 @@
       drag.active = false;
       const pullX = drag.startX - drag.curX;
       const pullY = drag.startY - drag.curY;
-      const power = Math.min(1, Math.hypot(pullX, pullY) / 140);
+      const power = Math.min(1, Math.hypot(pullX, pullY) / 125);
       if (power >= 0.08) shoot(pullX, pullY, power);
     };
 
