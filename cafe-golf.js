@@ -371,6 +371,7 @@
   const btnZoomOut = document.getElementById('cafe-zoom-out');
   const btnMode = document.getElementById('cafe-btn-mode');
   const btnRetry = document.getElementById('cafe-btn-retry');
+  const clubBtns = document.querySelectorAll('.cafe3d-club-btn');
   const holeTitleEl = document.getElementById('cafe-hole-title');
   const holeParEl = document.getElementById('cafe-hole-par');
   const bestTextEl = document.getElementById('cafe-best-text');
@@ -643,6 +644,9 @@
   let currentRoundScores = new Array(18).fill(null);
   let holeStrokes = 0;
   let interactMode = 'shoot';
+  let selectedClub = 'driver'; // 'driver' | 'iron' | 'putter'
+  let swayPhase = 0;
+  let currentSwayAngle = 0;
   let wind = { angle: 0, speedKmh: 8, vx: 0, vz: 0 };
   let animId = null;
   let clockTime = 0;
@@ -902,19 +906,26 @@
 
         if (ch === 'T') {
           // Árboles variados (altos que estorban el vuelo, medianos frondosos y bajos)
+          // Materiales propios por árbol para poder volverlo transparente solo cuando estorbe la bola
           const variant = (r * 7 + c * 13 + idx) % 3;
           const heightScale = variant === 0 ? 1.55 : variant === 1 ? 1.15 : 0.85;
           const trunkH = 0.72 * heightScale;
 
+          const tTrunkMat = matTrunk.clone();
+          const tLeaf1Mat = matLeaves1.clone();
+          const tLeaf2Mat = matLeaves2.clone();
+          const treeMats = [tTrunkMat, tLeaf1Mat, tLeaf2Mat];
+
+          const treeGroup = new THREE.Group();
           const trunkGeo = new THREE.CylinderGeometry(0.09, 0.16, trunkH, 7);
-          const trunk = new THREE.Mesh(trunkGeo, matTrunk);
-          trunk.position.set(x, extraH + trunkH / 2, z);
+          const trunk = new THREE.Mesh(trunkGeo, tTrunkMat);
+          trunk.position.set(0, trunkH / 2, 0);
           trunk.castShadow = true;
-          courseGroup.add(trunk);
+          treeGroup.add(trunk);
 
           const crownGroup = new THREE.Group();
           const mainCrownGeo = new THREE.DodecahedronGeometry(0.64, 0);
-          const mainCrown = new THREE.Mesh(mainCrownGeo, checker ? matLeaves1 : matLeaves2);
+          const mainCrown = new THREE.Mesh(mainCrownGeo, checker ? tLeaf1Mat : tLeaf2Mat);
           mainCrown.position.set(0, trunkH + 0.55, 0);
           mainCrown.scale.set(1.08, heightScale * 0.95, 1.08);
           mainCrown.castShadow = true;
@@ -922,36 +933,47 @@
           crownGroup.add(mainCrown);
 
           const side1Geo = new THREE.DodecahedronGeometry(0.45, 0);
-          const side1 = new THREE.Mesh(side1Geo, matLeaves2);
+          const side1 = new THREE.Mesh(side1Geo, tLeaf2Mat);
           side1.position.set(0.35, trunkH + 0.36, 0.24);
           side1.castShadow = true;
           crownGroup.add(side1);
 
           const side2Geo = new THREE.DodecahedronGeometry(0.42, 0);
-          const side2 = new THREE.Mesh(side2Geo, matLeaves1);
+          const side2 = new THREE.Mesh(side2Geo, tLeaf1Mat);
           side2.position.set(-0.32, trunkH + 0.42, -0.22);
           side2.castShadow = true;
           crownGroup.add(side2);
 
           if (variant === 0) {
-            // Copa extra superior para árboles altos que estorban el tiro
             const topGeo = new THREE.DodecahedronGeometry(0.46, 0);
-            const topM = new THREE.Mesh(topGeo, matLeaves1);
+            const topM = new THREE.Mesh(topGeo, tLeaf1Mat);
             topM.position.set(0.06, trunkH + 1.25, -0.05);
             topM.castShadow = true;
             crownGroup.add(topM);
           }
 
-          crownGroup.position.set(x, extraH, z);
           crownGroup.rotation.y = (r * 0.7 + c * 1.1) % Math.PI;
-          courseGroup.add(crownGroup);
+          treeGroup.add(crownGroup);
+          treeGroup.position.set(x, extraH, z);
+          courseGroup.add(treeGroup);
 
-          treeObstacles.push({ x, z, r: 0.46, h: extraH + trunkH + 1.35 * heightScale });
+          treeObstacles.push({
+            x,
+            y: extraH + trunkH * 0.9,
+            z,
+            r: 0.46,
+            h: extraH + trunkH + 1.35 * heightScale,
+            mats: treeMats
+          });
         }
 
         if (ch === 'K') {
           const rockGroup = new THREE.Group();
           const seed = (r * 31 + c * 17) % 10;
+          const rMainMat = (seed % 2 === 0 ? matRockMain : matRockDark).clone();
+          const rLightMat = matRockLight.clone();
+          const rDarkMat = matRockDark.clone();
+          const rockMats = [rMainMat, rLightMat, rDarkMat];
 
           const mainGeo = new THREE.DodecahedronGeometry(0.56, 0);
           const posAttr = mainGeo.attributes.position;
@@ -964,7 +986,7 @@
           }
           mainGeo.computeVertexNormals();
 
-          const mainRock = new THREE.Mesh(mainGeo, seed % 2 === 0 ? matRockMain : matRockDark);
+          const mainRock = new THREE.Mesh(mainGeo, rMainMat);
           mainRock.position.set(0, 0.36, 0);
           mainRock.scale.set(1.18, 0.95 + (seed % 3) * 0.14, 1.05);
           mainRock.rotation.set(0.15, (r * 0.6 + c * 0.9), 0.1);
@@ -973,7 +995,7 @@
           rockGroup.add(mainRock);
 
           const subGeo = new THREE.DodecahedronGeometry(0.32, 0);
-          const subRock = new THREE.Mesh(subGeo, matRockLight);
+          const subRock = new THREE.Mesh(subGeo, rLightMat);
           subRock.position.set(0.32 * (seed % 2 === 0 ? 1 : -1), 0.18, 0.26);
           subRock.scale.set(1.25, 0.72, 0.95);
           subRock.rotation.set(0.3, seed * 0.5, -0.2);
@@ -982,7 +1004,7 @@
           rockGroup.add(subRock);
 
           const smGeo = new THREE.DodecahedronGeometry(0.20, 0);
-          const smRock = new THREE.Mesh(smGeo, matRockDark);
+          const smRock = new THREE.Mesh(smGeo, rDarkMat);
           smRock.position.set(-0.34, 0.11, -0.22);
           smRock.scale.set(1.3, 0.65, 1.1);
           smRock.castShadow = true;
@@ -992,7 +1014,7 @@
           rockGroup.position.set(x, extraH, z);
           courseGroup.add(rockGroup);
 
-          rockObstacles.push({ x, z, r: 0.58 });
+          rockObstacles.push({ x, y: extraH + 0.35, z, r: 0.58, mats: rockMats });
         }
 
         if (ch === 'R') {
@@ -1099,14 +1121,29 @@
       inAir: false
     };
 
-    // Centrar cámara inicialmente entre la pelota y el centro del hoyo
     desiredTarget = { x: teePos.x * 0.45, y: 0.3, z: teePos.z * 0.45 };
     camTarget = { ...desiredTarget };
     camRadius = meta.par === 5 ? 24.5 : meta.par === 3 ? 17.5 : 21.5;
+    setSelectedClub(meta.par === 3 ? 'iron' : 'driver');
     updateBallVisuals();
     updateCameraTransform();
     renderHoleUI();
   }
+
+  function setSelectedClub(clubId) {
+    selectedClub = clubId;
+    clubBtns.forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-club') === clubId);
+    });
+  }
+
+  clubBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      if (ball.moving) return;
+      setSelectedClub(b.getAttribute('data-club'));
+      renderHoleUI();
+    });
+  });
 
   function isWithinPuttRange() {
     const tile = worldToTile(ball.x, ball.z);
@@ -1194,29 +1231,60 @@
   function getMaxPowerForHole() {
     const meta = EL_MOLINO_3D_HOLES[currentHoleIdx];
     const tile = worldToTile(ball.x, ball.z);
+    const inSand = tile.type === 'S';
+    // Si cae en trampa de arena, pierde ~60% de potencia (queda al 40%)
+    const sandMult = inSand ? 0.42 : 1.0;
 
-    // 1) En trampa de arena: -60% de potencia
-    if (tile.type === 'S') {
-      return { speed: 0.11, loft: 0.17, isPutt: false, inSand: true };
+    if (selectedClub === 'putter') {
+      return {
+        speed: 0.185 * (inSand ? 0.55 : 1.0),
+        loft: 0.0,
+        isPutt: true,
+        inSand,
+        swayAmp: 0.0,      // Putter: máxima exactitud
+        swayFreq: 0.0
+      };
     }
 
-    // 2) A menos de 3 cuadros de la bandera (o en green): putt raso por debajo
-    if (isWithinPuttRange()) {
-      return { speed: 0.19, loft: 0.0, isPutt: true, inSand: false };
+    if (selectedClub === 'iron') {
+      // Fierro: alcance medio-alto y buena exactitud (oscilación ligera)
+      const baseSpeed = meta.par === 3 ? 0.245 : 0.195;
+      return {
+        speed: baseSpeed * sandMult,
+        loft: inSand ? 0.17 : 0.19,
+        isPutt: false,
+        inSand,
+        swayAmp: 0.075,    // Oscilación pequeña (~0.5 cuadros)
+        swayFreq: 2.2
+      };
     }
 
-    // 3) Par 3: permite atacar directo a la bandera desde el tee
-    if (meta.par === 3) {
-      return { speed: 0.255, loft: 0.20, isPutt: false, inSand: false };
-    }
+    // Driver: el más largo, pero impreciso (oscila 2 a 3 cuadros hacia los lados al jalar el tiro!)
+    const driverBase = meta.par === 3 ? 0.26 : 0.235;
+    return {
+      speed: driverBase * sandMult,
+      loft: inSand ? 0.17 : 0.20,
+      isPutt: false,
+      inSand,
+      swayAmp: 0.26,       // Oscilación amplia (~2 a 3 cuadros a los lados)
+      swayFreq: 3.1
+    };
+  }
 
-    // 4) Par 4 y Par 5 largos (en L):
-    //    En Par 5 (ej. Hoyo 2), es muy complicado llegar cerca de la bandera en 2 golpes:
-    //    obliga a colocar en la esquina de la L y atacar en el 3er tiro.
-    if (meta.par === 5) {
-      return { speed: 0.215, loft: 0.19, isPutt: false, inSand: false };
+  function applyAimSway(dirX, dirZ, power) {
+    const prof = getMaxPowerForHole();
+    if (prof.swayAmp <= 0 || power < 0.08) {
+      currentSwayAngle = 0;
+      return { dirX, dirZ };
     }
-    return { speed: 0.22, loft: 0.19, isPutt: false, inSand: false };
+    const ang = Math.sin(swayPhase * prof.swayFreq) * prof.swayAmp * (0.45 + 0.55 * power);
+    currentSwayAngle = ang;
+    const cos = Math.cos(ang);
+    const sin = Math.sin(ang);
+    return {
+      dirX: dirX * cos - dirZ * sin,
+      dirZ: dirX * sin + dirZ * cos
+    };
   }
 
   function shoot3D(dirX, dirZ, power) {
@@ -1428,8 +1496,11 @@
       ball.vx = 0;
       ball.vz = 0;
       ball.moving = false;
-      // Mover suavemente el enfoque de la cámara hacia donde cayó la bola
       desiredTarget = { x: ball.x * 0.72, y: 0.3, z: ball.z * 0.72 };
+      // Sugerir Putter automáticamente al quedar a menos de 3 cuadros de la bandera (pero el usuario puede cambiar)
+      if (isWithinPuttRange()) {
+        setSelectedClub('putter');
+      }
       renderHoleUI();
     }
 
@@ -1547,9 +1618,63 @@
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   }
 
+  // Transparencia inteligente: si un árbol o piedra tapa la bola desde la cámara (o está muy cerca), se vuelve semitransparente
+  function updateObstacleTransparency() {
+    if (!camera) return;
+    const camPos = camera.position;
+    const bx = ball.x, by = ball.y + 0.15, bz = ball.z;
+    const vx = bx - camPos.x;
+    const vy = by - camPos.y;
+    const vz = bz - camPos.z;
+    const segLenSq = vx * vx + vy * vy + vz * vz || 1;
+
+    const allObs = [...treeObstacles, ...rockObstacles];
+    for (const obs of allObs) {
+      if (!obs.mats) continue;
+      const distBall = Math.hypot(obs.x - bx, obs.z - bz);
+
+      // Distancia del obstáculo al rayo cámara -> bola
+      const ox = obs.x - camPos.x;
+      const oy = (obs.y || 0.9) - camPos.y;
+      const oz = obs.z - camPos.z;
+      let t = (ox * vx + oy * vy + oz * vz) / segLenSq;
+      let blocking = false;
+      if (t > 0.05 && t < 1.02) {
+        const px = camPos.x + vx * t;
+        const py = camPos.y + vy * t;
+        const pz = camPos.z + vz * t;
+        const rayDist = Math.hypot(obs.x - px, (obs.y || 0.9) - py, obs.z - pz);
+        if (rayDist < 1.35) blocking = true;
+      }
+
+      const shouldFade = blocking || distBall < 1.95;
+      const targetOpacity = shouldFade ? 0.28 : 1.0;
+
+      for (const m of obs.mats) {
+        const nextOp = m.opacity + (targetOpacity - m.opacity) * 0.18;
+        m.transparent = nextOp < 0.98;
+        m.opacity = nextOp;
+        m.depthWrite = nextOp >= 0.98;
+      }
+    }
+  }
+
   // ==================== LOOP 3D ====================
   function animate3D() {
+    swayPhase += 0.045;
     stepPhysics3D();
+    updateObstacleTransparency();
+
+    // Actualizar oscilación en vivo de la línea de apuntado mientras jalas el tiro (Driver/Fierro)
+    if (dragState.mode === 'shoot' && !ball.moving) {
+      const base = getShotDirectionFromDrag(
+        dragState.curX - dragState.startX,
+        dragState.curY - dragState.startY
+      );
+      const swayed = applyAimSway(base.dirX, base.dirZ, base.power);
+      updateAimPreview(swayed.dirX, swayed.dirZ, base.power);
+    }
+
     if (renderer && scene && camera) {
       renderer.render(scene, camera);
     }
@@ -1640,13 +1765,14 @@
     const endPointer = (e) => {
       activePointers.delete(e.pointerId);
       if (dragState.mode === 'shoot') {
-        const { dirX, dirZ, power } = getShotDirectionFromDrag(
+        const base = getShotDirectionFromDrag(
           dragState.curX - dragState.startX,
           dragState.curY - dragState.startY
         );
+        const swayed = applyAimSway(base.dirX, base.dirZ, base.power);
         if (aimLine) aimLine.visible = false;
         if (aimRing) aimRing.visible = false;
-        if (power >= 0.08) shoot3D(dirX, dirZ, power);
+        if (base.power >= 0.08) shoot3D(swayed.dirX, swayed.dirZ, base.power);
       }
       if (activePointers.size === 0) {
         dragState.mode = null;

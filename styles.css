@@ -2224,18 +2224,72 @@ html, body {
 
 .cafe3d-bottom-info {
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 12px;
+  right: 12px;
+  bottom: max(10px, env(safe-area-inset-bottom));
   z-index: 10;
   text-align: center;
   pointer-events: none;
   color: #0f172a;
 }
 
+.cafe3d-clubs-bar {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(92px, 114px));
+  gap: 6px;
+  margin-bottom: 8px;
+  pointer-events: auto;
+}
+
+.cafe3d-club-btn {
+  border: 2px solid rgba(15, 23, 42, 0.16);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  color: #0f172a;
+  border-radius: 12px;
+  padding: 6px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.cafe3d-club-btn span {
+  font-size: 16px;
+  line-height: 1.05;
+}
+
+.cafe3d-club-btn strong {
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.cafe3d-club-btn small {
+  font-size: 9px;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.05;
+}
+
+.cafe3d-club-btn.active {
+  background: linear-gradient(135deg, #0b3d28 0%, #145c3c 100%);
+  border-color: #eab308;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(11, 61, 40, 0.35);
+}
+
+.cafe3d-club-btn.active small {
+  color: #fde047;
+}
+
 .cafe3d-hole-title {
   margin: 0;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 900;
   line-height: 1.05;
   text-shadow: 0 2px 8px rgba(255, 255, 255, 0.85);
