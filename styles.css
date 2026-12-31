@@ -168,6 +168,31 @@ html, body {
   box-shadow: 0 6px 16px rgba(6, 20, 42, 0.45);
 }
 
+.coffee-golf-block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coffee-golf-caption {
+  margin: 0;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #d6ede0;
+  letter-spacing: 0.02em;
+}
+
+.btn-coffee-main {
+  background: linear-gradient(135deg, #6f4528 0%, #422512 100%);
+  color: #fff8ef;
+  border: 1.5px solid rgba(245, 208, 138, 0.65);
+  box-shadow: 0 6px 16px rgba(24, 12, 4, 0.45);
+}
+
 .game-btn-icon {
   font-size: 24px;
   line-height: 1;

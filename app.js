@@ -770,6 +770,22 @@ function shareScoreWhatsApp() {
 document.getElementById('cover-copy-link').addEventListener('click', copyAppLink);
 document.getElementById('cover-whatsapp').addEventListener('click', shareLinkWhatsApp);
 
+const btnCoffeeGolf = document.getElementById('btn-coffee-golf');
+if (btnCoffeeGolf) {
+  btnCoffeeGolf.addEventListener('click', () => {
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    let url = 'https://shallotgames.com/coffeegolf';
+    if (isIOS) {
+      url = 'https://apps.apple.com/app/coffee-golf/id6447817435';
+    } else if (isAndroid) {
+      url = 'https://play.google.com/store/apps/details?id=com.shallotgames.coffeegolf';
+    }
+    window.open(url, '_blank', 'noopener');
+  });
+}
+
 btnHomeNav.addEventListener('click', () => {
   playerNameInput.value = state.userName || (state.players[0] ? state.players[0].name : '');
   showScreen('cover');
