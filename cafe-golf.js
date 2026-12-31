@@ -723,6 +723,10 @@
   let currentHoleIdx = 0;
   let currentRoundScores = new Array(18).fill(null);
   let holeStrokes = 0;
+  let consecutiveBirdies = 0; // 2 birdies seguidos -> +10% potencia con fuego en siguiente Driver
+  let consecutivePars = 0;    // 3 pares seguidos -> +10% potencia con fuego en siguiente Driver
+  let fireDriveReady = false; // Bono activo para el próximo tiro de salida con Driver
+  let ballOnFire = false;     // Estela de fuego amarillo/naranja activa en el vuelo de la bola
   let interactMode = 'shoot';
   let selectedClub = 'driver'; // 'driver' | 'iron' | 'putter'
   let swayPhase = 0;
@@ -1508,6 +1512,7 @@
     build3DHole(currentHoleIdx);
     generateWind(meta);
     holeStrokes = 0;
+    ballOnFire = false;
 
     ball = {
       x: teePos.x,
@@ -1529,6 +1534,9 @@
     updateBallVisuals();
     updateCameraTransform();
     renderHoleUI();
+    if (fireDriveReady) {
+      showCallout('🔥 ¡RACHA ACTIVA! +10% potencia en tu salida con Driver', 2100);
+    }
   }
 
   function isOnGreen() {
@@ -1633,6 +1641,7 @@
     const curTile = worldToTile(ball.x, ball.z);
     let stateTag = '';
     if (curTile.type === 'S') stateTag = ' · 🏖️ Arena (Solo Fierro · -60%)';
+    else if (fireDriveReady && holeStrokes === 0) stateTag = ' · 🔥 Driver +10% Fuego';
     else if (isWithinPuttRange()) stateTag = ' · 🏌️ Putt raso';
 
     holeTitleEl.textContent = `Hoyo ${meta.num}`;
@@ -1677,6 +1686,37 @@
         vy: 0.08 + Math.random() * 0.1,
         vz: Math.sin(ang) * spd,
         life: 1
+      });
+    }
+  }
+
+  // Estela de fuego amarillo y naranja detrás de la bola (cuando el Driver tiene el bono de +10%)
+  const FIRE_COLORS = [0xfde047, 0xfacc15, 0xfb923c, 0xf97316, 0xea580c];
+  function spawnFireTrail(x, y, z, vx, vz, count = 3) {
+    if (!scene) return;
+    const spd = Math.hypot(vx, vz) || 0.01;
+    const backX = -vx / spd;
+    const backZ = -vz / spd;
+    for (let i = 0; i < count; i++) {
+      const r = 0.09 + Math.random() * 0.08;
+      const geo = new THREE.SphereGeometry(r, 7, 7);
+      const col = FIRE_COLORS[Math.floor(Math.random() * FIRE_COLORS.length)];
+      const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.92 });
+      const m = new THREE.Mesh(geo, mat);
+      const spread = 0.12;
+      m.position.set(
+        x + backX * (0.20 + Math.random() * 0.22) + (Math.random() - 0.5) * spread,
+        y + (Math.random() - 0.35) * 0.10,
+        z + backZ * (0.20 + Math.random() * 0.22) + (Math.random() - 0.5) * spread
+      );
+      scene.add(m);
+      particles3D.push({
+        mesh: m,
+        vx: backX * (0.02 + Math.random() * 0.03) + (Math.random() - 0.5) * 0.025,
+        vy: 0.02 + Math.random() * 0.04,
+        vz: backZ * (0.02 + Math.random() * 0.03) + (Math.random() - 0.5) * 0.025,
+        life: 0.65 + Math.random() * 0.3,
+        isFire: true
       });
     }
   }
@@ -1732,12 +1772,16 @@
     }
 
     // Driver: más potente, un poco más alto y movimiento lateral mucho más controlable
+    // Si tiene racha activa (2 birdies seguidos o 3 pares seguidos), +10% potencia extra en salida!
+    const isFireDriver = fireDriveReady && holeStrokes === 0 && !inSand;
+    const fireMult = isFireDriver ? 1.10 : 1.0;
     const driverBase = meta.par === 3 ? 0.285 : 0.268;
     return {
-      speed: driverBase * sandMult,
-      loft: inSand ? 0.21 : 0.265,
+      speed: driverBase * sandMult * fireMult,
+      loft: inSand ? 0.21 : 0.265 * (isFireDriver ? 1.04 : 1.0),
       isPutt: false,
       inSand,
+      isFireDriver,
       swayAmp: 0.105,      // Intensidad de movimiento lateral reducida
       swayFreq: 2.0
     };
@@ -1768,6 +1812,14 @@
 
     if (prof.inSand) {
       spawn3DParticles(ball.x, ball.y, ball.z, 0xf4df8c, 14);
+    }
+    if (prof.isFireDriver) {
+      fireDriveReady = false;
+      ballOnFire = true;
+      spawnFireTrail(ball.x, ball.y, ball.z, dirX, dirZ, 12);
+      showCallout('🔥 ¡DRIVER DE FUEGO! +10% potencia', 1400);
+    } else {
+      ballOnFire = false;
     }
 
     ball.vx = dirX * prof.speed * power;
@@ -1885,8 +1937,13 @@
       p.mesh.position.x += p.vx;
       p.mesh.position.y += p.vy;
       p.mesh.position.z += p.vz;
-      p.vy -= 0.008;
-      p.life -= 0.025;
+      if (p.isFire) {
+        p.vy += 0.002;
+        p.life -= 0.045;
+      } else {
+        p.vy -= 0.008;
+        p.life -= 0.025;
+      }
       p.mesh.scale.setScalar(Math.max(0.01, p.life));
       if (p.life <= 0) {
         scene.remove(p.mesh);
@@ -1896,25 +1953,33 @@
 
     if (!ball.moving) return;
 
+    // Velocidad ligeramente más lenta (dt = 0.66) para apreciar claramente la trayectoria parabólica y el fuego
+    const dt = 0.66;
+
     if (ball.inAir) {
-      ball.vx += wind.vx;
-      ball.vz += wind.vz;
+      ball.vx += wind.vx * dt;
+      ball.vz += wind.vz * dt;
     }
 
-    ball.x += ball.vx;
-    ball.z += ball.vz;
+    ball.x += ball.vx * dt;
+    ball.z += ball.vz * dt;
+
+    // Estela continua de fueguito amarillo y naranja detrás de la bola en Driver de Fuego
+    if (ballOnFire && Math.hypot(ball.vx, ball.vz) > 0.025) {
+      spawnFireTrail(ball.x, ball.y, ball.z, ball.vx, ball.vz, ball.inAir ? 3 : 2);
+    }
 
     if (ballMesh) {
-      ballMesh.rotation.x += ball.vz * 4.2;
-      ballMesh.rotation.z -= ball.vx * 4.2;
+      ballMesh.rotation.x += ball.vz * 4.2 * dt;
+      ballMesh.rotation.z -= ball.vx * 4.2 * dt;
     }
 
     const tile = worldToTile(ball.x, ball.z);
     const groundY = tile.h + 0.19;
 
     if (ball.inAir) {
-      ball.y += ball.vy;
-      ball.vy -= 0.012;
+      ball.y += ball.vy * dt;
+      ball.vy -= 0.012 * dt;
       // Colisión aérea con árboles altos que estorban el paso
       for (const obs of treeObstacles) {
         const treeTop = obs.h || 2.1;
@@ -1972,8 +2037,8 @@
         const slopeZ = (hz1 - hz0) / (2 * eps);
         // En rough inclinado ('E') el declive empuja con más fuerza de vuelta hacia el fairway
         const slopeGain = tile.type === 'E' ? 0.0072 : tile.type === 'P' ? 0.0036 : 0.0042;
-        ball.vx -= slopeX * slopeGain;
-        ball.vz -= slopeZ * slopeGain;
+        ball.vx -= slopeX * slopeGain * dt;
+        ball.vz -= slopeZ * slopeGain * dt;
       }
 
       ball.y += (groundY - ball.y) * 0.35;
@@ -1999,8 +2064,9 @@
       else if (tile.type === 'R') fric = 0.91;
       else if (tile.type === 'E') fric = 0.945; // Rough en declive permite que la bola ruede de vuelta al fairway
       else if (tile.type === 'P') fric = 0.974;
-      ball.vx *= fric;
-      ball.vz *= fric;
+      const fricDt = Math.pow(fric, dt);
+      ball.vx *= fricDt;
+      ball.vz *= fricDt;
     }
 
     const spd = Math.hypot(ball.vx, ball.vz);
@@ -2014,6 +2080,7 @@
       ball.vx = 0;
       ball.vz = 0;
       ball.moving = false;
+      ballOnFire = false;
       desiredTarget = { x: ball.x * 0.72, y: 0.3, z: ball.z * 0.72 };
 
       // En el GREEN: quitar opciones y usar SOLO Putter
@@ -2057,6 +2124,7 @@
     ball.vx = 0; ball.vy = 0; ball.vz = 0;
     ball.moving = false;
     ball.inAir = false;
+    ballOnFire = false;
     strokesNumEl.textContent = String(holeStrokes);
     updateBallVisuals();
     syncBunkerClubLock();
@@ -2097,6 +2165,29 @@
     renderHoleUI();
 
     const diff = holeStrokes - meta.par;
+    // Racha: 2 birdies (o mejores) seguidos O 3 pares seguidos activan +10% potencia con fuego en el siguiente Driver
+    if (diff <= -1) {
+      consecutiveBirdies++;
+      consecutivePars = 0;
+    } else if (diff === 0) {
+      consecutivePars++;
+      consecutiveBirdies = 0;
+    } else {
+      consecutiveBirdies = 0;
+      consecutivePars = 0;
+    }
+
+    let streakMsg = '';
+    if (consecutiveBirdies >= 2) {
+      fireDriveReady = true;
+      streakMsg = ' · 🔥 ¡2 BIRDIES! +10% Driver';
+      consecutiveBirdies = 0;
+    } else if (consecutivePars >= 3) {
+      fireDriveReady = true;
+      streakMsg = ' · 🔥 ¡3 PARES! +10% Driver';
+      consecutivePars = 0;
+    }
+
     let label = `Hoyo ${meta.num}: ${holeStrokes}`;
     if (holeStrokes === 1) label = '⭐ ¡HOYO EN UNO!';
     else if (diff <= -2) label = '🦅 ¡EAGLE!';
@@ -2104,8 +2195,9 @@
     else if (diff === 0) label = '⛳ ¡PAR!';
     else if (diff === 1) label = 'Bogey (+1)';
     if (isNewRecord) label += ' · ¡RÉCORD!';
+    if (streakMsg) label += streakMsg;
 
-    showCallout(label, 1500);
+    showCallout(label, streakMsg ? 2000 : 1500);
 
     setTimeout(() => {
       if (currentHoleIdx < 17) {
