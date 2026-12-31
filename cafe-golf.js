@@ -805,6 +805,7 @@
   let teePos = { x: 0, y: 0, z: 0 };
   let treeObstacles = [];
   let rockObstacles = [];
+  let leftCanyonWall = null; // Pared rocosa espectacular tipo cañón a la izquierda del Hoyo 18 (rebota hacia la derecha)
 
   let ball = {
     x: 0, y: 0, z: 0,
@@ -1068,6 +1069,7 @@
     courseGroup = new THREE.Group();
     treeObstacles = [];
     rockObstacles = [];
+    leftCanyonWall = null;
     sandCenters = [];
     edgeRoughSet = new Set();
     greenSlopeDots = [];
@@ -2989,7 +2991,7 @@
       planeGroup.scale.setScalar(0.85);
       planeGroup.position.set(-10, 2.05, -1.6);
       courseGroup.add(planeGroup);
-      skyPlane = { mesh: planeGroup, prop: propGroup, x: -10, baseY: 2.05, z: -1.6, vx: 0.022, done: false };
+      skyPlane = { mesh: planeGroup, prop: propGroup, x: -10, baseY: 2.05, z: -1.6, vx: 0.075, done: false };
     }
 
     // ==================== ⛳ HOYO 8: CARRITO DE GOLF PARA 8 PERSONAS + LLANTA DE PIEDRA A LA IZQUIERDA DEL GREEN ====================
@@ -3511,157 +3513,434 @@
         }
       ];
 
-      // Posiciones seguras: muy juntitas casi hombro con hombro en Hoyos 1 y 9, y a un lado del green en Hoyo 18
-      let anchorX = teePos.x;
-      let anchorZ = teePos.z;
-      let offsets = [
-        [-0.56, 1.06],
-        [-0.28, 1.15],
-        [0.0, 1.18],
-        [0.28, 1.15],
-        [0.56, 1.06]
-      ];
-      if (meta.num === 9) {
-        offsets = [
-          [-0.56, 1.18],
-          [-0.28, 1.26],
-          [0.0, 1.28],
-          [0.28, 1.26],
-          [0.56, 1.18]
+      if (meta.num === 18) {
+        // Hoyo 18: 20 personas juntas en primera fila + 40 más atrás (= 60 personas) pegadas entre la trampa de arena y los árboles atrás del green!
+        const sharedLegGeo = new THREE.CylinderGeometry(0.026, 0.022, 0.21, 6);
+        const sharedTorsoGeo = new THREE.CylinderGeometry(0.07, 0.06, 0.21, 7);
+        const sharedHeadGeo = new THREE.SphereGeometry(0.065, 8, 7);
+        const sharedArmGeo = new THREE.CylinderGeometry(0.017, 0.015, 0.15, 5);
+        const sharedHandGeo = new THREE.SphereGeometry(0.02, 5, 5);
+        const sharedCapGeo = new THREE.SphereGeometry(0.07, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.54);
+        const sharedVisorGeo = new THREE.BoxGeometry(0.095, 0.015, 0.072);
+
+        const skinPalette = [0xfde2c8, 0xf1c27d, 0xd9a066, 0x8d5524, 0xf1c8a8].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75 }));
+        const hairPalette = [0x1c1917, 0x451a03, 0xd9480f, 0xe2e8f0, 0x78350f].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }));
+        const shirtPalette = [0x16a34a, 0xf59e0b, 0x6366f1, 0xef4444, 0x0ea5e9, 0xec4899, 0x14b8a6, 0xf97316, 0x8b5cf6, 0xfacc15, 0xffffff, 0x1e293b].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.65 }));
+        const capPalette = [matWhiteCap, new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5 })];
+
+        // 3 filas compactas de 20 personas cada una (20 adelante + 40 atrás = 60 personas pegadas entre trampa y árboles)
+        const crowdRows = [
+          { count: 20, zOff: -2.28, spanX: 7.4 },
+          { count: 20, zOff: -2.74, spanX: 7.8 },
+          { count: 20, zOff: -3.20, spanX: 8.2 }
         ];
-      } else if (meta.num === 18) {
-        anchorX = cupPos.x;
-        anchorZ = cupPos.z;
-        offsets = [
-          [2.12, -0.22],
-          [2.18, 0.05],
-          [2.20, 0.32],
-          [2.16, 0.59],
-          [2.08, 0.85]
-        ];
-      }
+        let personIdx = 0;
+        crowdRows.forEach((rowCfg, ri) => {
+          for (let i = 0; i < rowCfg.count; i++) {
+            const t = i / (rowCfg.count - 1);
+            const sx = cupPos.x + (t - 0.5) * rowCfg.spanX + ((ri % 2) * 0.14 - 0.07);
+            const sz = cupPos.z + rowCfg.zOff + Math.sin(t * Math.PI) * -0.28;
+            const sy = Math.max(0.02, getContinuousHeight(sx, sz));
 
-      specProfiles.forEach((prof, si) => {
-        const sg = new THREE.Group();
-        const skinM = new THREE.MeshStandardMaterial({ color: prof.skin, roughness: 0.75 });
-        const hairM = new THREE.MeshStandardMaterial({ color: prof.hair, roughness: 0.85 });
-        const shirtM = new THREE.MeshStandardMaterial({ color: prof.shirt, roughness: 0.65 });
+            const sg = new THREE.Group();
+            const isRedhead = personIdx === 8;
+            const isMorena = personIdx === 9;
+            const isElderly = personIdx === 10;
+            const isMini = personIdx === 11 || personIdx === 12;
 
-        // Piernas
-        const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.024, 0.21, 7), prof.pants);
-        legL.position.set(-0.04, 0.105, 0);
-        const legR = legL.clone();
-        legR.position.x = 0.04;
-        sg.add(legL, legR);
+            const skinM = isRedhead ? skinPalette[0] : isMorena ? skinPalette[3] : isElderly ? skinPalette[4] : skinPalette[personIdx % skinPalette.length];
+            const hairM = isRedhead ? hairPalette[2] : isElderly ? hairPalette[3] : hairPalette[personIdx % hairPalette.length];
+            const shirtM = shirtPalette[personIdx % shirtPalette.length];
+            const pantsM = personIdx % 2 === 0 ? matKhakiSpec : matPantsSpec;
 
-        // Torso
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.21, 9), shirtM);
-        torso.position.y = 0.30;
-        torso.castShadow = true;
-        sg.add(torso);
+            const legL = new THREE.Mesh(sharedLegGeo, pantsM);
+            legL.position.set(-0.038, 0.105, 0);
+            const legR = new THREE.Mesh(sharedLegGeo, pantsM);
+            legR.position.set(0.038, 0.105, 0);
+            const torso = new THREE.Mesh(sharedTorsoGeo, shirtM);
+            torso.position.y = 0.30;
+            const head = new THREE.Mesh(sharedHeadGeo, skinM);
+            head.position.y = 0.465;
+            sg.add(legL, legR, torso, head);
 
-        // Cabeza
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), skinM);
-        head.position.y = 0.465;
-        head.castShadow = true;
-        sg.add(head);
+            if (isRedhead || isMorena || isElderly || personIdx % 3 === 0) {
+              const capM = (isRedhead || isMorena || isElderly) ? matWhiteCap : capPalette[personIdx % capPalette.length];
+              const capD = new THREE.Mesh(sharedCapGeo, capM);
+              capD.position.y = 0.482;
+              const capV = new THREE.Mesh(sharedVisorGeo, capM);
+              capV.position.set(0, 0.492, 0.065);
+              sg.add(capD, capV);
+            } else {
+              const hCap = new THREE.Mesh(sharedCapGeo, hairM);
+              hCap.position.y = 0.472;
+              sg.add(hCap);
+            }
 
-        // Cabello característico (pelirroja con melena roja visible, canas en viejita, o pelito en muñequitos)
-        if (prof.redheadLong) {
-          const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.072, 9, 8), hairM);
-          hairBack.scale.set(1.06, 1.12, 0.92);
-          hairBack.position.set(0, 0.455, -0.028);
-          const hairL = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.095, 0.055), hairM);
-          hairL.position.set(-0.065, 0.435, -0.005);
-          const hairR = hairL.clone();
-          hairR.position.x = 0.065;
-          sg.add(hairBack, hairL, hairR);
-        } else if (prof.elderlyHair) {
-          // Canitas blancas/grises a los lados y atrás (moño de viejita)
-          const bun = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 7), hairM);
-          bun.position.set(0, 0.455, -0.072);
-          const sideL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 7, 6), hairM);
-          sideL.position.set(-0.058, 0.458, -0.01);
-          const sideR = sideL.clone();
-          sideR.position.x = 0.058;
-          sg.add(bun, sideL, sideR);
-        } else {
-          const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.070, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.58), hairM);
-          hairCap.position.y = 0.472;
-          sg.add(hairCap);
-        }
+            if (isElderly) {
+              const rimGeo = new THREE.TorusGeometry(0.021, 0.005, 5, 10);
+              const rL = new THREE.Mesh(rimGeo, matGlasses); rL.position.set(-0.025, 0.466, 0.065);
+              const rR = new THREE.Mesh(rimGeo, matGlasses); rR.position.set(0.025, 0.466, 0.065);
+              sg.add(rL, rR);
+            }
 
-        // Gorra BLANCA con visera blanca para las 3 personas indicadas
-        if (prof.whiteCap) {
-          const capDom = new THREE.Mesh(new THREE.SphereGeometry(0.074, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.54), matWhiteCap);
-          capDom.position.y = 0.482;
-          const capVis = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.016, 0.078), matWhiteCap);
-          capVis.position.set(0, 0.492, 0.068);
-          sg.add(capDom, capVis);
-        }
+            const armLPivot = new THREE.Group();
+            armLPivot.position.set(-0.082, 0.36, 0.01);
+            const aLM = new THREE.Mesh(sharedArmGeo, shirtM); aLM.position.y = -0.065;
+            const hL = new THREE.Mesh(sharedHandGeo, skinM); hL.position.y = -0.14;
+            armLPivot.add(aLM, hL);
 
-        // Lentes bien visibles para la persona viejita
-        if (prof.glasses) {
-          const rimGeo = new THREE.TorusGeometry(0.022, 0.0055, 6, 12);
-          const rimL = new THREE.Mesh(rimGeo, matGlasses);
-          rimL.position.set(-0.026, 0.466, 0.067);
-          const rimR = rimL.clone();
-          rimR.position.x = 0.026;
-          const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.006, 0.006), matGlasses);
-          bridge.position.set(0, 0.468, 0.067);
-          const lensGeo = new THREE.CircleGeometry(0.019, 10);
-          const lensL = new THREE.Mesh(lensGeo, matLens);
-          lensL.position.set(-0.026, 0.466, 0.066);
-          const lensR = lensL.clone();
-          lensR.position.x = 0.026;
-          sg.add(rimL, rimR, bridge, lensL, lensR);
-        }
+            const armRPivot = new THREE.Group();
+            armRPivot.position.set(0.082, 0.36, 0.01);
+            const aRM = new THREE.Mesh(sharedArmGeo, shirtM); aRM.position.y = -0.065;
+            const hR = new THREE.Mesh(sharedHandGeo, skinM); hR.position.y = -0.14;
+            armRPivot.add(aRM, hR);
+            sg.add(armLPivot, armRPivot);
 
-        // Brazos articulados para aplaudir al momento del tiro
-        const armGeoS = new THREE.CylinderGeometry(0.018, 0.016, 0.16, 7);
-        const armLPivot = new THREE.Group();
-        armLPivot.position.set(-0.085, 0.36, 0.01);
-        const armLMesh = new THREE.Mesh(armGeoS, shirtM);
-        armLMesh.position.set(0, -0.065, 0);
-        const handL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 7, 6), skinM);
-        handL.position.set(0, -0.145, 0);
-        armLPivot.add(armLMesh, handL);
+            // Sprite 👏 en 1 de cada 5 espectadores para mantener 60 FPS fluidos en celular
+            let clapSprite = null;
+            if (personIdx % 5 === 0) {
+              clapSprite = makeClapSprite();
+              clapSprite.position.set(0, 0.80, 0);
+              sg.add(clapSprite);
+            }
 
-        const armRPivot = new THREE.Group();
-        armRPivot.position.set(0.085, 0.36, 0.01);
-        const armRMesh = new THREE.Mesh(armGeoS, shirtM);
-        armRMesh.position.set(0, -0.065, 0);
-        const handR = new THREE.Mesh(new THREE.SphereGeometry(0.022, 7, 6), skinM);
-        handR.position.set(0, -0.145, 0);
-        armRPivot.add(armRMesh, handR);
+            const sc = isMini ? 0.78 : (0.92 + (personIdx % 4) * 0.04);
+            sg.scale.setScalar(sc);
+            sg.position.set(sx, sy, sz);
+            sg.rotation.y = Math.atan2(cupPos.x - sx, cupPos.z - sz);
+            courseGroup.add(sg);
 
-        sg.add(armLPivot, armRPivot);
-
-        // Sprite sutil de aplausos 👏 que aparece mientras aplauden
-        const clapSprite = makeClapSprite();
-        clapSprite.position.set(0, 0.78, 0);
-        sg.add(clapSprite);
-
-        sg.scale.setScalar(prof.scale);
-
-        const [ox, oz] = offsets[si];
-        const sx = anchorX + ox;
-        const sz = anchorZ + oz;
-        const sy = Math.max(0.02, getContinuousHeight(sx, sz));
-        sg.position.set(sx, sy, sz);
-        // Mirando hacia el tee (Hoyos 1 y 9) o hacia la bandera del green (Hoyo 18)
-        sg.rotation.y = Math.atan2(anchorX - sx, anchorZ - sz);
-        courseGroup.add(sg);
-
-        courseSpectators.push({
-          group: sg,
-          armL: armLPivot,
-          armR: armRPivot,
-          clapSprite,
-          baseY: sy,
-          phase: si * 0.9
+            courseSpectators.push({
+              group: sg,
+              armL: armLPivot,
+              armR: armRPivot,
+              clapSprite,
+              baseY: sy,
+              phase: personIdx * 0.65
+            });
+            personIdx++;
+          }
         });
-      });
+
+        // ==================== 🎾 HOYO 18 LADO DERECHO: ACANTILADO + 2 CANCHAS DE PÁDEL (CERCA DEL TEE) + 10 CANCHAS DE TENIS ====================
+        const clubGroup = new THREE.Group();
+        const rightEdgeX = (gridCols * TILE_SIZE) * 0.50;
+        const matCliffSide = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.92 });
+        const matCliffDark = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.95 });
+        const matTerrace = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.85 });
+        const matNet = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6, side: THREE.DoubleSide });
+        const matFence = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.8, transparent: true, opacity: 0.65 });
+        const matPadelGlass = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.42, roughness: 0.15, metalness: 0.2 });
+
+        // Acantilado rocoso del lado derecho (entre el hoyo 18 y el club deportivo de tenis/pádel)
+        for (let ci = 0; ci < 9; ci++) {
+          const cz = teePos.z - 0.5 - ci * 1.75;
+          const rockH = 1.6 + (ci % 3) * 0.45;
+          const rock = new THREE.Mesh(
+            new THREE.DodecahedronGeometry(0.95 + (ci % 2) * 0.22, 0),
+            ci % 2 === 0 ? matCliffSide : matCliffDark
+          );
+          rock.scale.set(0.95, rockH * 0.55, 1.15);
+          rock.position.set(rightEdgeX + 0.95, 0.25, cz);
+          clubGroup.add(rock);
+        }
+
+        // Plataforma deportiva elevada al lado derecho del acantilado
+        const clubBaseX = rightEdgeX + 4.9;
+        const clubSpanZ = (teePos.z - cupPos.z) + 3.2;
+        const clubMidZ = (teePos.z + cupPos.z) * 0.5;
+        const terrace = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.45, clubSpanZ), matTerrace);
+        terrace.position.set(clubBaseX, -0.22, clubMidZ);
+        clubGroup.add(terrace);
+
+        // Textura compartida de cancha de TENIS (azul/verde estilo club con líneas blancas nítidas)
+        const tCanvas = document.createElement('canvas');
+        tCanvas.width = 256;
+        tCanvas.height = 128;
+        const tctx = tCanvas.getContext('2d');
+        tctx.fillStyle = '#15803d';
+        tctx.fillRect(0, 0, 256, 128);
+        tctx.fillStyle = '#2563eb';
+        tctx.fillRect(18, 12, 220, 104);
+        tctx.strokeStyle = '#ffffff';
+        tctx.lineWidth = 3;
+        tctx.strokeRect(18, 12, 220, 104);
+        tctx.strokeRect(18, 24, 220, 80); // líneas de singles
+        tctx.beginPath();
+        tctx.moveTo(128, 12); tctx.lineTo(128, 116); // línea central/red
+        tctx.moveTo(70, 24); tctx.lineTo(70, 104);   // cuadros de saque
+        tctx.moveTo(186, 24); tctx.lineTo(186, 104);
+        tctx.moveTo(70, 64); tctx.lineTo(186, 64);
+        tctx.stroke();
+        const tennisTex = new THREE.CanvasTexture(tCanvas);
+        tennisTex.colorSpace = THREE.SRGBColorSpace;
+        const matTennisCourt = new THREE.MeshStandardMaterial({ map: tennisTex, roughness: 0.78 });
+
+        // Textura compartida de cancha de PÁDEL (azul vibrante con líneas blancas)
+        const pCanvas = document.createElement('canvas');
+        pCanvas.width = 256;
+        pCanvas.height = 128;
+        const pctx = pCanvas.getContext('2d');
+        pctx.fillStyle = '#1d4ed8';
+        pctx.fillRect(0, 0, 256, 128);
+        pctx.strokeStyle = '#ffffff';
+        pctx.lineWidth = 4;
+        pctx.strokeRect(10, 10, 236, 108);
+        pctx.beginPath();
+        pctx.moveTo(128, 10); pctx.lineTo(128, 118);
+        pctx.moveTo(56, 10); pctx.lineTo(56, 118);
+        pctx.moveTo(200, 10); pctx.lineTo(200, 118);
+        pctx.moveTo(56, 64); pctx.lineTo(200, 64);
+        pctx.stroke();
+        const padelTex = new THREE.CanvasTexture(pCanvas);
+        padelTex.colorSpace = THREE.SRGBColorSpace;
+        const matPadelCourt = new THREE.MeshStandardMaterial({ map: padelTex, roughness: 0.72 });
+
+        // 2 CANCHAS DE PÁDEL más cerca del hoyo de salida (teePos.z)
+        const padelGeo = new THREE.BoxGeometry(2.35, 0.05, 1.35);
+        for (let pi = 0; pi < 2; pi++) {
+          const px = clubBaseX - 1.55 + pi * 3.1;
+          const pz = teePos.z - 0.55;
+          const pg = new THREE.Group();
+          const floorP = new THREE.Mesh(padelGeo, matPadelCourt);
+          pg.add(floorP);
+          // Paredes de cristal panorámico alrededor de la cancha de pádel
+          const wallBackL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 1.36), matPadelGlass);
+          wallBackL.position.set(-1.18, 0.22, 0);
+          const wallBackR = wallBackL.clone(); wallBackR.position.x = 1.18;
+          const wallSideF = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.34, 0.04), matPadelGlass);
+          wallSideF.position.set(0, 0.18, 0.68);
+          const wallSideB = wallSideF.clone(); wallSideB.position.z = -0.68;
+          // Red central de pádel
+          const netP = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 1.28), matNet);
+          netP.position.set(0, 0.10, 0);
+          pg.add(wallBackL, wallBackR, wallSideF, wallSideB, netP);
+          pg.position.set(px, 0.03, pz);
+          clubGroup.add(pg);
+        }
+
+        // 10 CANCHAS DE TENIS (2 columnas x 5 filas) a lo largo del lado derecho del Hoyo 18
+        const tennisGeo = new THREE.BoxGeometry(2.65, 0.05, 1.48);
+        const tennisNetGeo = new THREE.BoxGeometry(0.03, 0.14, 1.32);
+        const tennisStartZ = teePos.z - 2.65;
+        const tennisStepZ = Math.max(1.85, (teePos.z - cupPos.z - 2.2) / 5);
+        for (let rowT = 0; rowT < 5; rowT++) {
+          for (let colT = 0; colT < 2; colT++) {
+            const tx = clubBaseX - 1.55 + colT * 3.1;
+            const tz = tennisStartZ - rowT * tennisStepZ;
+            const tg = new THREE.Group();
+            const floorT = new THREE.Mesh(tennisGeo, matTennisCourt);
+            const netT = new THREE.Mesh(tennisNetGeo, matNet);
+            netT.position.set(0, 0.09, 0);
+            const fenceTop = new THREE.Mesh(new THREE.BoxGeometry(2.70, 0.18, 0.03), matFence);
+            fenceTop.position.set(0, 0.10, -0.76);
+            tg.add(floorT, netT, fenceTop);
+            tg.position.set(tx, 0.03, tz);
+            clubGroup.add(tg);
+          }
+        }
+
+        courseGroup.add(clubGroup);
+
+        // ==================== 🏜️ HOYO 18 LADO IZQUIERDO: PARED ROCOSA ESPECTACULAR TIPO CAÑÓN CON ÁRBOLES (REBOTA A LA DERECHA) ====================
+        const canyonGroup = new THREE.Group();
+        const wallX = -3.85;
+        const wallMinZ = cupPos.z + 1.2;
+        const wallMaxZ = teePos.z - 0.6;
+        const matWallRock1 = new THREE.MeshStandardMaterial({ color: 0x7c6a58, roughness: 0.92, flatShading: true });
+        const matWallRock2 = new THREE.MeshStandardMaterial({ color: 0x5c4f43, roughness: 0.95, flatShading: true });
+        const matWallRock3 = new THREE.MeshStandardMaterial({ color: 0x947e67, roughness: 0.88, flatShading: true });
+        const matCanyonTrunk = new THREE.MeshStandardMaterial({ color: 0x4b2e19, roughness: 0.92 });
+        const matCanyonLeaf = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.82, flatShading: true });
+        const matCanyonLeaf2 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.80, flatShading: true });
+
+        const slabCount = 13;
+        for (let si = 0; si < slabCount; si++) {
+          const frac = si / (slabCount - 1);
+          const sz = wallMaxZ - frac * (wallMaxZ - wallMinZ);
+          const hWall = 3.6 + Math.sin(si * 1.4) * 1.1 + (si % 3) * 0.45;
+          const rMat = si % 3 === 0 ? matWallRock1 : si % 3 === 1 ? matWallRock2 : matWallRock3;
+
+          // Gran columna / pared vertical de piedra
+          const slab = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 0), rMat);
+          slab.scale.set(0.95, hWall * 0.55, 1.15);
+          slab.position.set(wallX - 0.65, hWall * 0.42, sz);
+          slab.rotation.set(0.08 * (si % 2 ? 1 : -1), si * 0.5, 0.05);
+          slab.castShadow = true;
+          slab.receiveShadow = true;
+          canyonGroup.add(slab);
+
+          // Repisa rocosa escalonada al frente de la pared para efecto cañón dramático
+          const ledge = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 0), matWallRock3);
+          ledge.scale.set(0.85, hWall * 0.30, 0.95);
+          ledge.position.set(wallX - 0.12, hWall * 0.22, sz + 0.22);
+          canyonGroup.add(ledge);
+
+          // Árboles frondosos brotando sobre las repisas y la cima de la pared del cañón
+          if (si % 2 === 0) {
+            const ct = new THREE.Group();
+            const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.65, 6), matCanyonTrunk);
+            tr.position.y = 0.32;
+            const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.85, 7), matCanyonLeaf);
+            c1.position.y = 0.85;
+            const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.72, 7), matCanyonLeaf2);
+            c2.position.y = 1.28;
+            ct.add(tr, c1, c2);
+            ct.position.set(wallX - 0.58 + (si % 4 === 0 ? 0.25 : -0.15), hWall * 0.88, sz);
+            canyonGroup.add(ct);
+          }
+        }
+        courseGroup.add(canyonGroup);
+
+        // Colisionador físico de la pared del cañón (rebota la bola hacia el lado derecho +X)
+        leftCanyonWall = {
+          x: wallX + 0.32,
+          minZ: wallMinZ - 0.8,
+          maxZ: wallMaxZ + 0.8,
+          maxY: 5.8
+        };
+      } else {
+        // Posiciones seguras: muy juntitas casi hombro con hombro en Hoyos 1 y 9
+        let anchorX = teePos.x;
+        let anchorZ = teePos.z;
+        let offsets = [
+          [-0.56, 1.06],
+          [-0.28, 1.15],
+          [0.0, 1.18],
+          [0.28, 1.15],
+          [0.56, 1.06]
+        ];
+        if (meta.num === 9) {
+          offsets = [
+            [-0.56, 1.18],
+            [-0.28, 1.26],
+            [0.0, 1.28],
+            [0.28, 1.26],
+            [0.56, 1.18]
+          ];
+        }
+
+        specProfiles.forEach((prof, si) => {
+          const sg = new THREE.Group();
+          const skinM = new THREE.MeshStandardMaterial({ color: prof.skin, roughness: 0.75 });
+          const hairM = new THREE.MeshStandardMaterial({ color: prof.hair, roughness: 0.85 });
+          const shirtM = new THREE.MeshStandardMaterial({ color: prof.shirt, roughness: 0.65 });
+
+          // Piernas
+          const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.024, 0.21, 7), prof.pants);
+          legL.position.set(-0.04, 0.105, 0);
+          const legR = legL.clone();
+          legR.position.x = 0.04;
+          sg.add(legL, legR);
+
+          // Torso
+          const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.21, 9), shirtM);
+          torso.position.y = 0.30;
+          torso.castShadow = true;
+          sg.add(torso);
+
+          // Cabeza
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), skinM);
+          head.position.y = 0.465;
+          head.castShadow = true;
+          sg.add(head);
+
+          // Cabello característico (pelirroja con melena roja visible, canas en viejita, o pelito en muñequitos)
+          if (prof.redheadLong) {
+            const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.072, 9, 8), hairM);
+            hairBack.scale.set(1.06, 1.12, 0.92);
+            hairBack.position.set(0, 0.455, -0.028);
+            const hairL = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.095, 0.055), hairM);
+            hairL.position.set(-0.065, 0.435, -0.005);
+            const hairR = hairL.clone();
+            hairR.position.x = 0.065;
+            sg.add(hairBack, hairL, hairR);
+          } else if (prof.elderlyHair) {
+            // Canitas blancas/grises a los lados y atrás (moño de viejita)
+            const bun = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 7), hairM);
+            bun.position.set(0, 0.455, -0.072);
+            const sideL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 7, 6), hairM);
+            sideL.position.set(-0.058, 0.458, -0.01);
+            const sideR = sideL.clone();
+            sideR.position.x = 0.058;
+            sg.add(bun, sideL, sideR);
+          } else {
+            const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.070, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.58), hairM);
+            hairCap.position.y = 0.472;
+            sg.add(hairCap);
+          }
+
+          // Gorra BLANCA con visera blanca para las 3 personas indicadas
+          if (prof.whiteCap) {
+            const capDom = new THREE.Mesh(new THREE.SphereGeometry(0.074, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.54), matWhiteCap);
+            capDom.position.y = 0.482;
+            const capVis = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.016, 0.078), matWhiteCap);
+            capVis.position.set(0, 0.492, 0.068);
+            sg.add(capDom, capVis);
+          }
+
+          // Lentes bien visibles para la persona viejita
+          if (prof.glasses) {
+            const rimGeo = new THREE.TorusGeometry(0.022, 0.0055, 6, 12);
+            const rimL = new THREE.Mesh(rimGeo, matGlasses);
+            rimL.position.set(-0.026, 0.466, 0.067);
+            const rimR = rimL.clone();
+            rimR.position.x = 0.026;
+            const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.006, 0.006), matGlasses);
+            bridge.position.set(0, 0.468, 0.067);
+            const lensGeo = new THREE.CircleGeometry(0.019, 10);
+            const lensL = new THREE.Mesh(lensGeo, matLens);
+            lensL.position.set(-0.026, 0.466, 0.066);
+            const lensR = lensL.clone();
+            lensR.position.x = 0.026;
+            sg.add(rimL, rimR, bridge, lensL, lensR);
+          }
+
+          // Brazos articulados para aplaudir al momento del tiro
+          const armGeoS = new THREE.CylinderGeometry(0.018, 0.016, 0.16, 7);
+          const armLPivot = new THREE.Group();
+          armLPivot.position.set(-0.085, 0.36, 0.01);
+          const armLMesh = new THREE.Mesh(armGeoS, shirtM);
+          armLMesh.position.set(0, -0.065, 0);
+          const handL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 7, 6), skinM);
+          handL.position.set(0, -0.145, 0);
+          armLPivot.add(armLMesh, handL);
+
+          const armRPivot = new THREE.Group();
+          armRPivot.position.set(0.085, 0.36, 0.01);
+          const armRMesh = new THREE.Mesh(armGeoS, shirtM);
+          armRMesh.position.set(0, -0.065, 0);
+          const handR = new THREE.Mesh(new THREE.SphereGeometry(0.022, 7, 6), skinM);
+          handR.position.set(0, -0.145, 0);
+          armRPivot.add(armRMesh, handR);
+
+          sg.add(armLPivot, armRPivot);
+
+          // Sprite sutil de aplausos 👏 que aparece mientras aplauden
+          const clapSprite = makeClapSprite();
+          clapSprite.position.set(0, 0.78, 0);
+          sg.add(clapSprite);
+
+          sg.scale.setScalar(prof.scale);
+
+          const [ox, oz] = offsets[si];
+          const sx = anchorX + ox;
+          const sz = anchorZ + oz;
+          const sy = Math.max(0.02, getContinuousHeight(sx, sz));
+          sg.position.set(sx, sy, sz);
+          sg.rotation.y = Math.atan2(anchorX - sx, anchorZ - sz);
+          courseGroup.add(sg);
+
+          courseSpectators.push({
+            group: sg,
+            armL: armLPivot,
+            armR: armRPivot,
+            clapSprite,
+            baseY: sy,
+            phase: si * 0.9
+          });
+        });
+      }
     }
 
     scene.add(courseGroup);
@@ -4281,8 +4560,10 @@
           sp.armL.rotation.z = 0.08 + clapClose * 0.42;
           sp.armR.rotation.z = -0.08 - clapClose * 0.42;
           sp.group.position.y = sp.baseY + Math.abs(Math.sin(clockTime * 9 + sp.phase)) * 0.05;
-          sp.clapSprite.material.opacity = 0.65 + 0.35 * clapClose;
-          sp.clapSprite.position.y = 0.78 + clapClose * 0.10;
+          if (sp.clapSprite) {
+            sp.clapSprite.material.opacity = 0.65 + 0.35 * clapClose;
+            sp.clapSprite.position.y = 0.78 + clapClose * 0.10;
+          }
         } else {
           // Esperando atentos el tiro con respiración/movimiento suave
           sp.armL.rotation.x += (0 - sp.armL.rotation.x) * 0.12;
@@ -4290,7 +4571,7 @@
           sp.armL.rotation.z += (0.06 - sp.armL.rotation.z) * 0.12;
           sp.armR.rotation.z += (-0.06 - sp.armR.rotation.z) * 0.12;
           sp.group.position.y = sp.baseY + Math.sin(clockTime * 2.2 + sp.phase) * 0.008;
-          sp.clapSprite.material.opacity *= 0.85;
+          if (sp.clapSprite) sp.clapSprite.material.opacity *= 0.85;
         }
       }
     }
@@ -4363,6 +4644,14 @@
 
     ball.x += ball.vx * dt;
     ball.z += ball.vz * dt;
+
+    // Rebote espectacular en la pared rocosa tipo cañón del lado izquierdo del Hoyo 18 (lanza la bola hacia la derecha +X!)
+    if (leftCanyonWall && ball.x < leftCanyonWall.x && ball.z >= leftCanyonWall.minZ && ball.z <= leftCanyonWall.maxZ && ball.y <= leftCanyonWall.maxY) {
+      ball.x = leftCanyonWall.x + 0.14;
+      ball.vx = Math.max(0.075, Math.abs(ball.vx) * 0.76 + 0.06);
+      ball.vz *= 0.85;
+      spawn3DParticles(ball.x, ball.y + 0.08, ball.z, 0xd6c7b2, 10);
+    }
 
     // Estela continua de fueguito amarillo y naranja detrás de la bola en Driver de Fuego
     if (ballOnFire && Math.hypot(ball.vx, ball.vz) > 0.025) {
