@@ -767,11 +767,12 @@
   }
 
   function tileHeightForChar(ch) {
-    if (ch === '1') return 0.28;
-    if (ch === '2') return 0.58;
-    if (ch === '3') return 0.88;
-    if (ch === 'V') return -0.20;
-    if (ch === 'S') return -0.06;
+    // Desniveles suaves y naturales (sin cuadros salidos exagerados)
+    if (ch === '1') return 0.10;
+    if (ch === '2') return 0.20;
+    if (ch === '3') return 0.30;
+    if (ch === 'V') return -0.09;
+    if (ch === 'S') return -0.05;
     if (ch === 'W') return -0.24;
     // Green 'P' siempre plano (h = 0) alrededor de la bandera
     return 0;
@@ -1156,20 +1157,44 @@
     if (clubTogglePill) clubTogglePill.classList.add('hidden');
   }
 
-  function setSelectedClub(clubId) {
-    selectedClub = clubId;
+  function isInBunker() {
+    return worldToTile(ball.x, ball.z).type === 'S';
+  }
+
+  function syncBunkerClubLock() {
+    const inSand = isInBunker();
+    if (inSand && selectedClub !== 'iron') {
+      selectedClub = 'iron';
+    }
     clubBtns.forEach((b) => {
-      b.classList.toggle('active', b.getAttribute('data-club') === clubId);
+      const id = b.getAttribute('data-club');
+      b.disabled = inSand && id !== 'iron';
+      b.classList.toggle('active', id === selectedClub);
     });
     if (clubTogglePill) {
-      clubTogglePill.textContent = CLUB_LABELS[clubId] || '🪵 Driver ▾';
+      clubTogglePill.textContent = inSand
+        ? '🏌️ Fierro (Arena)'
+        : (CLUB_LABELS[selectedClub] || '🪵 Driver ▾');
     }
+  }
+
+  function setSelectedClub(clubId) {
+    if (isInBunker() && clubId !== 'iron') {
+      clubId = 'iron';
+    }
+    selectedClub = clubId;
+    syncBunkerClubLock();
   }
 
   clubBtns.forEach((b) => {
     b.addEventListener('click', () => {
-      if (ball.moving) return;
-      setSelectedClub(b.getAttribute('data-club'));
+      if (ball.moving || b.disabled) return;
+      const clubId = b.getAttribute('data-club');
+      if (isInBunker() && clubId !== 'iron') {
+        window.GolfApp.showToast('En trampa de arena solo puedes usar Fierro');
+        return;
+      }
+      setSelectedClub(clubId);
       // Al elegir el bastón, se ocultan las opciones para dejar la pantalla limpia al tirar
       showClubSelector(false);
       renderHoleUI();
@@ -1179,6 +1204,7 @@
   if (clubTogglePill) {
     clubTogglePill.addEventListener('click', () => {
       if (ball.moving) return;
+      syncBunkerClubLock();
       showClubSelector(true);
     });
   }
@@ -1198,7 +1224,7 @@
     const stars = calcStarsForHole(best, meta.par);
     const curTile = worldToTile(ball.x, ball.z);
     let stateTag = '';
-    if (curTile.type === 'S') stateTag = ' · 🏖️ Arena (-60% potencia)';
+    if (curTile.type === 'S') stateTag = ' · 🏖️ Arena (Solo Fierro · -60%)';
     else if (isWithinPuttRange()) stateTag = ' · 🏌️ Putt raso';
 
     holeTitleEl.textContent = `Hoyo ${meta.num}`;
@@ -1315,7 +1341,7 @@
       currentSwayAngle = 0;
       return { dirX, dirZ };
     }
-    const ang = Math.sin(swayPhase * prof.swayFreq) * prof.swayAmp * (0.45 + 0.55 * power);
+    const ang = Math.sin(swayPhase) * prof.swayAmp * (0.40 + 0.60 * power);
     currentSwayAngle = ang;
     const cos = Math.cos(ang);
     const sin = Math.sin(ang);
@@ -1535,9 +1561,14 @@
       ball.vz = 0;
       ball.moving = false;
       desiredTarget = { x: ball.x * 0.72, y: 0.3, z: ball.z * 0.72 };
-      // Sugerir Putter automáticamente al quedar a menos de 3 cuadros de la bandera
-      if (isWithinPuttRange()) {
+      // Si cayó en trampa de arena: forzar Fierro como única elección
+      if (isInBunker()) {
+        setSelectedClub('iron');
+        showCallout('🏖️ Trampa de arena · Solo Fierro (-60%)', 1300);
+      } else if (isWithinPuttRange()) {
         setSelectedClub('putter');
+      } else {
+        syncBunkerClubLock();
       }
       showClubSelector(false);
       renderHoleUI();
@@ -1701,18 +1732,26 @@
 
   // ==================== LOOP 3D ====================
   function animate3D() {
-    swayPhase += 0.045;
     stepPhysics3D();
     updateObstacleTransparency();
 
-    // Actualizar oscilación en vivo de la línea de apuntado mientras jalas el tiro (Driver/Fierro)
+    // Velocidad de oscilación dinámica: en Driver se mueve RÁPIDO si estiras más el tiro y LENTO si estiras menos
     if (dragState.mode === 'shoot' && !ball.moving) {
       const base = getShotDirectionFromDrag(
         dragState.curX - dragState.startX,
         dragState.curY - dragState.startY
       );
+      const prof = getMaxPowerForHole();
+      if (selectedClub === 'driver') {
+        // Más estirado = oscilación mucho más rápida; menos estirado = más lenta y controlable
+        swayPhase += 0.032 + Math.pow(base.power, 1.5) * 0.19;
+      } else if (selectedClub === 'iron') {
+        swayPhase += 0.03 + base.power * 0.07;
+      }
       const swayed = applyAimSway(base.dirX, base.dirZ, base.power);
       updateAimPreview(swayed.dirX, swayed.dirZ, base.power);
+    } else {
+      swayPhase += 0.03;
     }
 
     if (renderer && scene && camera) {

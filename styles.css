@@ -2287,6 +2287,12 @@ html, body {
   color: #fde047;
 }
 
+.cafe3d-club-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  filter: grayscale(0.8);
+}
+
 .cafe3d-club-pill {
   display: inline-flex;
   align-items: center;
