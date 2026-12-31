@@ -374,6 +374,49 @@ html, body {
   background: rgba(37, 211, 102, 0.16);
 }
 
+.btn-install-hero {
+  width: 100%;
+  background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(254, 240, 138, 0.75);
+  box-shadow: 0 6px 18px rgba(10, 60, 38, 0.45);
+  font-size: 14.5px;
+  padding: 12px 14px;
+  border-radius: 13px;
+}
+
+.install-guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.install-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--ink-900);
+}
+
+.install-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0b3d28;
+  color: #fde047;
+  font-weight: 900;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
 /* ==================== BOTONES ==================== */
 .btn {
   border: none;

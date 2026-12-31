@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=7" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=7" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=7" />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <!-- PANTALLA 1: PRESENTACIÓN / MENÚ PRINCIPAL -->
@@ -131,6 +131,10 @@
             🔗 Copiar link
           </button>
         </div>
+
+        <button type="button" id="btn-cover-install" class="btn btn-install-hero">
+          📲 Descargar App en mi celular
+        </button>
 
         <div class="coffee-golf-block">
           <p class="coffee-golf-caption">¿Quieres jugar golf de mesa?</p>
@@ -878,12 +882,28 @@
     </div>
   </div>
 
+  <!-- MODAL: INSTALAR APP EN CELULAR (GUÍA RÁPIDA IPHONE / ANDROID) -->
+  <div id="install-guide-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">📲 Descargar en tu celular</h3>
+        <button type="button" class="btn-close-x" data-close="install-guide-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <div id="install-guide-content" class="install-guide-steps"></div>
+        <button type="button" class="btn btn-primary" data-close="install-guide-modal">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./chips.js?v=11"></script>
-  <script src="./app.js?v=11"></script>
-  <script src="./skins.js?v=11"></script>
-  <script src="./club-steal.js?v=11"></script>
-  <script src="./cafe-golf.js?v=11"></script>
+  <script src="./chips.js?v=12"></script>
+  <script src="./app.js?v=12"></script>
+  <script src="./skins.js?v=12"></script>
+  <script src="./club-steal.js?v=12"></script>
+  <script src="./cafe-golf.js?v=12"></script>
 </body>
 </html>

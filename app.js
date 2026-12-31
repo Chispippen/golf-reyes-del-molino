@@ -890,19 +890,99 @@ function escapeHtml(str) {
 }
 
 // ==================== PWA INSTALL & SERVICE WORKER ====================
+const btnCoverInstall = document.getElementById('btn-cover-install');
+const installGuideContent = document.getElementById('install-guide-content');
+
+function isStandaloneMode() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function updateInstallButtonVisibility() {
+  if (btnCoverInstall && isStandaloneMode()) {
+    btnCoverInstall.classList.add('hidden');
+  }
+}
+
+async function handleInstallClick() {
+  if (isStandaloneMode()) {
+    showToast('La app ya está instalada en tu celular');
+    return;
+  }
+
+  // Android / Chrome / Edge: instalación directa en 1 click
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (choice && choice.outcome === 'accepted') {
+      showToast('¡Instalando Golf Reyes del Molino!');
+      if (btnCoverInstall) btnCoverInstall.classList.add('hidden');
+      btnInstallApp.classList.add('hidden');
+    }
+    return;
+  }
+
+  // iPhone (Safari) o navegador interno de WhatsApp: guía visual de 2 pasos
+  const ua = navigator.userAgent || '';
+  const isIOS =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isInApp = /WhatsApp|FBAN|FBAV|Instagram/i.test(ua);
+
+  let steps = [];
+  if (isIOS) {
+    if (isInApp) {
+      steps.push('Toca el ícono de <strong>Safari (🧭)</strong> abajo a la derecha para salir de WhatsApp.');
+    }
+    steps.push('Toca el botón <strong>Compartir (⬆️)</strong> en la barra inferior de Safari.');
+    steps.push('Elige <strong>«Agregar a pantalla de inicio»</strong> y luego <strong>«Agregar»</strong>.');
+  } else {
+    if (isInApp) {
+      steps.push('Toca los <strong>3 puntitos (⋮)</strong> arriba a la derecha y elige <strong>«Abrir en Chrome»</strong>.');
+    }
+    steps.push('Toca el menú <strong>⋮</strong> de Chrome arriba a la derecha.');
+    steps.push('Selecciona <strong>«Instalar aplicación»</strong> o <strong>«Agregar a pantalla principal»</strong>.');
+  }
+
+  if (installGuideContent) {
+    installGuideContent.innerHTML = steps
+      .map(
+        (text, idx) => `
+          <div class="install-step-item">
+            <span class="install-step-num">${idx + 1}</span>
+            <span>${text}</span>
+          </div>
+        `
+      )
+      .join('');
+    openModal('install-guide-modal');
+  }
+}
+
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
   btnInstallApp.classList.remove('hidden');
+  if (btnCoverInstall && !isStandaloneMode()) {
+    btnCoverInstall.classList.remove('hidden');
+  }
 });
 
-btnInstallApp.addEventListener('click', async () => {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
+window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
+  if (btnCoverInstall) btnCoverInstall.classList.add('hidden');
   btnInstallApp.classList.add('hidden');
+  showToast('¡App instalada en tu celular!');
 });
+
+if (btnCoverInstall) {
+  btnCoverInstall.addEventListener('click', handleInstallClick);
+}
+btnInstallApp.addEventListener('click', handleInstallClick);
+updateInstallButtonVisibility();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
