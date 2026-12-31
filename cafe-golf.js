@@ -97,31 +97,27 @@
       ]
     },
     {
-      // Hoyo 5 (Par 4 · 441 yds · Hcp 1 · MÁS LARGO Y CALLE PEGADA AL FAIRWAY):
-      // Tee 3 pisos arriba ('H'), lago/río a la IZQUIERDA, calle con coches PEGADA directo al fairway ('C' = OB),
+      // Hoyo 5 (Par 4 · 441 yds · Hcp 1 · MÁS CERCA Y CALLE/COCHES SÚPER PEGADOS AL FAIRWAY):
+      // Tee 3 pisos arriba ('H'), lago/río a la IZQUIERDA, calle con coches PEGADITA al fairway angosto ('C' = OB),
       // río angosto antes del green grande 1 piso arriba
       num: 5, par: 4, yards: 441, si: 1, zone: 'Hcp 1 · 3 Pisos y Calle OB',
       teeElev: 1.5,
       greenElev: 0.55,
       grid: [
-        'WWGPPPPGGCC',
-        'WWGPPPPGGCC',
-        'WWGPPPPGGCC',
-        'WWWWWWWWWCC',
-        'WWGG1GGGGCC',
-        'WWGG121GGCC',
-        'WWGG1GGGGCC',
-        'WWGGGGGGGCC',
-        'WWGG121GGCC',
-        'WWGG1GGGGCC',
-        'WWGG11GGGCC',
-        'WGG1221GGCC',
-        'WGG11GGGGCC',
-        'WGG2332GGCC',
-        'WGGHHHHGGCC',
-        'WGGHBHHGGCC',
-        'WGGHHHHGGCC',
-        'WGGGGGGGGCC'
+        'WWGPPPPCC',
+        'WWGPPPPCC',
+        'WWGPPPPCC',
+        'WWWWWWWCC',
+        'WWGG1GGCC',
+        'WWG121GCC',
+        'WWGG1GGCC',
+        'WWGGGGGCC',
+        'WGG121GCC',
+        'WGG232GCC',
+        'WGGHHHGCC',
+        'WGGHBHGCC',
+        'WGGHHHGCC',
+        'WGGGGGGCC'
       ]
     },
     {
@@ -1720,7 +1716,7 @@
           carGroup.add(wh);
         });
 
-        const laneOffset = i % 2 === 0 ? -TILE_SIZE * 0.42 : TILE_SIZE * 0.42;
+        const laneOffset = i % 2 === 0 ? -TILE_SIZE * 0.48 : TILE_SIZE * 0.22;
         const startZ = roadMinZ + (i / 7) * spanZ;
         carGroup.position.set(roadCenterX + laneOffset, 0.06, startZ);
         courseGroup.add(carGroup);
@@ -2082,8 +2078,8 @@
       skyBlimp = { mesh: blimpGroup, x: -16, baseY: 5.1, z: -5.5, vx: 0.022 };
     }
 
-    // Letrerito de madera "Torreón" en las trampas de arena de los Hoyos 2, 3, 6, 9, 11, 14 y 16
-    if ([2, 3, 6, 9, 11, 14, 16].includes(meta.num)) {
+    // Letreritos de madera "Torreón" en las trampas de arena de casi todo el campo (1 o 2 por hoyo con trampas!)
+    if ([1, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 16, 17, 18].includes(meta.num)) {
       const sandList = [];
       for (let r = 0; r < gridRows; r++) {
         for (let c = 0; c < gridCols; c++) {
@@ -2094,17 +2090,15 @@
         }
       }
       if (sandList.length > 0) {
-        let pick = sandList[0];
+        const picks = [];
         if (meta.num === 2 || meta.num === 16) {
-          // La trampa de arena más a la izquierda que se pueda (menor columna c)
           sandList.sort((a, b) => a.c - b.c || b.r - a.r);
-          pick = sandList[0];
+          picks.push(sandList[0]);
+          if (sandList.length >= 6) picks.push(sandList[Math.floor(sandList.length * 0.65)]);
         } else {
-          // En Hoyo 9 y Hoyo 11, colocarlo en el centro del bloque principal de trampas
-          pick = sandList[Math.floor(sandList.length / 2)];
+          picks.push(sandList[Math.floor(sandList.length * 0.35)]);
+          if (sandList.length >= 7) picks.push(sandList[Math.floor(sandList.length * 0.8)]);
         }
-        const sw = gridToWorld(pick.r, pick.c);
-        const sy = getContinuousHeight(sw.x, sw.z);
 
         const woodCanvas = document.createElement('canvas');
         woodCanvas.width = 256;
@@ -2112,7 +2106,6 @@
         const wctx = woodCanvas.getContext('2d');
         wctx.fillStyle = '#9c6334';
         wctx.fillRect(0, 0, 256, 96);
-        // Vetas sutiles de madera y marco rústico
         wctx.strokeStyle = 'rgba(72, 38, 16, 0.35)';
         wctx.lineWidth = 3;
         for (let wy = 14; wy < 90; wy += 16) {
@@ -2133,24 +2126,27 @@
         const boardSideMat = new THREE.MeshStandardMaterial({ color: 0x7c4a24, roughness: 0.88 });
         const boardFaceMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82 });
 
-        const signGroup = new THREE.Group();
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 0.96, 7), postMat);
-        post.position.y = 0.48;
-        post.castShadow = true;
-        signGroup.add(post);
+        picks.forEach((pick, pi) => {
+          const sw = gridToWorld(pick.r, pick.c);
+          const sy = getContinuousHeight(sw.x, sw.z);
+          const signGroup = new THREE.Group();
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 0.96, 7), postMat);
+          post.position.y = 0.48;
+          post.castShadow = true;
+          signGroup.add(post);
 
-        // Tablita con "Torreón" en ambas caras (frente y atrás)
-        const board = new THREE.Mesh(
-          new THREE.BoxGeometry(0.96, 0.36, 0.065),
-          [boardSideMat, boardSideMat, boardSideMat, boardSideMat, boardFaceMat, boardFaceMat]
-        );
-        board.position.y = 0.84;
-        board.castShadow = true;
-        signGroup.add(board);
+          const board = new THREE.Mesh(
+            new THREE.BoxGeometry(0.96, 0.36, 0.065),
+            [boardSideMat, boardSideMat, boardSideMat, boardSideMat, boardFaceMat, boardFaceMat]
+          );
+          board.position.y = 0.84;
+          board.castShadow = true;
+          signGroup.add(board);
 
-        signGroup.position.set(sw.x, sy, sw.z);
-        signGroup.rotation.y = 0.25;
-        courseGroup.add(signGroup);
+          signGroup.position.set(sw.x, sy, sw.z);
+          signGroup.rotation.y = pi === 0 ? 0.25 : -0.22;
+          courseGroup.add(signGroup);
+        });
       }
     }
 
