@@ -2033,6 +2033,7 @@
       { bg: '#f8fafc', band: '#ffffff', trim: '#7f1d1d', fg: '#7f1d1d', label: 'Express', label2: 'MG' },
       { bg: '#f8fafc', band: '#ffffff', trim: '#e05a5a', fg: '#d9534f', label: 'WOKI', label2: 'TOKEE' },
       { bg: '#15803d', band: '#166534', trim: '#ffffff', fg: '#ffffff', label: 'Club', label2: 'León' },
+      { bg: '#f97316', band: '#fb923c', trim: '#111827', fg: '#0f172a', label: 'crescere', label2: 'tu crédito' },
       { isCartoonHead: true },
       { isSimiStyle: true },
       { isHouseBalloon: true },
