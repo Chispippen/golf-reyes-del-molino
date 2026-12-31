@@ -1396,7 +1396,7 @@
           }
         }
 
-        // Puntitos amarillos muy tenues en el green moviéndose suavemente hacia donde cae la pendiente
+        // Líneas delgadas amarillas muy tenues en el green moviéndose suavemente hacia donde cae la pendiente
         if (ch === 'P' || ch === 'Q' || ch === 'Z') {
           const sx = ((hNE + hSE) - (hNW + hSW)) * 0.5;
           const sz = ((hSW + hSE) - (hNW + hNE)) * 0.5;
@@ -1404,17 +1404,19 @@
           if (sMag > 0.025) {
             const dirX = -sx / sMag;
             const dirZ = -sz / sMag;
-            const dotGeoS = new THREE.SphereGeometry(0.036, 6, 6);
-            const dotMatS = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.44 });
+            const lineGeoS = new THREE.BoxGeometry(0.022, 0.008, 0.30);
+            const lineMatS = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.48 });
+            const lineYaw = Math.atan2(dirX, dirZ);
             for (let k = 0; k < 3; k++) {
-              const dm = new THREE.Mesh(dotGeoS, dotMatS);
-              courseGroup.add(dm);
-              // 3 filas paralelas dentro del cuadro moviéndose en la dirección de la caída
+              const lm = new THREE.Mesh(lineGeoS, lineMatS);
+              lm.rotation.y = lineYaw;
+              courseGroup.add(lm);
+              // 3 líneas paralelas dentro del cuadro fluyendo en la dirección de la caída
               const perpX = -dirZ;
               const perpZ = dirX;
               const laneOff = (k - 1) * (TILE_SIZE * 0.27);
               greenSlopeDots.push({
-                mesh: dm,
+                mesh: lm,
                 cx: x + perpX * laneOff,
                 cz: z + perpZ * laneOff,
                 dirX,
@@ -1426,16 +1428,16 @@
           }
         }
 
-        // En Hoyo 6, puntitos muy sutiles en el fairway a partir de los edificios indicando el declive de derecha a izquierda
+        // En Hoyo 6, líneas muy sutiles en el fairway a partir de los edificios indicando el declive de derecha a izquierda
         if (meta.num === 6 && r >= 3 && r <= 11 && c >= 3 && c <= 6) {
-          const dotGeoF = new THREE.SphereGeometry(0.032, 6, 6);
-          const dotMatF = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.30 });
+          const lineGeoF = new THREE.BoxGeometry(0.28, 0.007, 0.02);
+          const lineMatF = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.34 });
           for (let k = 0; k < 2; k++) {
-            const dm = new THREE.Mesh(dotGeoF, dotMatF);
-            courseGroup.add(dm);
+            const lm = new THREE.Mesh(lineGeoF, lineMatF);
+            courseGroup.add(lm);
             const laneZ = (k - 0.5) * (TILE_SIZE * 0.44);
             greenSlopeDots.push({
-              mesh: dm,
+              mesh: lm,
               cx: x,
               cz: z + laneZ,
               dirX: -1,
@@ -2450,45 +2452,28 @@
       });
     });
 
-    // Aleatoriamente, colocar 1 globo aerostático aterrizando en el agua o en una orilla lateral (respetando el máximo de 2 a 4 globos por hoyo)
+    // Aleatoriamente, agregar 1 globo aerostático volando MUY BAJO sobre el campo (NUNCA cae ni aterriza en el agua!)
     if (wantLanded) {
-      const waterSpots = [];
-      const edgeSpots = [];
-      for (let r = 1; r < gridRows - 1; r++) {
-        for (let c = 0; c < gridCols; c++) {
-          const cell = holeGrid[r][c];
-          const w = gridToWorld(r, c);
-          const nearTee = Math.hypot(w.x - teePos.x, w.z - teePos.z) < 3.6;
-          const nearCup = Math.hypot(w.x - cupPos.x, w.z - cupPos.z) < 3.6;
-          if (nearTee || nearCup) continue;
-          if (cell === 'W') waterSpots.push({ x: w.x, y: -0.10, z: w.z, isWater: true });
-          else if ((cell === 'G' || cell === 'R' || cell === 'E') && (c <= 1 || (c >= gridCols - 2 && meta.num !== 6))) {
-            edgeSpots.push({ x: w.x, y: getContinuousHeight(w.x, w.z) + 0.25, z: w.z, isWater: false });
-          }
-        }
-      }
-      const spotPool = waterSpots.length ? waterSpots : edgeSpots;
-      if (spotPool.length) {
-        const spot = spotPool[Math.floor(Math.random() * spotPool.length)];
-        const landCfg = Math.random() < 0.6
-          ? { ...spLand, scale: 0.56 }
-          : { colors: ['#f97316', '#facc15', '#ffffff', '#0ea5e9'], scale: 0.54 };
-        const landBg = createBalloonMesh(landCfg);
-        landBg.position.set(spot.x, spot.y, spot.z);
-        landBg.rotation.z = spot.isWater ? 0.16 : 0.08;
-        courseGroup.add(landBg);
-        skyBalloons.push({
-          mesh: landBg,
-          x: spot.x,
-          baseY: spot.y,
-          z: spot.z,
-          vx: 0,
-          vz: 0,
-          scale: landCfg.scale,
-          landed: true,
-          phase: 2.5
-        });
-      }
+      const lowCfg = Math.random() < 0.6
+        ? { ...spLand, scale: 0.56 }
+        : { colors: ['#f97316', '#facc15', '#ffffff', '#0ea5e9'], scale: 0.54 };
+      const lowBg = createBalloonMesh(lowCfg);
+      const startX = Math.random() < 0.5 ? -8.5 : 8.5;
+      const startZ = (Math.random() - 0.5) * 10;
+      const lowY = 1.65 + Math.random() * 0.45;
+      lowBg.position.set(startX, lowY, startZ);
+      courseGroup.add(lowBg);
+      skyBalloons.push({
+        mesh: lowBg,
+        x: startX,
+        baseY: lowY,
+        z: startZ,
+        vx: startX < 0 ? 0.0032 : -0.0032,
+        vz: (Math.random() - 0.5) * 0.0022,
+        scale: lowCfg.scale,
+        landed: false,
+        phase: 2.5
+      });
     }
 
     // Cada 2 hoyos (más seguido!), pasa el zepelín amarillo GRANDE y MUY LENTO con letrero "tu madre castor!" a los lados
@@ -4027,24 +4012,25 @@
         const matFence = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.8, transparent: true, opacity: 0.65 });
         const matPadelGlass = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.42, roughness: 0.15, metalness: 0.2 });
 
-        // Acantilado rocoso del lado derecho (entre el hoyo 18 y el club deportivo de tenis/pádel)
+        // Acantilado rocoso del lado derecho PEGADO al borde del fairway del hoyo 18
+        const fairwayRightX = 1.95;
         for (let ci = 0; ci < 9; ci++) {
-          const cz = teePos.z - 0.5 - ci * 1.75;
-          const rockH = 1.6 + (ci % 3) * 0.45;
+          const cz = teePos.z - 0.5 - ci * 1.65;
+          const rockH = 1.45 + (ci % 3) * 0.42;
           const rock = new THREE.Mesh(
-            new THREE.DodecahedronGeometry(0.95 + (ci % 2) * 0.22, 0),
+            new THREE.DodecahedronGeometry(0.75 + (ci % 2) * 0.18, 0),
             ci % 2 === 0 ? matCliffSide : matCliffDark
           );
-          rock.scale.set(0.95, rockH * 0.55, 1.15);
-          rock.position.set(rightEdgeX + 0.95, 0.25, cz);
+          rock.scale.set(0.85, rockH * 0.52, 1.05);
+          rock.position.set(fairwayRightX + 0.72, 0.22, cz);
           clubGroup.add(rock);
         }
 
-        // Plataforma deportiva elevada al lado derecho del acantilado
-        const clubBaseX = rightEdgeX + 4.9;
-        const clubSpanZ = (teePos.z - cupPos.z) + 3.2;
+        // Plataforma deportiva MUCHO MÁS PEGADA al campo del lado derecho (justo pasando el acantilado)
+        const clubBaseX = fairwayRightX + 4.35;
+        const clubSpanZ = (teePos.z - cupPos.z) + 2.6;
         const clubMidZ = (teePos.z + cupPos.z) * 0.5;
-        const terrace = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.45, clubSpanZ), matTerrace);
+        const terrace = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.45, clubSpanZ), matTerrace);
         terrace.position.set(clubBaseX, -0.22, clubMidZ);
         clubGroup.add(terrace);
 
