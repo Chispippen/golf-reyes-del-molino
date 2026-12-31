@@ -824,7 +824,10 @@
     const matLeaves1 = new THREE.MeshStandardMaterial({ color: 0x77b832, roughness: 0.72, flatShading: true });
     const matLeaves2 = new THREE.MeshStandardMaterial({ color: 0x5ea328, roughness: 0.72, flatShading: true });
     const matRoughTuft = new THREE.MeshStandardMaterial({ color: 0x3d8b27, roughness: 0.85, flatShading: true });
-    const matRock = new THREE.MeshStandardMaterial({ color: 0x8c8478, roughness: 0.9, flatShading: true });
+    // Materiales de piedra 3D natural (arenisca, cantera y basalto cálido de León, sin aspecto caricatura)
+    const matRockMain = new THREE.MeshStandardMaterial({ color: 0x7b523b, roughness: 0.94, metalness: 0.02, flatShading: true });
+    const matRockDark = new THREE.MeshStandardMaterial({ color: 0x5c3d2e, roughness: 0.96, metalness: 0.02, flatShading: true });
+    const matRockLight = new THREE.MeshStandardMaterial({ color: 0x947058, roughness: 0.92, metalness: 0.02, flatShading: true });
 
     // Calcular centro del green (promedio de tiles 'P') para colocar la bandera bien centrada
     let pSumX = 0, pSumZ = 0, pCount = 0;
@@ -906,16 +909,53 @@
         }
 
         if (ch === 'K') {
-          const rockGeo = new THREE.DodecahedronGeometry(0.5, 0);
-          const rock = new THREE.Mesh(rockGeo, matRock);
-          rock.position.set(x, extraH + 0.28, z);
-          rock.scale.set(1.1, 0.85, 0.95);
-          rock.rotation.set(r * 0.5, c * 0.8, 0.2);
-          rock.castShadow = true;
-          rock.receiveShadow = true;
-          courseGroup.add(rock);
+          // Formación de piedras 3D facetadas estilo realista (peñasco principal + rocas secundarias encajadas)
+          const rockGroup = new THREE.Group();
+          const seed = (r * 31 + c * 17) % 10;
 
-          rockObstacles.push({ x, z, r: 0.5 });
+          // Peñasco principal angular (poliedro irregular facetado)
+          const mainGeo = new THREE.DodecahedronGeometry(0.56, 0);
+          const posAttr = mainGeo.attributes.position;
+          for (let vi = 0; vi < posAttr.count; vi++) {
+            const vx = posAttr.getX(vi);
+            const vy = posAttr.getY(vi);
+            const vz = posAttr.getZ(vi);
+            const jitter = 0.86 + (((vi * 13 + seed * 7) % 11) / 11) * 0.28;
+            posAttr.setXYZ(vi, vx * jitter, vy * (vy > 0 ? 1.15 : 0.72), vz * jitter);
+          }
+          mainGeo.computeVertexNormals();
+
+          const mainRock = new THREE.Mesh(mainGeo, seed % 2 === 0 ? matRockMain : matRockDark);
+          mainRock.position.set(0, 0.36, 0);
+          mainRock.scale.set(1.18, 0.95 + (seed % 3) * 0.14, 1.05);
+          mainRock.rotation.set(0.15, (r * 0.6 + c * 0.9), 0.1);
+          mainRock.castShadow = true;
+          mainRock.receiveShadow = true;
+          rockGroup.add(mainRock);
+
+          // Roca secundaria apoyada en la base
+          const subGeo = new THREE.DodecahedronGeometry(0.32, 0);
+          const subRock = new THREE.Mesh(subGeo, matRockLight);
+          subRock.position.set(0.32 * (seed % 2 === 0 ? 1 : -1), 0.18, 0.26);
+          subRock.scale.set(1.25, 0.72, 0.95);
+          subRock.rotation.set(0.3, seed * 0.5, -0.2);
+          subRock.castShadow = true;
+          subRock.receiveShadow = true;
+          rockGroup.add(subRock);
+
+          // Piedra pequeña complementaria
+          const smGeo = new THREE.DodecahedronGeometry(0.20, 0);
+          const smRock = new THREE.Mesh(smGeo, matRockDark);
+          smRock.position.set(-0.34, 0.11, -0.22);
+          smRock.scale.set(1.3, 0.65, 1.1);
+          smRock.castShadow = true;
+          smRock.receiveShadow = true;
+          rockGroup.add(smRock);
+
+          rockGroup.position.set(x, extraH, z);
+          courseGroup.add(rockGroup);
+
+          rockObstacles.push({ x, z, r: 0.58 });
         }
 
         if (ch === 'R') {
@@ -1020,10 +1060,13 @@
     const me = getOrCreateUserRecord(recs);
     const best = me.holes[meta.num];
     const stars = calcStarsForHole(best, meta.par);
-    const puttTag = isWithinPuttRange() ? ' · 🏌️ Putt raso' : '';
+    const curTile = worldToTile(ball.x, ball.z);
+    let stateTag = '';
+    if (curTile.type === 'S') stateTag = ' · 🏖️ Arena (-60% potencia)';
+    else if (isWithinPuttRange()) stateTag = ' · 🏌️ Putt raso';
 
     holeTitleEl.textContent = `Hoyo ${meta.num}`;
-    holeParEl.textContent = `Par ${meta.par} · ${meta.yards} yds · ${meta.zone}${puttTag}`;
+    holeParEl.textContent = `Par ${meta.par} · ${meta.yards} yds · ${meta.zone}${stateTag}`;
     bestTextEl.textContent = `Mejor puntuación: ${typeof best === 'number' ? best : '—'}`;
     holeStarsEl.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     strokesNumEl.textContent = String(holeStrokes);
@@ -1089,13 +1132,29 @@
 
   function getMaxPowerForHole() {
     const meta = EL_MOLINO_3D_HOLES[currentHoleIdx];
-    // ¡A menos de 3 cuadros de la bandera, golpe raso por debajo tipo Putter!
-    if (isWithinPuttRange()) {
-      return { speed: 0.21, loft: 0.0, isPutt: true };
+    const tile = worldToTile(ball.x, ball.z);
+
+    // 1) Si cae en trampa de arena ('S'): pierde ~60% de potencia (queda al 40% con vuelo alto de sand)
+    if (tile.type === 'S') {
+      return { speed: 0.115, loft: 0.17, isPutt: false, inSand: true };
     }
-    if (meta.par === 3) return { speed: 0.29, loft: 0.22, isPutt: false };
-    if (meta.par === 5) return { speed: 0.36, loft: 0.24, isPutt: false };
-    return { speed: 0.32, loft: 0.22, isPutt: false };
+
+    // 2) A menos de 3 cuadros de la bandera (o en green): golpe raso por debajo tipo Putter
+    if (isWithinPuttRange()) {
+      return { speed: 0.19, loft: 0.0, isPutt: true, inSand: false };
+    }
+
+    // 3) Par 3: permite llegar directo a la bandera desde la salida
+    if (meta.par === 3) {
+      return { speed: 0.255, loft: 0.20, isPutt: false, inSand: false };
+    }
+
+    // 4) Par 4 y Par 5: potencia calibrada para que NO se pueda llegar en 1 tiro directo a la bandera desde la salida
+    //    (exige jugar a fairway y luego atacar el green en 2 o 3 tiros reales)
+    if (meta.par === 5) {
+      return { speed: 0.245, loft: 0.20, isPutt: false, inSand: false };
+    }
+    return { speed: 0.23, loft: 0.19, isPutt: false, inSand: false };
   }
 
   function shoot3D(dirX, dirZ, power) {
@@ -1104,6 +1163,10 @@
     ball.lastSafeX = ball.x;
     ball.lastSafeY = ball.y;
     ball.lastSafeZ = ball.z;
+
+    if (prof.inSand) {
+      spawn3DParticles(ball.x, ball.y, ball.z, 0xf4df8c, 14);
+    }
 
     ball.vx = dirX * prof.speed * power;
     ball.vz = dirZ * prof.speed * power;
