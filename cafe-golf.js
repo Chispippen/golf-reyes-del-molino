@@ -761,7 +761,7 @@
   let skyPlane = null;    // Avioncito en Hoyos 8 y 16 ("Marco ✌️" + cara de castor atrás)
   let courseDeers = [];   // Venados chiquitos del Molino (pasando cada 2 hoyos, corriendo cada 5 dejando marcas, y comiendo hierba)
   let courseTorero = null; // Torerito chiquitito con capote toreando cerca del green (Hoyos 7, 9, 12 y 14)
-  let partyCart = null;    // Carrito de golf fiestero (blanco o negro) pasando 1 hoyo sí, 1 hoyo no con música y 3 amigos!
+  let partyCarts = [];     // Carritos de golf fiesteros (1 o 2 juntos, blanco/negro) pasando por el rough con música y amigos!
   let courseSpectators = []; // Galería de espectadores esperando el tiro para aplaudir (Hoyos 1, 9 y 18)
   let spectatorsClapUntil = 0;
   let deerTrackCount = 0;
@@ -1041,7 +1041,7 @@
     skyPlane = null;
     courseDeers = [];
     courseTorero = null;
-    partyCart = null;
+    partyCarts = [];
     courseSpectators = [];
     spectatorsClapUntil = 0;
     deerTrackCount = 0;
@@ -3137,135 +3137,170 @@
       courseTorero = { group: torGroup, upper, capotePivot };
     }
 
-    // ==================== 🎉 CARRITO DE GOLF FIESTERO (UN HOYO SÍ, UN HOYO NO · BLANCO O NEGRO CON MÚSICA Y 3 AMIGOS) ====================
+    // ==================== 🎉 CARRITOS DE GOLF FIESTEROS EN EL ROUGH (1 O 2 JUNTOS, UN HOYO SÍ / UN HOYO NO) ====================
     if (meta.num % 2 === 1) {
-      const isBlackCart = Math.random() < 0.5;
-      const pcGroup = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: isBlackCart ? 0x111827 : 0xf8fafc, roughness: 0.35, metalness: 0.25 });
-      const roofMat = new THREE.MeshStandardMaterial({ color: isBlackCart ? 0x1f2937 : 0xffffff, roughness: 0.55 });
-      const seatMat = new THREE.MeshStandardMaterial({ color: 0xd6bfa2, roughness: 0.85 });
-      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
-      const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.5, roughness: 0.2 });
-      const skinMatP = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.75 });
+      const buildPartyCartMesh = (isBlackCart) => {
+        const pcGroup = new THREE.Group();
+        const bodyMat = new THREE.MeshStandardMaterial({ color: isBlackCart ? 0x111827 : 0xf8fafc, roughness: 0.35, metalness: 0.25 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: isBlackCart ? 0x1f2937 : 0xffffff, roughness: 0.55 });
+        const seatMat = new THREE.MeshStandardMaterial({ color: 0xd6bfa2, roughness: 0.85 });
+        const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.5, roughness: 0.2 });
+        const skinMatP = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.75 });
 
-      const base = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 0.72), bodyMat);
-      base.position.set(0, 0.14, 0);
-      base.castShadow = true;
-      pcGroup.add(base);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 0.72), bodyMat);
+        base.position.set(0, 0.14, 0);
+        base.castShadow = true;
+        pcGroup.add(base);
 
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 0.22), seatMat);
-      seat.position.set(0, 0.24, -0.02);
-      pcGroup.add(seat);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 0.22), seatMat);
+        seat.position.set(0, 0.24, -0.02);
+        pcGroup.add(seat);
 
-      const wgP = new THREE.CylinderGeometry(0.08, 0.08, 0.055, 10);
-      wgP.rotateZ(Math.PI / 2);
-      const pcWheels = [];
-      for (const [wx, wz] of [[-0.23, 0.22], [0.23, 0.22], [-0.23, -0.22], [0.23, -0.22]]) {
-        const wh = new THREE.Mesh(wgP, wheelMat);
-        wh.position.set(wx, 0.08, wz);
-        pcGroup.add(wh);
-        pcWheels.push(wh);
+        const wgP = new THREE.CylinderGeometry(0.08, 0.08, 0.055, 10);
+        wgP.rotateZ(Math.PI / 2);
+        const pcWheels = [];
+        for (const [wx, wz] of [[-0.23, 0.22], [0.23, 0.22], [-0.23, -0.22], [0.23, -0.22]]) {
+          const wh = new THREE.Mesh(wgP, wheelMat);
+          wh.position.set(wx, 0.08, wz);
+          pcGroup.add(wh);
+          pcWheels.push(wh);
+        }
+
+        for (const [px, pz] of [[-0.19, 0.20], [0.19, 0.20], [-0.19, -0.24], [0.19, -0.24]]) {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.40, 5), wheelMat);
+          p.position.set(px, 0.41, pz);
+          pcGroup.add(p);
+        }
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.56), roofMat);
+        roof.position.set(0, 0.62, -0.02);
+        roof.castShadow = true;
+        pcGroup.add(roof);
+
+        const shield = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.018), glassMat);
+        shield.position.set(0, 0.42, 0.20);
+        shield.rotation.x = -0.14;
+        pcGroup.add(shield);
+
+        const speaker = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.07, 0.07),
+          new THREE.MeshBasicMaterial({ color: 0xec4899 })
+        );
+        speaker.position.set(0, 0.26, 0.20);
+        pcGroup.add(speaker);
+
+        const shirtColors = [0xef4444, 0x3b82f6, 0x22c55e];
+        const riders = [];
+        const riderPositions = [
+          [-0.09, 0.28, 0.02],
+          [0.09, 0.28, 0.02],
+          [0.0, 0.30, -0.26]
+        ];
+        riderPositions.forEach(([rx, ry, rz], ri) => {
+          const rg = new THREE.Group();
+          const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColors[ri], roughness: 0.7 });
+          const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.055, 0.16, 8), shirtMat);
+          torso.position.y = 0.08;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), skinMatP);
+          head.position.y = 0.20;
+          const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.015, 0.13, 6), shirtMat);
+          armL.position.set(-0.075, 0.17, 0);
+          armL.rotation.z = 0.65;
+          const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.015, 0.13, 6), shirtMat);
+          armR.position.set(0.075, 0.17, 0);
+          armR.rotation.z = -0.65;
+          rg.add(torso, head, armL, armR);
+          rg.position.set(rx, ry, rz);
+          pcGroup.add(rg);
+          riders.push({ group: rg, armL, armR, baseY: ry, phase: ri * 1.4 });
+        });
+
+        const notes = [];
+        const noteChars = ['♪', '♫', '♪'];
+        const noteColors = ['#fde047', '#f472b6', '#38bdf8'];
+        for (let ni = 0; ni < 3; ni++) {
+          const nc = document.createElement('canvas');
+          nc.width = 64;
+          nc.height = 64;
+          const nctx = nc.getContext('2d');
+          nctx.font = 'bold 52px Arial, sans-serif';
+          nctx.textAlign = 'center';
+          nctx.textBaseline = 'middle';
+          nctx.fillStyle = noteColors[ni];
+          nctx.fillText(noteChars[ni], 32, 34);
+          const nTex = new THREE.CanvasTexture(nc);
+          nTex.colorSpace = THREE.SRGBColorSpace;
+          const nSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: nTex, transparent: true }));
+          nSprite.scale.set(0.32, 0.32, 1);
+          pcGroup.add(nSprite);
+          notes.push({ sprite: nSprite, phase: ni * 0.33 });
+        }
+
+        return { mesh: pcGroup, wheels: pcWheels, riders, notes };
+      };
+
+      // Construir ruta casi siempre por el ROUGH a un costado del campo (lado derecho o izquierdo donde haya más rough)
+      const rightRoughPts = [];
+      const leftRoughPts = [];
+      for (let r = gridRows - 2; r >= 1; r--) {
+        let bestR = null;
+        let bestL = null;
+        for (let c = gridCols - 1; c >= 0; c--) {
+          const ch = holeGrid[r][c];
+          if (ch === 'R' || ch === 'E') { bestR = { r, c }; break; }
+        }
+        for (let c = 0; c < gridCols; c++) {
+          const ch = holeGrid[r][c];
+          if (ch === 'R' || ch === 'E') { bestL = { r, c }; break; }
+        }
+        if (bestR) rightRoughPts.push(gridToWorld(bestR.r, bestR.c));
+        if (bestL) leftRoughPts.push(gridToWorld(bestL.r, bestL.c));
       }
 
-      for (const [px, pz] of [[-0.19, 0.20], [0.19, 0.20], [-0.19, -0.24], [0.19, -0.24]]) {
-        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.40, 5), wheelMat);
-        p.position.set(px, 0.41, pz);
-        pcGroup.add(p);
-      }
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.56), roofMat);
-      roof.position.set(0, 0.62, -0.02);
-      roof.castShadow = true;
-      pcGroup.add(roof);
-
-      const shield = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.018), glassMat);
-      shield.position.set(0, 0.42, 0.20);
-      shield.rotation.x = -0.14;
-      pcGroup.add(shield);
-
-      const speaker = new THREE.Mesh(
-        new THREE.BoxGeometry(0.14, 0.07, 0.07),
-        new THREE.MeshBasicMaterial({ color: 0xec4899 })
-      );
-      speaker.position.set(0, 0.26, 0.20);
-      pcGroup.add(speaker);
-
-      const shirtColors = [0xef4444, 0x3b82f6, 0x22c55e];
-      const riders = [];
-      const riderPositions = [
-        [-0.09, 0.28, 0.02],
-        [0.09, 0.28, 0.02],
-        [0.0, 0.30, -0.26]
-      ];
-      riderPositions.forEach(([rx, ry, rz], ri) => {
-        const rg = new THREE.Group();
-        const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColors[ri], roughness: 0.7 });
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.055, 0.16, 8), shirtMat);
-        torso.position.y = 0.08;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), skinMatP);
-        head.position.y = 0.20;
-        const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.015, 0.13, 6), shirtMat);
-        armL.position.set(-0.075, 0.17, 0);
-        armL.rotation.z = 0.65;
-        const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.015, 0.13, 6), shirtMat);
-        armR.position.set(0.075, 0.17, 0);
-        armR.rotation.z = -0.65;
-        rg.add(torso, head, armL, armR);
-        rg.position.set(rx, ry, rz);
-        pcGroup.add(rg);
-        riders.push({ group: rg, armL, armR, baseY: ry, phase: ri * 1.4 });
-      });
-
-      const notes = [];
-      const noteChars = ['♪', '♫', '♪'];
-      const noteColors = ['#fde047', '#f472b6', '#38bdf8'];
-      for (let ni = 0; ni < 3; ni++) {
-        const nc = document.createElement('canvas');
-        nc.width = 64;
-        nc.height = 64;
-        const nctx = nc.getContext('2d');
-        nctx.font = 'bold 52px Arial, sans-serif';
-        nctx.textAlign = 'center';
-        nctx.textBaseline = 'middle';
-        nctx.fillStyle = noteColors[ni];
-        nctx.fillText(noteChars[ni], 32, 34);
-        const nTex = new THREE.CanvasTexture(nc);
-        nTex.colorSpace = THREE.SRGBColorSpace;
-        const nSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: nTex, transparent: true }));
-        nSprite.scale.set(0.32, 0.32, 1);
-        pcGroup.add(nSprite);
-        notes.push({ sprite: nSprite, phase: ni * 0.33 });
-      }
-
-      // Ruta DENTRO del campo de golf pasando por el fairway y directamente por las trampas de arena!
-      const cartWaypoints = [{ x: teePos.x + 0.5, z: teePos.z - 0.6 }];
-      if (sandCenters.length > 0) {
-        const sortedBunkers = sandCenters
-          .slice()
-          .sort((a, b) => b.z - a.z);
-        // Tomar hasta 3 trampas repartidas a lo largo del hoyo para cruzarlas de lleno
-        const stepB = Math.max(1, Math.floor(sortedBunkers.length / 3));
-        for (let bi = 0; bi < sortedBunkers.length && cartWaypoints.length < 4; bi += stepB) {
-          cartWaypoints.push({ x: sortedBunkers[bi].x, z: sortedBunkers[bi].z });
+      const rawRough = rightRoughPts.length >= leftRoughPts.length ? rightRoughPts : leftRoughPts;
+      const roughWaypoints = [];
+      if (rawRough.length >= 2) {
+        const sampleCount = Math.min(5, rawRough.length);
+        for (let si = 0; si < sampleCount; si++) {
+          const idxR = Math.round((si / (sampleCount - 1)) * (rawRough.length - 1));
+          roughWaypoints.push(rawRough[idxR]);
         }
       } else {
-        cartWaypoints.push({ x: (teePos.x + cupPos.x) * 0.5 + 0.6, z: (teePos.z + cupPos.z) * 0.5 });
+        const fallbackX = (gridCols * TILE_SIZE) * 0.36;
+        roughWaypoints.push(
+          { x: fallbackX, z: teePos.z - 0.5 },
+          { x: fallbackX, z: cupPos.z + 0.5 }
+        );
       }
-      cartWaypoints.push({ x: cupPos.x + 0.5, z: cupPos.z + 0.6 });
 
-      const startPt = cartWaypoints[0];
-      const startY = Math.max(0.02, getContinuousHeight(startPt.x, startPt.z));
-      pcGroup.position.set(startPt.x, startY, startPt.z);
-      courseGroup.add(pcGroup);
-      partyCart = {
-        mesh: pcGroup,
-        wheels: pcWheels,
-        riders,
-        notes,
-        waypoints: cartWaypoints,
-        segIdx: 0,
-        segT: 0,
-        speed: 0.026
-      };
+      // Calcular longitud acumulada de la ruta en el rough para mantener 2 carritos bien separados en convoy
+      const segLens = [];
+      let totalPathLen = 0;
+      for (let i = 0; i < roughWaypoints.length - 1; i++) {
+        const d = Math.max(0.05, Math.hypot(roughWaypoints[i + 1].x - roughWaypoints[i].x, roughWaypoints[i + 1].z - roughWaypoints[i].z));
+        segLens.push(d);
+        totalPathLen += d;
+      }
+
+      // A veces pasan 2 carritos juntos (en convoy), a veces 1 solo!
+      const cartCount = (meta.num % 4 === 1 || Math.random() < 0.45) ? 2 : 1;
+      const firstIsBlack = Math.random() < 0.5;
+      for (let ci = 0; ci < cartCount; ci++) {
+        const isBlackCart = ci === 0 ? firstIsBlack : (Math.random() < 0.65 ? !firstIsBlack : firstIsBlack);
+        const built = buildPartyCartMesh(isBlackCart);
+        const startDist = ci === 0 ? Math.min(1.05, totalPathLen * 0.25) : 0;
+        const startPt = roughWaypoints[0];
+        built.mesh.position.set(startPt.x, Math.max(0.02, getContinuousHeight(startPt.x, startPt.z)), startPt.z);
+        courseGroup.add(built.mesh);
+        partyCarts.push({
+          ...built,
+          waypoints: roughWaypoints,
+          segLens,
+          totalLen: Math.max(0.2, totalPathLen),
+          dist: startDist,
+          speed: 0.024
+        });
+      }
     }
 
     // ==================== 🍻 CARRITO DE SERVICIO DE BEBIDAS CON PERSONA DE BIGOTE Y GORRA VERDE (HOYOS 5, 9, 13, 14 Y 17) ====================
@@ -4131,35 +4166,32 @@
       }
     }
 
-    // Animar carrito de golf fiestero (1 hoyo sí, 1 hoyo no) cruzando DENTRO del campo y las trampas de arena!
-    if (partyCart) {
-      const wps = partyCart.waypoints;
-      const pA = wps[partyCart.segIdx];
-      const pB = wps[(partyCart.segIdx + 1) % wps.length];
-      const dx = pB.x - pA.x;
-      const dz = pB.z - pA.z;
-      const dist = Math.max(0.05, Math.hypot(dx, dz));
-      partyCart.segT += partyCart.speed / dist;
-      if (partyCart.segT >= 1) {
-        partyCart.segT = 0;
-        partyCart.segIdx = (partyCart.segIdx + 1) % wps.length;
+    // Animar carritos de golf fiesteros (1 o 2 juntos en convoy) pasando por el ROUGH a un costado del campo!
+    for (const pc of partyCarts) {
+      pc.dist = (pc.dist + pc.speed) % pc.totalLen;
+      let rem = pc.dist;
+      let seg = 0;
+      while (seg < pc.segLens.length - 1 && rem > pc.segLens[seg]) {
+        rem -= pc.segLens[seg];
+        seg++;
       }
-      const cA = wps[partyCart.segIdx];
-      const cB = wps[(partyCart.segIdx + 1) % wps.length];
-      const cx = cA.x + (cB.x - cA.x) * partyCart.segT;
-      const cz = cA.z + (cB.z - cA.z) * partyCart.segT;
+      const cA = pc.waypoints[seg];
+      const cB = pc.waypoints[seg + 1];
+      const t = Math.min(1, rem / Math.max(0.05, pc.segLens[seg]));
+      const cx = cA.x + (cB.x - cA.x) * t;
+      const cz = cA.z + (cB.z - cA.z) * t;
       const py = getContinuousHeight(cx, cz);
       const bounceP = Math.abs(Math.sin(clockTime * 7.5)) * 0.032;
-      partyCart.mesh.position.set(cx, Math.max(0.02, py) + bounceP, cz);
-      partyCart.mesh.rotation.y = Math.atan2(cB.x - cA.x, cB.z - cA.z);
-      for (const w of partyCart.wheels) w.rotation.x += 0.16;
-      for (const r of partyCart.riders) {
+      pc.mesh.position.set(cx, Math.max(0.02, py) + bounceP, cz);
+      pc.mesh.rotation.y = Math.atan2(cB.x - cA.x, cB.z - cA.z);
+      for (const w of pc.wheels) w.rotation.x += 0.16;
+      for (const r of pc.riders) {
         const beat = Math.sin(clockTime * 8.5 + r.phase);
         r.group.position.y = r.baseY + Math.abs(beat) * 0.04;
         r.armL.rotation.z = 0.65 + beat * 0.45;
         r.armR.rotation.z = -0.65 - beat * 0.45;
       }
-      for (const n of partyCart.notes) {
+      for (const n of pc.notes) {
         n.phase = (n.phase + 0.014) % 1;
         n.sprite.position.set(
           Math.sin(n.phase * Math.PI * 2 + clockTime) * 0.22,
