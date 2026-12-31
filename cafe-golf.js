@@ -3188,6 +3188,105 @@
       };
     }
 
+    // ==================== 🍻 CARRITO DE SERVICIO DE BEBIDAS CON PERSONA DE BIGOTE Y GORRA VERDE (HOYOS 5, 9, 13, 14 Y 17) ====================
+    if ([5, 9, 13, 14, 17].includes(meta.num)) {
+      const bevGroup = new THREE.Group();
+      const matWhiteB = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+      const matGreenB = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.55 });
+      const matRedB = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 });
+      const matDarkB = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+      const matSkinB = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.75 });
+      const matMustacheB = new THREE.MeshStandardMaterial({ color: 0x1c120c, roughness: 0.9 });
+      const matKhaki = new THREE.MeshStandardMaterial({ color: 0xb08968, roughness: 0.85 });
+
+      // Carrito de bebidas (chasis blanco + caja hielera atrás + techo verde)
+      const baseB = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.74), matWhiteB);
+      baseB.position.set(0, 0.14, 0);
+      baseB.castShadow = true;
+      bevGroup.add(baseB);
+
+      // Caja refrigeradora / hielera de bebidas atrás
+      const cooler = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.28, 0.36), matRedB);
+      cooler.position.set(0, 0.33, -0.17);
+      cooler.castShadow = true;
+      bevGroup.add(cooler);
+
+      // Botellas y latas de colores encima / asomando en la barra de bebidas
+      const drinkCols = [0xfacc15, 0x22c55e, 0x3b82f6, 0xdc2626];
+      for (let di = 0; di < 4; di++) {
+        const bottle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.022, 0.024, 0.095, 7),
+          new THREE.MeshStandardMaterial({ color: drinkCols[di], roughness: 0.3, metalness: 0.3 })
+        );
+        bottle.position.set(-0.12 + di * 0.08, 0.51, -0.12);
+        bevGroup.add(bottle);
+      }
+
+      // 4 rueditas negras
+      const wgB = new THREE.CylinderGeometry(0.075, 0.075, 0.05, 10);
+      wgB.rotateZ(Math.PI / 2);
+      for (const [wx, wz] of [[-0.22, 0.22], [0.22, 0.22], [-0.22, -0.22], [0.22, -0.22]]) {
+        const wh = new THREE.Mesh(wgB, matDarkB);
+        wh.position.set(wx, 0.075, wz);
+        bevGroup.add(wh);
+      }
+
+      // 4 postes + toldo verde de servicio de bebidas
+      for (const [px, pz] of [[-0.18, 0.22], [0.18, 0.22], [-0.18, -0.32], [0.18, -0.32]]) {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.44, 5), matDarkB);
+        p.position.set(px, 0.43, pz);
+        bevGroup.add(p);
+      }
+      const roofB = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.64), matGreenB);
+      roofB.position.set(0, 0.66, -0.04);
+      roofB.castShadow = true;
+      bevGroup.add(roofB);
+
+      // Persona de servicio a un lado del carrito: con BIGOTE bien marcado y GORRA VERDE!
+      const attendant = new THREE.Group();
+      const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.026, 0.20, 7), matKhaki);
+      legL.position.set(-0.04, 0.10, 0);
+      const legR = legL.clone(); legR.position.x = 0.04;
+      const torsoA = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.064, 0.20, 9), matWhiteB);
+      torsoA.position.y = 0.29;
+      torsoA.castShadow = true;
+      const headA = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), matSkinB);
+      headA.position.y = 0.45;
+      headA.castShadow = true;
+
+      // Bigote oscuro bien visible
+      const mustA = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.022, 0.03), matMustacheB);
+      mustA.position.set(0, 0.432, 0.062);
+
+      // Gorra VERDE con visera verde
+      const capDomG = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), matGreenB);
+      capDomG.position.y = 0.468;
+      const capVisG = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.015, 0.075), matGreenB);
+      capVisG.position.set(0, 0.48, 0.068);
+
+      attendant.add(legL, legR, torsoA, headA, mustA, capDomG, capVisG);
+      attendant.position.set(0.42, 0, -0.05);
+      bevGroup.add(attendant);
+
+      // Posición: al final del green en Hoyo 9, o a un costado seguro cerca del green en Hoyos 5, 13, 14 y 17
+      let bx = cupPos.x + TILE_SIZE * 2.25;
+      let bz = cupPos.z - 0.3;
+      if (meta.num === 9) {
+        bx = cupPos.x + TILE_SIZE * 1.45;
+        bz = cupPos.z - TILE_SIZE * 1.65; // Justo al final del green del Hoyo 9
+      } else if (meta.num === 5) {
+        bx = cupPos.x + TILE_SIZE * 1.65;
+        bz = cupPos.z + TILE_SIZE * 0.9;
+      } else if (meta.num === 14) {
+        bx = cupPos.x + TILE_SIZE * 2.35;
+        bz = cupPos.z - 0.5;
+      }
+      const by = getContinuousHeight(bx, bz);
+      bevGroup.position.set(bx, Math.max(0.02, by), bz);
+      bevGroup.rotation.y = -0.35;
+      courseGroup.add(bevGroup);
+    }
+
     scene.add(courseGroup);
   }
 
