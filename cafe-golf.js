@@ -2789,66 +2789,125 @@
       }
     }
 
-    // ==================== ✈️ AVIONCITO EN HOYOS 3, 9 Y 13 ("Marco ✌️" + CARA DE CASTOR EN ALA TRASERA) ====================
+    // ==================== ✈️ AVIÓN REALISTA CON VENTANITAS EN HOYOS 3, 9 Y 13 ("Marco ✌️" + CARA DE CASTOR EN ALA TRASERA) ====================
     if ([3, 9, 13].includes(meta.num)) {
       const planeGroup = new THREE.Group();
-      const matPlaneWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
-      const matPlaneBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45 });
-      const matPlaneDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+      const matPlaneWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, metalness: 0.12 });
+      const matPlaneBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35, metalness: 0.15 });
+      const matPlaneDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+      const matPlaneWindow = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.15, metalness: 0.55 });
+      const matPlaneEngine = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.45 });
 
-      // Textura del costado del fuselaje con "Marco ✌️" bien legible
-      const fCanvas = document.createElement('canvas');
-      fCanvas.width = 512;
-      fCanvas.height = 128;
-      const fctx = fCanvas.getContext('2d');
-      fctx.fillStyle = '#f8fafc';
-      fctx.fillRect(0, 0, 512, 128);
-      fctx.fillStyle = '#1d4ed8';
-      fctx.fillRect(0, 0, 512, 16);
-      fctx.fillRect(0, 112, 512, 16);
-      fctx.fillStyle = '#0f172a';
-      fctx.font = 'bold 68px Arial, sans-serif';
-      fctx.textAlign = 'center';
-      fctx.textBaseline = 'middle';
-      fctx.fillText('Marco ✌️', 256, 62);
-      const fTex = new THREE.CanvasTexture(fCanvas);
-      fTex.colorSpace = THREE.SRGBColorSpace;
-      const matFuseSide = new THREE.MeshBasicMaterial({ map: fTex });
+      // Fuselaje cilíndrico aerodinámico (ya NO cuadrado!)
+      const fuseBody = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 2.35, 20), matPlaneWhite);
+      fuseBody.rotation.z = -Math.PI / 2; // +Y apunta a +X (nariz)
+      planeGroup.add(fuseBody);
 
-      // Fuselaje rectangular estilizado para que "Marco ✌️" se lea súper plano y claro a los lados
-      const fuselage = new THREE.Mesh(
-        new THREE.BoxGeometry(2.4, 0.56, 0.56),
-        [matPlaneBlue, matPlaneWhite, matPlaneWhite, matPlaneWhite, matFuseSide, matFuseSide]
-      );
-      planeGroup.add(fuselage);
+      // Nariz aerodinámica redondeada
+      const noseDome = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 12), matPlaneWhite);
+      noseDome.scale.set(1.75, 0.98, 0.98);
+      noseDome.position.set(1.16, 0, 0);
+      planeGroup.add(noseDome);
 
-      // Nariz cónica + hélice giratoria
-      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.65, 10), matPlaneBlue);
-      nose.rotation.z = -Math.PI / 2;
-      nose.position.set(1.52, 0, 0);
-      planeGroup.add(nose);
+      // Punta azul en la nariz + hélice giratoria
+      const noseTip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 12), matPlaneBlue);
+      noseTip.rotation.z = -Math.PI / 2;
+      noseTip.position.set(1.68, 0, 0);
+      planeGroup.add(noseTip);
 
       const propGroup = new THREE.Group();
-      propGroup.position.set(1.86, 0, 0);
-      const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.82, 0.09), matPlaneDark);
-      const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.09, 0.82), matPlaneDark);
+      propGroup.position.set(1.76, 0, 0);
+      const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.68, 0.075), matPlaneDark);
+      const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.075, 0.68), matPlaneDark);
       propGroup.add(blade1, blade2);
       planeGroup.add(propGroup);
 
-      // Cabina arriba
-      const cockpit = new THREE.Mesh(
-        new THREE.BoxGeometry(0.75, 0.28, 0.44),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.3 })
-      );
-      cockpit.position.set(0.32, 0.38, 0);
-      planeGroup.add(cockpit);
+      // Cono trasero estilizado de cola
+      const tailCone = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.07, 1.02, 18), matPlaneWhite);
+      tailCone.rotation.z = -Math.PI / 2;
+      tailCone.position.set(-1.68, 0.02, 0);
+      planeGroup.add(tailCone);
 
-      // Alas principales en la PARTE INFERIOR del fuselaje para que "Marco ✌️" se lea 100% despejado
-      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.07, 3.1), matPlaneWhite);
-      wing.position.set(0.18, -0.26, 0);
-      const tailH = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 1.25), matPlaneBlue);
-      tailH.position.set(-1.12, -0.18, 0);
-      planeGroup.add(wing, tailH);
+      // Parabrisas curvo de cabina de pilotos al frente
+      const cockpitGlass = new THREE.Mesh(
+        new THREE.SphereGeometry(0.255, 14, 10, -Math.PI * 0.32, Math.PI * 0.64, Math.PI * 0.18, Math.PI * 0.28),
+        matPlaneWindow
+      );
+      cockpitGlass.scale.set(1.45, 0.95, 1.02);
+      cockpitGlass.position.set(1.12, 0.03, 0);
+      planeGroup.add(cockpitGlass);
+
+      // Fila de 8 ventanitas ovaladas de pasajeros en AMBOS lados del fuselaje
+      const winGeo = new THREE.SphereGeometry(0.044, 10, 8);
+      for (let wi = 0; wi < 8; wi++) {
+        const wx = 0.84 - wi * 0.25;
+        const rAtX = 0.24 + ((wx + 1.175) / 2.35) * 0.04;
+        for (const sideZ of [-1, 1]) {
+          const win = new THREE.Mesh(winGeo, matPlaneWindow);
+          win.scale.set(1.25, 0.92, 0.32);
+          win.position.set(wx, 0.105, sideZ * (rAtX - 0.008));
+          planeGroup.add(win);
+        }
+      }
+
+      // Franja lateral limpia debajo de las ventanitas con "Marco ✌️" súper legible en ambos costados
+      const fCanvas = document.createElement('canvas');
+      fCanvas.width = 512;
+      fCanvas.height = 96;
+      const fctx = fCanvas.getContext('2d');
+      fctx.fillStyle = '#f8fafc';
+      fctx.fillRect(0, 0, 512, 96);
+      fctx.fillStyle = '#1d4ed8';
+      fctx.fillRect(0, 0, 512, 12);
+      fctx.fillRect(0, 84, 512, 12);
+      fctx.fillStyle = '#0f172a';
+      fctx.font = 'bold 58px Arial, sans-serif';
+      fctx.textAlign = 'center';
+      fctx.textBaseline = 'middle';
+      fctx.fillText('Marco ✌️', 256, 50);
+      const fTex = new THREE.CanvasTexture(fCanvas);
+      fTex.colorSpace = THREE.SRGBColorSpace;
+      const matMarcoLabel = new THREE.MeshBasicMaterial({ map: fTex });
+
+      const labelR = new THREE.Mesh(new THREE.PlaneGeometry(1.88, 0.24), matMarcoLabel);
+      labelR.position.set(-0.04, -0.055, 0.272);
+      const labelL = new THREE.Mesh(new THREE.PlaneGeometry(1.88, 0.24), matMarcoLabel);
+      labelL.position.set(-0.04, -0.055, -0.272);
+      labelL.rotation.y = Math.PI;
+      planeGroup.add(labelR, labelL);
+
+      // Alas principales estilizadas en flecha en la PARTE INFERIOR del fuselaje + motores bajo las alas
+      const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.055, 1.65), matPlaneWhite);
+      wingL.position.set(0.05, -0.21, -0.82);
+      wingL.rotation.y = -0.22;
+      const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.055, 1.65), matPlaneWhite);
+      wingR.position.set(0.05, -0.21, 0.82);
+      wingR.rotation.y = 0.22;
+
+      const tipL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.14), matPlaneBlue);
+      tipL.position.set(-0.14, -0.20, -1.64);
+      tipL.rotation.y = -0.22;
+      const tipR = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.14), matPlaneBlue);
+      tipR.position.set(-0.14, -0.20, 1.64);
+      tipR.rotation.y = 0.22;
+
+      // Dos pequeñas turbinas debajo de las alas para look realista
+      const engGeo = new THREE.CylinderGeometry(0.095, 0.085, 0.44, 12);
+      engGeo.rotateZ(Math.PI / 2);
+      const engL = new THREE.Mesh(engGeo, matPlaneEngine);
+      engL.position.set(0.14, -0.30, -0.68);
+      const engR = new THREE.Mesh(engGeo, matPlaneEngine);
+      engR.position.set(0.14, -0.30, 0.68);
+
+      // Estabilizadores horizontales traseros en flecha (parte baja de la cola)
+      const tailHL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.045, 0.72), matPlaneBlue);
+      tailHL.position.set(-1.76, -0.05, -0.36);
+      tailHL.rotation.y = -0.25;
+      const tailHR = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.045, 0.72), matPlaneBlue);
+      tailHR.position.set(-1.76, -0.05, 0.36);
+      tailHR.rotation.y = 0.25;
+
+      planeGroup.add(wingL, wingR, tipL, tipR, engL, engR, tailHL, tailHR);
 
       // Dibujito simpático de la cara de un CASTOR directamente pintado en el ALA TRASERA VERTICAL del avión!
       const bCanvas = document.createElement('canvas');
@@ -2900,15 +2959,16 @@
       beaverTex.colorSpace = THREE.SRGBColorSpace;
       const beaverMat = new THREE.MeshBasicMaterial({ map: beaverTex });
 
-      // Ala trasera vertical con la cara del castor pintada en ambos lados (integrada al avión, sin banderín aparte!)
+      // Ala trasera vertical ligeramente inclinada hacia atrás con la cara del castor integrada
       const tailV = new THREE.Mesh(
-        new THREE.BoxGeometry(1.05, 0.92, 0.08),
+        new THREE.BoxGeometry(0.95, 0.86, 0.065),
         [matPlaneBlue, matPlaneBlue, matPlaneBlue, matPlaneBlue, beaverMat, beaverMat]
       );
-      tailV.position.set(-1.12, 0.62, 0);
+      tailV.position.set(-1.68, 0.48, 0);
+      tailV.rotation.z = 0.20;
       planeGroup.add(tailV);
 
-      // Avión más chiquito (0.85), alas abajo y pasando un poco más abajo (y: 2.05) y muy lento en Hoyos 3, 9 y 13
+      // Avión realista, chiquito (0.85), alas abajo y pasando bajo y muy lento en Hoyos 3, 9 y 13
       planeGroup.scale.setScalar(0.85);
       planeGroup.position.set(-10, 2.05, -1.6);
       courseGroup.add(planeGroup);
@@ -3176,22 +3236,35 @@
         notes.push({ sprite: nSprite, phase: ni * 0.33 });
       }
 
-      const sideX = (gridCols * TILE_SIZE) * 0.54;
-      const minZ = -(gridRows * TILE_SIZE) * 0.48;
-      const maxZ = (gridRows * TILE_SIZE) * 0.48;
-      pcGroup.position.set(sideX, 0.05, maxZ);
-      pcGroup.rotation.y = Math.PI;
+      // Ruta DENTRO del campo de golf pasando por el fairway y directamente por las trampas de arena!
+      const cartWaypoints = [{ x: teePos.x + 0.5, z: teePos.z - 0.6 }];
+      if (sandCenters.length > 0) {
+        const sortedBunkers = sandCenters
+          .slice()
+          .sort((a, b) => b.z - a.z);
+        // Tomar hasta 3 trampas repartidas a lo largo del hoyo para cruzarlas de lleno
+        const stepB = Math.max(1, Math.floor(sortedBunkers.length / 3));
+        for (let bi = 0; bi < sortedBunkers.length && cartWaypoints.length < 4; bi += stepB) {
+          cartWaypoints.push({ x: sortedBunkers[bi].x, z: sortedBunkers[bi].z });
+        }
+      } else {
+        cartWaypoints.push({ x: (teePos.x + cupPos.x) * 0.5 + 0.6, z: (teePos.z + cupPos.z) * 0.5 });
+      }
+      cartWaypoints.push({ x: cupPos.x + 0.5, z: cupPos.z + 0.6 });
+
+      const startPt = cartWaypoints[0];
+      const startY = Math.max(0.02, getContinuousHeight(startPt.x, startPt.z));
+      pcGroup.position.set(startPt.x, startY, startPt.z);
       courseGroup.add(pcGroup);
       partyCart = {
         mesh: pcGroup,
         wheels: pcWheels,
         riders,
         notes,
-        x: sideX,
-        z: maxZ,
-        vz: -0.024,
-        minZ: minZ - 1.2,
-        maxZ: maxZ + 1.2
+        waypoints: cartWaypoints,
+        segIdx: 0,
+        segT: 0,
+        speed: 0.026
       };
     }
 
@@ -4058,14 +4131,28 @@
       }
     }
 
-    // Animar carrito de golf fiestero (1 hoyo sí, 1 hoyo no) con amigos bailando y notitas musicales flotando!
+    // Animar carrito de golf fiestero (1 hoyo sí, 1 hoyo no) cruzando DENTRO del campo y las trampas de arena!
     if (partyCart) {
-      partyCart.z += partyCart.vz;
-      if (partyCart.z < partyCart.minZ) partyCart.z = partyCart.maxZ;
-      const py = getContinuousHeight(partyCart.x - 1.0, partyCart.z);
-      const bounceP = Math.abs(Math.sin(clockTime * 7.5)) * 0.035;
-      partyCart.mesh.position.set(partyCart.x, Math.max(0.02, py) + bounceP, partyCart.z);
-      for (const w of partyCart.wheels) w.rotation.x -= 0.16;
+      const wps = partyCart.waypoints;
+      const pA = wps[partyCart.segIdx];
+      const pB = wps[(partyCart.segIdx + 1) % wps.length];
+      const dx = pB.x - pA.x;
+      const dz = pB.z - pA.z;
+      const dist = Math.max(0.05, Math.hypot(dx, dz));
+      partyCart.segT += partyCart.speed / dist;
+      if (partyCart.segT >= 1) {
+        partyCart.segT = 0;
+        partyCart.segIdx = (partyCart.segIdx + 1) % wps.length;
+      }
+      const cA = wps[partyCart.segIdx];
+      const cB = wps[(partyCart.segIdx + 1) % wps.length];
+      const cx = cA.x + (cB.x - cA.x) * partyCart.segT;
+      const cz = cA.z + (cB.z - cA.z) * partyCart.segT;
+      const py = getContinuousHeight(cx, cz);
+      const bounceP = Math.abs(Math.sin(clockTime * 7.5)) * 0.032;
+      partyCart.mesh.position.set(cx, Math.max(0.02, py) + bounceP, cz);
+      partyCart.mesh.rotation.y = Math.atan2(cB.x - cA.x, cB.z - cA.z);
+      for (const w of partyCart.wheels) w.rotation.x += 0.16;
       for (const r of partyCart.riders) {
         const beat = Math.sin(clockTime * 8.5 + r.phase);
         r.group.position.y = r.baseY + Math.abs(beat) * 0.04;
