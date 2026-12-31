@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=7" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=7" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=7" />
-  <link rel="stylesheet" href="./styles.css?v=25" />
+  <link rel="stylesheet" href="./styles.css?v=49" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
@@ -847,8 +847,11 @@
         </div>
       </div>
 
-      <!-- Controles de Zoom + Reiniciar + Cámara/Tiro -->
+      <!-- Controles de Zoom + Reiniciar + Cámara/Tiro + Top 5 Récords (Hoyo 1 antes de salir) -->
       <div class="cafe3d-float-right">
+        <button type="button" id="cafe-btn-top5" class="cafe3d-top5-btn hidden" title="Récord Top 5">
+          🏆 Top 5
+        </button>
         <button type="button" id="cafe-zoom-in" class="cafe3d-mini-btn" title="Acercar zoom">＋</button>
         <button type="button" id="cafe-zoom-out" class="cafe3d-mini-btn" title="Alejar zoom">－</button>
         <button type="button" id="cafe-btn-mode" class="cafe3d-mini-btn active" title="Cambiar entre Tirar y Mover Cámara">🎯</button>
@@ -890,7 +893,7 @@
   <div id="cafe-ranking-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet compact-sheet">
       <div class="modal-header">
-        <h3 class="modal-title">🏆 Mejores Puntuaciones · 18 Hoyos</h3>
+        <h3 class="modal-title">🏆 Top 5 · Mejores Puntuaciones</h3>
         <button type="button" class="btn-close-x" data-close="cafe-ranking-modal">✕</button>
       </div>
       <div class="compact-body">
@@ -954,10 +957,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./chips.js?v=48"></script>
-  <script src="./app.js?v=48"></script>
-  <script src="./skins.js?v=48"></script>
-  <script src="./club-steal.js?v=48"></script>
-  <script src="./cafe-golf.js?v=48"></script>
+  <script src="./chips.js?v=49"></script>
+  <script src="./app.js?v=49"></script>
+  <script src="./skins.js?v=49"></script>
+  <script src="./club-steal.js?v=49"></script>
+  <script src="./cafe-golf.js?v=49"></script>
 </body>
 </html>

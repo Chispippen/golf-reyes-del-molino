@@ -30,10 +30,11 @@
       ]
     },
     {
-      // Hoyo 2 (Par 5 · 569 yds · GRAN L HACIA LA IZQUIERDA CON DESNIVEL DE 1 PISO ABAJO):
-      // Uno de los más largos (3 golpes reales, casi imposible en 2); salida arriba a la derecha con MUCHAS trampas izq.
-      // (letrero "Torreón" en la más a la izq.), 2do tiro baja 1 piso ('L') doblando a la IZQUIERDA pegado al río ('W') hasta el green
+      // Hoyo 2 (Par 5 · 569 yds · GRAN L HACIA LA IZQUIERDA CON DESNIVEL MARCADO):
+      // Salida y 1er fairway MUCHO MÁS ALTO ('2'/'3' arriba a la derecha) que el 2do fairway abajo ('L');
+      // 3 golpes reales, MUCHAS trampas izq. + letrero "Torreón" en la más a la izquierda, río largo hasta el green
       num: 2, par: 5, yards: 569, si: 9, zone: 'Par 5 en L · Desnivel y Río',
+      teeElev: 1.05,
       grid: [
         '.WSPPPPGG........',
         '.WSPPPPGG........',
@@ -45,17 +46,17 @@
         '....WLLLLLLGG....',
         '.....WLLLLLLGG...',
         '......WLLLLLLGG..',
-        '.......WLLLLGG1..',
-        '......sWLLLGG1G..',
-        '.....ssWss121GG..',
-        '.....sssss121GG..',
-        '......ssss121GG..',
-        '.......sss1221G..',
-        '........ss121GG..',
-        '........sG121GG..',
-        '.........G11GGG..',
-        '.........GBGGGR..',
-        '..........GGGGR..'
+        '.......WLLL1221..',
+        '......sWLL23322..',
+        '.....ssWss23322..',
+        '.....sssss23322..',
+        '......ssss23322..',
+        '.......sss23322..',
+        '........ss23322..',
+        '........s223322..',
+        '.........223322..',
+        '.........2B332R..',
+        '..........2222R..'
       ]
     },
     {
@@ -97,11 +98,11 @@
       ]
     },
     {
-      // Hoyo 5 (Par 4 · 441 yds · Hcp 1 · MÁS CERCA Y CALLE/COCHES SÚPER PEGADOS AL FAIRWAY):
-      // Tee 3 pisos arriba ('H'), lago/río a la IZQUIERDA, calle con coches PEGADITA al fairway angosto ('C' = OB),
+      // Hoyo 5 (Par 4 · 441 yds · Hcp 1 · SALIDA MUY ALTA Y COCHES SÚPER PEGADOS AL FAIRWAY):
+      // Tee muy alto ('D' = 2.35), lago/río a la IZQUIERDA, calle con coches PEGADITA al fairway ('C' = OB),
       // río angosto antes del green grande 1 piso arriba
-      num: 5, par: 4, yards: 441, si: 1, zone: 'Hcp 1 · 3 Pisos y Calle OB',
-      teeElev: 1.5,
+      num: 5, par: 4, yards: 441, si: 1, zone: 'Hcp 1 · Salida Alta y Calle OB',
+      teeElev: 2.35,
       greenElev: 0.55,
       grid: [
         'WWGPPPPCC',
@@ -111,13 +112,13 @@
         'WWGG1GGCC',
         'WWG121GCC',
         'WWGG1GGCC',
-        'WWGGGGGCC',
-        'WGG121GCC',
-        'WGG232GCC',
+        'WWG121GCC',
+        'WGG333GCC',
         'WGGHHHGCC',
-        'WGGHBHGCC',
-        'WGGHHHGCC',
-        'WGGGGGGCC'
+        'WGGDDDGCC',
+        'WGGDBDGCC',
+        'WGGDDDGCC',
+        'WGGHHHGCC'
       ]
     },
     {
@@ -371,11 +372,11 @@
       ]
     },
     {
-      // Hoyo 17 (Par 4 · 455 yds · BAJADA DE 4-5 PISOS):
-      // Salida con OB ('.') + trampa izq. y montaña der.; fairway más angosto con bajada de ~5 pisos hacia green más grande
+      // Hoyo 17 (Par 4 · 455 yds · BAJADA BRUTAL DE SALIDA MUY ALTA):
+      // Salida muy alta ('F' = 3.15) con OB ('.') + trampa izq. y montaña der.; bajada brutal hacia green abajo (-0.52)
       // con trampas izq. y acantilado OB atrás del green
-      num: 17, par: 4, yards: 455, si: 8, zone: 'Par 4 · Bajada 5 Pisos y Acantilado',
-      teeElev: 2.35,
+      num: 17, par: 4, yards: 455, si: 8, zone: 'Par 4 · Gran Bajada y Acantilado',
+      teeElev: 3.15,
       greenElev: -0.52,
       grid: [
         '............',
@@ -389,20 +390,20 @@
         '..G3333GM...',
         '..GHHHHGM...',
         '..SDDDDGM...',
-        '..SDDDDGKM..',
-        '..SDDDDGKM..',
-        '...DDDDGKM..',
-        '...DDDDGKM..',
-        '...DDBDDGM..',
-        '....DDDDG...'
+        '..SFFFFGKM..',
+        '..SFFFFGKM..',
+        '...FFFFGKM..',
+        '...FFFFGKM..',
+        '...FFBFFGM..',
+        '....FFFFG...'
       ]
     },
     {
       // Hoyo 18 (Par 4 · 397 yds · CIERRE ESPECTACULAR):
-      // Tee ~7 pisos arriba ('F'), primer río más angosto, acantilado con piedras ('K') a la izq. del fairway muy angosto,
-      // segundo río más angosto enfrente del green más grande rodeado en U por enorme trampa de arena
+      // Tee AÚN MÁS ALTO ('X' = 4.15, ~7 pisos arriba!), primer río angosto, acantilado con piedras ('K') a la izq.,
+      // segundo río angosto enfrente del green grande rodeado en U por enorme trampa de arena
       num: 18, par: 4, yards: 397, si: 10, zone: 'Cierre · 7 Pisos y Bunker en U',
-      teeElev: 3.15,
+      teeElev: 4.15,
       grid: [
         '.SSSSSSSSSS.',
         '.SSASSSSASS.',
@@ -416,9 +417,9 @@
         '..KG1GG.....',
         '..KGGGG.....',
         '.WWWWWWWWWW.',
-        '...GFFFFG...',
-        '...GFBFGG...',
-        '...GFFFFG...'
+        '...GXXXXG...',
+        '...GXBXXG...',
+        '...GXXXXG...'
       ]
     }
   ];
@@ -430,6 +431,7 @@
   const btnNext = document.getElementById('cafe-btn-next');
   const holeDotsEl = document.getElementById('cafe-hole-dots');
   const btnRanking = document.getElementById('cafe-btn-ranking');
+  const btnTop5 = document.getElementById('cafe-btn-top5');
   const totalStarsEl = document.getElementById('cafe-total-stars');
   const strokesNumEl = document.getElementById('cafe-strokes-num');
   const windArrowEl = document.getElementById('cafe-wind-arrow');
@@ -570,8 +572,10 @@
         if (b.played !== a.played) return b.played - a.played;
         if (a.played > 0 && a.total !== b.total) return a.total - b.total;
         return b.stars - a.stars;
-      });
+      })
+      .slice(0, 5); // Mostrar únicamente del 1° al 5° lugar!
 
+    const medals = ['🥇', '🥈', '🥉', '4°', '5°'];
     rankingListEl.innerHTML = '';
     list.forEach((item, idx) => {
       const diffStr = item.played === 0 ? '—' : item.diff === 0 ? 'E' : item.diff > 0 ? `+${item.diff}` : String(item.diff);
@@ -579,7 +583,7 @@
       card.className = 'summary-card';
       card.innerHTML = `
         <div>
-          <div class="summary-name">${idx + 1}. ${window.GolfApp.escapeHtml(item.name)}</div>
+          <div class="summary-name">${medals[idx]} ${window.GolfApp.escapeHtml(item.name)}</div>
           <div class="summary-sub">${item.played}/18 hoyos · ${item.stars} ★ estrellas</div>
         </div>
         <div class="summary-balance ${item.played > 0 && item.diff <= 0 ? 'pos' : ''}">
@@ -872,17 +876,18 @@
     if (ch === 'Q') return currentGreenElev + 0.42; // 2do piso del green (Hoyos 8 y 12)
     if (ch === 'Z') return currentGreenElev + 0.80; // 3er piso del green (Hoyo 12)
     if (ch === 'B') return currentTeeElev;
-    if (ch === 'F') return 3.15;   // Tee espectacular 7 pisos arriba (Hoyo 18)
-    if (ch === 'M') return 2.85;   // Montaña lateral alta (Hoyo 17)
-    if (ch === 'D') return 2.35;   // Meseta muy alta 4-5 pisos arriba (Hoyo 17)
+    if (ch === 'X') return 4.15;   // Tee espectacular súper alto ~7 pisos (Hoyo 18)
+    if (ch === 'F') return 3.15;   // Tee muy alto (Hoyo 17)
+    if (ch === 'M') return 3.45;   // Montaña lateral alta (Hoyo 17)
+    if (ch === 'D') return 2.35;   // Meseta muy alta (Hoyo 5 y 17)
     if (ch === 'H') return 1.50;   // Tee / plataforma 3 pisos arriba (Hoyos 5, 10, 16, 17)
     if (ch === 'U') return 0.55;   // Tee / plataforma 1 piso arriba (Hoyo 7)
     if (ch === 'E') return 0.88;   // Rough en pendiente marcada hacia el fairway (Hoyos 6 y 9)
-    if (ch === '1') return 0.26;
-    if (ch === '2') return 0.56;
-    if (ch === '3') return 0.88;
+    if (ch === '1') return 0.28;
+    if (ch === '2') return 0.68;
+    if (ch === '3') return 1.08;
     if (ch === 'A') return 0.48;   // Trampa de arena LEVANTADA
-    if (ch === 'L') return -0.52;  // Fairway un piso abajo (como Hoyo 2)
+    if (ch === 'L') return -0.65;  // Fairway un piso abajo (como Hoyo 2)
     if (ch === 'V') return -0.18;
     if (ch === 'S' || ch === 's') return -0.16; // Trampa de arena hundida naturalmente en el terreno (sin platos)
     if (ch === 'C') return 0.04;   // Calle con tráfico (OB)
@@ -1221,7 +1226,7 @@
         else if (ch === 'Q') topColor = 0xa8f792;
         else if (ch === 'Z') topColor = 0xb7fca4;
         else if (ch === 'B') topColor = 0x96ef7d; // Punto de salida en verde claro parecido al green!
-        else if (ch === 'H' || ch === 'U' || ch === 'D' || ch === 'F') topColor = checker ? 0x9ee258 : 0x89d14a;
+        else if (ch === 'H' || ch === 'U' || ch === 'D' || ch === 'F' || ch === 'X') topColor = checker ? 0x9ee258 : 0x89d14a;
         else if (ch === 'M') topColor = checker ? 0x5d6e3f : 0x4f5f35;
         else if (ch === '1') topColor = checker ? 0x8fd94c : 0x7ac740;
         else if (ch === '2' || ch === '3') topColor = checker ? 0x97df54 : 0x82cd47;
@@ -1716,7 +1721,7 @@
           carGroup.add(wh);
         });
 
-        const laneOffset = i % 2 === 0 ? -TILE_SIZE * 0.48 : TILE_SIZE * 0.22;
+        const laneOffset = i % 2 === 0 ? -TILE_SIZE * 0.58 : TILE_SIZE * 0.08;
         const startZ = roadMinZ + (i / 7) * spanZ;
         carGroup.position.set(roadCenterX + laneOffset, 0.06, startZ);
         courseGroup.add(carGroup);
@@ -2325,6 +2330,10 @@
     holeStarsEl.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     strokesNumEl.textContent = String(holeStrokes);
     totalStarsEl.textContent = String(calcTotalStars(me));
+    if (btnTop5) {
+      // Botón "🏆 Top 5" arriba a la derecha SOLO en el Hoyo 1 antes del golpe de salida!
+      btnTop5.classList.toggle('hidden', !(currentHoleIdx === 0 && holeStrokes === 0 && !ball.moving));
+    }
 
     const startDot = currentHoleIdx < 9 ? 0 : 9;
     holeDotsEl.innerHTML = '';
@@ -2505,6 +2514,7 @@
 
     holeStrokes++;
     strokesNumEl.textContent = String(holeStrokes);
+    if (btnTop5) btnTop5.classList.add('hidden');
     hintEl.classList.add('hidden');
   }
 
@@ -3265,6 +3275,13 @@
     renderRankingModal();
     window.GolfApp.openModal('cafe-ranking-modal');
   });
+
+  if (btnTop5) {
+    btnTop5.addEventListener('click', () => {
+      renderRankingModal();
+      window.GolfApp.openModal('cafe-ranking-modal');
+    });
+  }
 
   btnShareRecord.addEventListener('click', shareRecordWhatsApp);
   btnWa.addEventListener('click', shareRecordWhatsApp);
