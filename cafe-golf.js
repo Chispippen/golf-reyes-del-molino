@@ -1,30 +1,187 @@
-// Golf Reyes del Molino — Minijuego integrado: Café Golf · 18 Hoyos Club de Golf El Molino (León, Gto.)
-// Con viento real (dirección y km/h), múltiples lagos/arroyos y potencia mejorada
+// Golf Reyes del Molino — Café Golf · 18 Hoyos Club de Golf El Molino (León, Gto.)
+// Diseño inspirado en Von Hagge, Smelek & Baril:
+// - Primera Vuelta (1–9): Zona de múltiples lagos compactos y fairways abiertos (incl. Hoyo 5 SI 1 con OB derecho)
+// - Segunda Vuelta (10–18): Cañadas, peñascos/riscos, arroyos compactos y Hoyo 18 con peñascos y bunker trasero
 
 (() => {
   const WORLD_W = 600;
   const WORLD_H = 820;
 
-  // Datos oficiales de los 18 hoyos de Club de Golf El Molino (León, Guanajuato)
+  // 18 hoyos individuales inspirados en Club de Golf El Molino (León, Guanajuato · Par 72 · Blancas 7,055 yds)
   const EL_MOLINO_HOLES = [
-    { num: 1,  par: 4, yards: 416, si: 17, shape: 'straight',    water: 'right',  bunkers: 3, trees: 10 },
-    { num: 2,  par: 5, yards: 569, si: 9,  shape: 'doglegRight', water: 'left',   bunkers: 4, trees: 11 },
-    { num: 3,  par: 4, yards: 325, si: 11, shape: 'doglegLeft',  water: 'front',  bunkers: 3, trees: 10 },
-    { num: 4,  par: 3, yards: 159, si: 15, shape: 'par3Water',   water: 'front',  bunkers: 3, trees: 8  },
-    { num: 5,  par: 4, yards: 441, si: 1,  shape: 'doglegRight', water: 'right',  bunkers: 4, trees: 11 },
-    { num: 6,  par: 4, yards: 435, si: 7,  shape: 'doglegLeft',  water: 'left',   bunkers: 4, trees: 10 },
-    { num: 7,  par: 4, yards: 415, si: 3,  shape: 'straight',    water: 'right',  bunkers: 4, trees: 11 },
-    { num: 8,  par: 3, yards: 185, si: 5,  shape: 'par3Island',  water: 'around', bunkers: 2, trees: 7  },
-    { num: 9,  par: 5, yards: 513, si: 13, shape: 'sCurve',      water: 'left',   bunkers: 4, trees: 11 },
-    { num: 10, par: 4, yards: 392, si: 6,  shape: 'doglegLeft',  water: 'right',  bunkers: 4, trees: 10 },
-    { num: 11, par: 5, yards: 559, si: 12, shape: 'doglegRight', water: 'right',  bunkers: 4, trees: 11 },
-    { num: 12, par: 3, yards: 165, si: 18, shape: 'par3Water',   water: 'left',   bunkers: 3, trees: 8  },
-    { num: 13, par: 5, yards: 575, si: 14, shape: 'sCurve',      water: 'right',  bunkers: 4, trees: 11 },
-    { num: 14, par: 4, yards: 455, si: 2,  shape: 'doglegLeft',  water: 'left',   bunkers: 4, trees: 11 },
-    { num: 15, par: 4, yards: 420, si: 4,  shape: 'doglegRight', water: 'front',  bunkers: 4, trees: 10 },
-    { num: 16, par: 3, yards: 179, si: 16, shape: 'par3Island',  water: 'around', bunkers: 2, trees: 7  },
-    { num: 17, par: 4, yards: 455, si: 8,  shape: 'straight',    water: 'left',   bunkers: 4, trees: 11 },
-    { num: 18, par: 4, yards: 397, si: 10, shape: 'doglegRight', water: 'front',  bunkers: 4, trees: 10 }
+    {
+      num: 1, par: 4, yards: 416, si: 17, zone: 'Lagos',
+      note: 'Green con bunker de arena y pasto',
+      tee: { x: 300, y: 735 }, green: { x: 315, y: 145, r: 46 },
+      fw: [[200,765],[400,765],[420,440],[395,95],[220,95],[185,440]],
+      lakes: [[135,540,42,32,0.2],[465,460,44,30,-0.15],[150,285,38,28,0.1],[450,240,36,26,-0.2]],
+      bunkers: [[255,155,24,15,0.4],[370,130,26,16,-0.3],[225,430,22,14,0.2]],
+      rocks: [], trees: 10, obRight: false
+    },
+    {
+      num: 2, par: 5, yards: 569, si: 9, zone: 'Lagos',
+      note: 'Par 5 largo con lagunas encadenadas',
+      tee: { x: 235, y: 740 }, green: { x: 395, y: 130, r: 46 },
+      fw: [[155,770],[315,770],[355,470],[475,205],[455,80],[325,85],[215,390],[145,595]],
+      lakes: [[130,455,44,30,0.25],[435,520,46,32,-0.2],[245,250,40,26,0.15],[485,310,38,28,-0.1],[315,175,32,22,0.3]],
+      bunkers: [[340,120,24,14,0.2],[445,165,24,15,-0.4],[290,465,22,14,0.1]],
+      rocks: [], trees: 11, obRight: false
+    },
+    {
+      num: 3, par: 4, yards: 325, si: 11, zone: 'Lagos',
+      note: 'Par 4 corto técnico con agua al frente',
+      tee: { x: 375, y: 725 }, green: { x: 205, y: 165, r: 46 },
+      fw: [[295,755],[455,755],[455,515],[340,320],[275,110],[135,115],[140,260],[285,495]],
+      lakes: [[235,515,44,28,0.2],[145,380,42,30,-0.2],[275,260,38,24,0.15],[455,345,40,28,-0.1]],
+      bunkers: [[150,145,24,14,-0.3],[255,135,22,14,0.3],[355,470,22,14,0]],
+      rocks: [], trees: 10, obRight: false
+    },
+    {
+      num: 4, par: 3, yards: 159, si: 15, zone: 'Lagos',
+      note: 'Par 3 sobre lagunas compactas',
+      tee: { x: 300, y: 660 }, green: { x: 295, y: 215, r: 50 },
+      fw: [[210,720],[390,720],[425,490],[420,145],[175,145],[180,490]],
+      lakes: [[225,430,46,30,0.15],[375,420,46,30,-0.15],[165,255,38,26,0.2],[435,265,38,26,-0.2]],
+      bunkers: [[230,205,24,15,0.4],[360,195,24,15,-0.3],[295,145,26,14,0]],
+      rocks: [], trees: 8, obRight: false
+    },
+    {
+      num: 5, par: 4, yards: 441, si: 1, zone: 'Lagos · OB Der.',
+      note: 'Hándicap 1 · Cadena de agua y OB derecho',
+      tee: { x: 255, y: 735 }, green: { x: 350, y: 135, r: 44 },
+      fw: [[175,765],[340,765],[385,460],[425,175],[405,85],[275,90],[215,390],[165,585]],
+      lakes: [[155,585,44,30,0.2],[145,420,46,32,-0.1],[185,270,42,28,0.15],[260,185,36,24,-0.2],[435,360,36,26,0]],
+      bunkers: [[295,120,24,14,0.3],[405,155,24,15,-0.3],[265,455,22,14,0.1]],
+      rocks: [], trees: 10, obRight: true
+    },
+    {
+      num: 6, par: 4, yards: 435, si: 7, zone: 'Lagos',
+      note: 'Dogleg izquierda con espejos de agua',
+      tee: { x: 385, y: 730 }, green: { x: 195, y: 145, r: 46 },
+      fw: [[305,760],[465,760],[470,520],[385,330],[265,95],[125,95],[120,240],[295,480]],
+      lakes: [[180,530,44,30,0.2],[145,365,42,28,-0.15],[295,250,38,24,0.2],[465,365,38,26,-0.15]],
+      bunkers: [[135,140,24,14,-0.2],[245,125,24,14,0.3],[355,445,22,14,0]],
+      rocks: [], trees: 10, obRight: false
+    },
+    {
+      num: 7, par: 4, yards: 415, si: 3, zone: 'Lagos',
+      note: 'Fairway estrecho entre lagunas',
+      tee: { x: 300, y: 735 }, green: { x: 280, y: 135, r: 45 },
+      fw: [[205,765],[395,765],[405,440],[375,85],[200,85],[185,440]],
+      lakes: [[135,565,42,30,0.1],[465,520,42,30,-0.1],[140,340,40,28,0.2],[455,280,42,28,-0.2],[355,195,34,22,0.1]],
+      bunkers: [[220,145,24,14,0.3],[335,115,24,14,-0.2],[255,420,22,14,0]],
+      rocks: [], trees: 11, obRight: false
+    },
+    {
+      num: 8, par: 3, yards: 185, si: 5, zone: 'Lagos',
+      note: 'Par 3 exigente rodeado de lagunas',
+      tee: { x: 300, y: 660 }, green: { x: 315, y: 215, r: 50 },
+      fw: [[215,720],[385,720],[400,545],[395,145],[220,145],[200,545]],
+      lakes: [[225,455,46,32,0.15],[380,450,46,32,-0.15],[175,260,42,28,0.2],[445,255,42,28,-0.2],[315,345,38,24,0]],
+      bunkers: [[250,190,24,14,0.3],[375,185,24,14,-0.3]],
+      rocks: [], trees: 8, obRight: false
+    },
+    {
+      num: 9, par: 5, yards: 513, si: 13, zone: 'Lagos',
+      note: 'Cierre de primera vuelta en S con agua',
+      tee: { x: 240, y: 740 }, green: { x: 350, y: 125, r: 46 },
+      fw: [[160,770],[325,770],[425,535],[335,330],[455,165],[425,75],[255,80],[180,305],[260,520],[150,635]],
+      lakes: [[155,485,44,30,0.2],[455,390,44,30,-0.2],[225,215,40,26,0.15],[455,610,40,28,-0.15],[425,215,34,24,0.2]],
+      bunkers: [[290,115,24,14,0.2],[410,145,24,14,-0.3],[320,490,22,14,0]],
+      rocks: [], trees: 10, obRight: false
+    },
+    // ==================== SEGUNDA VUELTA: CAÑADAS, PEÑASCOS Y ARROYOS ====================
+    {
+      num: 10, par: 4, yards: 392, si: 6, zone: 'Cañadas',
+      note: 'Entrada a cañadas con peñascos y arroyos',
+      tee: { x: 375, y: 730 }, green: { x: 205, y: 150, r: 46 },
+      fw: [[295,760],[455,760],[460,525],[375,335],[275,95],[135,95],[130,245],[290,485]],
+      lakes: [[180,520,42,26,0.25],[285,275,38,24,-0.2],[445,355,38,26,0.15],[135,355,36,24,-0.1]],
+      bunkers: [[150,145,24,14,-0.2],[260,130,24,14,0.3],[350,455,22,14,0]],
+      rocks: [[95,435,28,20],[495,470,30,22],[105,225,26,18],[475,210,28,20]],
+      trees: 9, obRight: false
+    },
+    {
+      num: 11, par: 5, yards: 559, si: 12, zone: 'Cañadas',
+      note: 'Par 5 entre riscos y lagunas chicas',
+      tee: { x: 225, y: 740 }, green: { x: 405, y: 130, r: 46 },
+      fw: [[145,770],[305,770],[345,480],[475,215],[460,80],[330,85],[215,385],[140,590]],
+      lakes: [[415,530,44,28,-0.2],[150,440,40,26,0.2],[265,255,38,24,0.15],[475,335,38,26,-0.15]],
+      bunkers: [[345,120,24,14,0.2],[455,165,24,14,-0.3],[280,470,22,14,0]],
+      rocks: [[95,555,30,20],[505,445,32,22],[195,180,26,18],[510,165,26,18]],
+      trees: 10, obRight: false
+    },
+    {
+      num: 12, par: 3, yards: 165, si: 18, zone: 'Cañadas',
+      note: 'Par 3 escénico entre riscos y arroyo',
+      tee: { x: 300, y: 660 }, green: { x: 345, y: 210, r: 48 },
+      fw: [[210,720],[390,720],[425,495],[435,145],[220,145],[195,495]],
+      lakes: [[215,435,44,28,0.2],[355,425,42,26,-0.2],[205,245,38,26,0.15],[455,275,36,24,-0.15]],
+      bunkers: [[280,200,24,14,0.3],[405,195,24,14,-0.3],[345,145,26,14,0]],
+      rocks: [[110,360,30,22],[505,390,30,22],[135,175,26,18]],
+      trees: 8, obRight: false
+    },
+    {
+      num: 13, par: 5, yards: 575, si: 14, zone: 'Cañadas',
+      note: 'El más largo de El Molino (575 yds)',
+      tee: { x: 245, y: 745 }, green: { x: 345, y: 120, r: 45 },
+      fw: [[165,775],[325,775],[430,545],[335,335],[455,165],[425,70],[250,75],[175,305],[260,525],[155,640]],
+      lakes: [[155,495,44,28,0.2],[455,405,42,28,-0.2],[215,215,38,24,0.15],[445,235,36,24,-0.15],[465,615,38,26,0]],
+      bunkers: [[285,115,24,14,0.2],[405,135,24,14,-0.3],[315,495,22,14,0]],
+      rocks: [[95,385,30,22],[515,505,30,22],[120,165,26,18],[510,150,26,18]],
+      trees: 10, obRight: false
+    },
+    {
+      num: 14, par: 4, yards: 455, si: 2, zone: 'Cañadas',
+      note: 'Hándicap 2 · Cañada con peñascos y agua',
+      tee: { x: 380, y: 735 }, green: { x: 195, y: 140, r: 45 },
+      fw: [[300,765],[460,765],[465,515],[380,325],[265,90],[125,90],[120,240],[290,485]],
+      lakes: [[170,535,44,28,0.2],[140,365,42,26,-0.15],[295,250,38,24,0.2],[465,360,38,26,-0.15]],
+      bunkers: [[135,145,24,14,-0.2],[250,120,24,14,0.3],[355,440,22,14,0]],
+      rocks: [[510,490,32,22],[505,255,30,20],[90,455,28,20],[95,245,26,18]],
+      trees: 9, obRight: false
+    },
+    {
+      num: 15, par: 4, yards: 420, si: 4, zone: 'Cañadas',
+      note: 'Dogleg derecha hacia green con agua',
+      tee: { x: 220, y: 730 }, green: { x: 405, y: 145, r: 46 },
+      fw: [[145,760],[300,760],[325,475],[485,220],[470,85],[330,90],[185,380],[135,585]],
+      lakes: [[430,505,44,28,-0.2],[315,265,40,26,0.25],[135,365,38,26,0.1],[485,285,36,24,-0.2]],
+      bunkers: [[345,130,24,14,0.2],[460,170,24,14,-0.3],[275,455,22,14,0]],
+      rocks: [[95,480,30,20],[510,400,30,22],[210,165,26,18]],
+      trees: 9, obRight: false
+    },
+    {
+      num: 16, par: 3, yards: 179, si: 16, zone: 'Cañadas',
+      note: 'Par 3 entre riscos y 4 lagunas',
+      tee: { x: 300, y: 660 }, green: { x: 285, y: 215, r: 50 },
+      fw: [[215,720],[385,720],[400,545],[395,145],[195,145],[200,545]],
+      lakes: [[215,450,44,28,0.15],[385,445,44,28,-0.15],[165,255,40,26,0.2],[425,250,40,26,-0.2],[300,340,36,22,0]],
+      bunkers: [[225,195,24,14,0.3],[350,190,24,14,-0.3]],
+      rocks: [[105,375,30,22],[505,365,30,22],[130,155,26,18],[480,155,26,18]],
+      trees: 7, obRight: false
+    },
+    {
+      num: 17, par: 4, yards: 455, si: 8, zone: 'Cañadas',
+      note: 'Penúltimo hoyo largo entre cañada y agua',
+      tee: { x: 300, y: 735 }, green: { x: 315, y: 135, r: 45 },
+      fw: [[205,765],[395,765],[405,440],[390,85],[215,85],[190,440]],
+      lakes: [[140,550,42,28,0.1],[460,505,42,28,-0.1],[145,320,40,26,0.2],[460,265,40,26,-0.2]],
+      bunkers: [[255,140,24,14,0.3],[375,130,24,14,-0.2],[270,435,22,14,0]],
+      rocks: [[95,435,30,20],[505,390,30,20],[105,195,26,18],[505,180,26,18]],
+      trees: 9, obRight: false
+    },
+    {
+      num: 18, par: 4, yards: 397, si: 10, zone: 'Cierre · Peñascos',
+      note: 'Cierre icónico: peñascos y gran bunker atrás',
+      tee: { x: 255, y: 735 }, green: { x: 350, y: 165, r: 46 },
+      fw: [[175,765],[340,765],[375,470],[455,215],[435,105],[265,110],[195,395],[160,585]],
+      lakes: [[155,480,42,28,0.2],[445,465,42,28,-0.2],[245,275,38,24,0.15],[465,270,36,24,-0.15]],
+      // Gran bunker trasero icónico del Hoyo 18 de El Molino + laterales
+      bunkers: [[350,96,52,18,0],[285,175,24,14,0.3],[415,180,24,14,-0.3]],
+      rocks: [[105,610,34,24],[495,585,34,24],[110,335,34,24],[505,365,34,24],[150,155,30,22],[495,140,30,22]],
+      trees: 8, obRight: false
+    }
   ];
 
   // Potencia mejorada y vuelo automático según el Par del hoyo y la superficie
@@ -35,17 +192,13 @@
     const surf = getSurface(ball.x, ball.y);
     const distToGreen = dist(ball.x, ball.y, holeData.green.x, holeData.green.y);
 
-    // En el green: tiro raso preciso para embocar
     if (surf === 'green') {
       return { maxDist: 190, flightRatio: 0, maxHeight: 0, friction: 0.974, isPutt: true };
     }
-
-    // Aproximación corta fuera del green: chip controlado
     if (distToGreen < 145) {
       return { maxDist: 245, flightRatio: 0.80, maxHeight: 70, friction: 0.93, isPutt: false };
     }
 
-    // Potencia reforzada según el Par del hoyo para superar lagos y viento en contra
     const par = holeData.meta.par;
     if (par === 3) {
       return { maxDist: 400, flightRatio: 0.78, maxHeight: 84, friction: 0.94, isPutt: false };
@@ -53,7 +206,6 @@
     if (par === 5) {
       return { maxDist: 490, flightRatio: 0.70, maxHeight: 84, friction: 0.968, isPutt: false };
     }
-    // Par 4
     return { maxDist: 445, flightRatio: 0.72, maxHeight: 80, friction: 0.96, isPutt: false };
   }
 
@@ -93,7 +245,7 @@
   }
 
   // ==================== ESTADO ====================
-  let currentHoleIdx = 0; // 0..17
+  let currentHoleIdx = 0;
   let holeScores = new Array(18).fill(null);
   let holeStrokes = 0;
   let holeData = null;
@@ -115,13 +267,11 @@
   let drag = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
   let view = { scale: 1, offsetX: 0, offsetY: 0, dpr: 1 };
 
-  // ==================== GENERADOR DE VIENTO ====================
+  // ==================== VIENTO ====================
   function generateWindForHole(meta) {
-    // Viento dinámico pero divertido en cada hoyo (6 a 22 km/h)
     const angle = Math.random() * Math.PI * 2;
-    const base = meta.shape === 'par3Island' ? 10 : 6;
-    const speedKmh = Math.round(base + Math.random() * 14); // 6–24 km/h
-    // Fuerza que empuja la bola en el aire cada frame
+    const base = meta.num >= 10 ? 9 : 6; // En las cañadas (10–18) sopla un poco más
+    const speedKmh = Math.round(base + Math.random() * 14);
     const force = speedKmh * 0.0044;
     wind = {
       angle,
@@ -141,133 +291,37 @@
     }
   }
 
-  // ==================== GENERADOR DE CADA HOYO DE EL MOLINO (CON MUCHAS MÁS AGUAS) ====================
+  // ==================== CONSTRUCCIÓN DE CADA HOYO ====================
   function buildElMolinoHole(meta) {
-    const rand = mulberry32(meta.num * 7919 + meta.yards * 31);
+    const rand = mulberry32(meta.num * 9137 + meta.yards * 17);
+    const tee = { ...meta.tee };
+    const green = { ...meta.green, cupR: 11 };
+    const fairwayPts = meta.fw.map(([x, y]) => ({ x, y }));
+    const lakes = meta.lakes.map(([x, y, rx, ry, rot]) => ({ x, y, rx, ry, rot }));
+    const bunkers = meta.bunkers.map(([x, y, rx, ry, rot]) => ({ x, y, rx, ry, rot }));
+    const rocks = meta.rocks.map(([x, y, rx, ry]) => ({ x, y, rx, ry }));
 
-    let tee = { x: 300, y: 725 };
-    let green = { x: 300, y: 135, r: 46, cupR: 11 };
-    let fairwayPts = [];
-    let lakes = [];
-
-    if (meta.shape === 'par3Island') {
-      // Par 3 isla rodeado de agua por todos lados
-      tee = { x: 300, y: 660 };
-      green = { x: 300 + (rand() - 0.5) * 70, y: 220, r: 58, cupR: 11 };
-      fairwayPts = [
-        { x: 235, y: 730 }, { x: 365, y: 730 }, { x: 380, y: 595 }, { x: 220, y: 595 }
-      ];
-      lakes.push({ x: 300, y: 390, rx: 265, ry: 235, rot: 0, isIslandSea: true });
-    } else if (meta.shape === 'par3Water') {
-      // Par 3 con lago frontal y lagos laterales vigilando el green
-      tee = { x: 300, y: 665 };
-      green = { x: meta.water === 'left' ? 355 : 275, y: 210, r: 50, cupR: 11 };
-      fairwayPts = [
-        { x: 185, y: 735 }, { x: 415, y: 735 }, { x: 440, y: 520 },
-        { x: 465, y: 145 }, { x: 155, y: 145 }, { x: 165, y: 520 }
-      ];
-      lakes.push({ x: 300, y: 425, rx: 165, ry: 82, rot: (rand() - 0.5) * 0.25 });
-      lakes.push({ x: meta.water === 'left' ? 140 : 465, y: 230, rx: 88, ry: 85, rot: 0.2 });
-      lakes.push({ x: meta.water === 'left' ? 495 : 115, y: 520, rx: 75, ry: 70, rot: -0.2 });
-    } else if (meta.shape === 'doglegRight') {
-      tee = { x: 215, y: 725 };
-      green = { x: 415, y: 145, r: 46, cupR: 11 };
-      fairwayPts = [
-        { x: 140, y: 760 }, { x: 295, y: 760 }, { x: 315, y: 470 },
-        { x: 495, y: 230 }, { x: 480, y: 85 }, { x: 325, y: 95 },
-        { x: 175, y: 380 }, { x: 130, y: 580 }
-      ];
-      // Lago interior del dogleg + lago protegiendo el green + lago izquierdo
-      lakes.push({ x: 445, y: 495, rx: 98, ry: 88, rot: -0.2 });
-      lakes.push({ x: 310, y: 255, rx: 72, ry: 52, rot: 0.3 });
-      lakes.push({ x: 105, y: 345, rx: 74, ry: 84, rot: 0.15 });
-      lakes.push({ x: 525, y: 215, rx: 62, ry: 76, rot: -0.1 });
-    } else if (meta.shape === 'doglegLeft') {
-      tee = { x: 385, y: 725 };
-      green = { x: 185, y: 145, r: 46, cupR: 11 };
-      fairwayPts = [
-        { x: 305, y: 760 }, { x: 460, y: 760 }, { x: 470, y: 560 },
-        { x: 425, y: 375 }, { x: 275, y: 95 }, { x: 115, y: 90 },
-        { x: 105, y: 245 }, { x: 285, y: 475 }
-      ];
-      // Múltiples lagos en el quiebre, frente al green y costado derecho
-      lakes.push({ x: 155, y: 495, rx: 98, ry: 88, rot: 0.2 });
-      lakes.push({ x: 295, y: 265, rx: 72, ry: 52, rot: -0.3 });
-      lakes.push({ x: 495, y: 340, rx: 74, ry: 86, rot: -0.15 });
-      lakes.push({ x: 80, y: 210, rx: 58, ry: 72, rot: 0.1 });
-    } else if (meta.shape === 'sCurve') {
-      // Par 5 tipo S con arroyo cruzando y lagos en ambas curvas
-      tee = { x: 240, y: 740 };
-      green = { x: 350, y: 120, r: 45, cupR: 11 };
-      fairwayPts = [
-        { x: 155, y: 770 }, { x: 330, y: 770 }, { x: 430, y: 540 },
-        { x: 330, y: 330 }, { x: 460, y: 165 }, { x: 430, y: 70 },
-        { x: 245, y: 75 }, { x: 175, y: 305 }, { x: 265, y: 520 }, { x: 145, y: 635 }
-      ];
-      lakes.push({ x: 145, y: 485, rx: 88, ry: 74, rot: 0.2 });
-      lakes.push({ x: 465, y: 335, rx: 86, ry: 72, rot: -0.2 });
-      lakes.push({ x: 225, y: 205, rx: 68, ry: 48, rot: 0.25 });
-      lakes.push({ x: 485, y: 605, rx: 76, ry: 66, rot: -0.15 });
-    } else {
-      // Recto con agua a ambos lados y lago protegiendo el green
-      tee = { x: 300, y: 730 };
-      green = { x: 300 + (rand() - 0.5) * 60, y: 135, r: 46, cupR: 11 };
-      fairwayPts = [
-        { x: 195, y: 765 }, { x: 405, y: 765 }, { x: 430, y: 440 },
-        { x: 410, y: 85 }, { x: 190, y: 85 }, { x: 170, y: 440 }
-      ];
-      lakes.push({ x: 115, y: 490, rx: 84, ry: 105, rot: 0.1 });
-      lakes.push({ x: 485, y: 325, rx: 86, ry: 105, rot: -0.1 });
-      lakes.push({ x: green.x > 300 ? 185 : 415, y: 215, rx: 68, ry: 52, rot: 0 });
-    }
-
-    // Bunkers estilo von Hagge
-    const bunkers = [];
-    for (let i = 0; i < meta.bunkers; i++) {
-      for (let tries = 0; tries < 25; tries++) {
-        const nearGreen = i < 2;
-        const bx = nearGreen
-          ? green.x + (rand() - 0.5) * 145
-          : 110 + rand() * 380;
-        const by = nearGreen
-          ? green.y + (rand() - 0.5) * 120
-          : 230 + rand() * 410;
-        const brx = 23 + rand() * 13;
-        const bry = 15 + rand() * 10;
-        const bad =
-          dist(bx, by, tee.x, tee.y) < 75 ||
-          dist(bx, by, green.x, green.y) < green.r + brx - 4 ||
-          lakes.some((l) => !l.isIslandSea && pointInEllipse(bx, by, l.x, l.y, l.rx + brx + 6, l.ry + bry + 6, l.rot)) ||
-          (meta.shape === 'par3Island' && dist(bx, by, green.x, green.y) > green.r + 18) ||
-          bunkers.some((b) => dist(bx, by, b.x, b.y) < 58);
-        if (!bad) {
-          bunkers.push({ x: bx, y: by, rx: brx, ry: bry, rot: rand() * Math.PI });
-          break;
-        }
-      }
-    }
-
-    // Árboles
     const trees = [];
     for (let i = 0; i < meta.trees; i++) {
       for (let tries = 0; tries < 30; tries++) {
-        const side = i % 2 === 0 ? 55 + rand() * 115 : 430 + rand() * 115;
-        const ty = 110 + rand() * 610;
-        const tr = 15 + rand() * 9;
+        const tx = i % 2 === 0 ? 45 + rand() * 110 : 445 + rand() * 110;
+        const ty = 95 + rand() * 640;
+        const tr = 14 + rand() * 8;
         const bad =
-          dist(side, ty, tee.x, tee.y) < 75 ||
-          dist(side, ty, green.x, green.y) < green.r + tr + 18 ||
-          lakes.some((l) => pointInEllipse(side, ty, l.x, l.y, l.rx + tr + 8, l.ry + tr + 8, l.rot)) ||
-          bunkers.some((b) => dist(side, ty, b.x, b.y) < Math.max(b.rx, b.ry) + tr + 8) ||
-          trees.some((t) => dist(side, ty, t.x, t.y) < t.r + tr + 10);
+          dist(tx, ty, tee.x, tee.y) < 70 ||
+          dist(tx, ty, green.x, green.y) < green.r + tr + 16 ||
+          lakes.some((l) => pointInEllipse(tx, ty, l.x, l.y, l.rx + tr + 6, l.ry + tr + 6, l.rot)) ||
+          bunkers.some((b) => dist(tx, ty, b.x, b.y) < Math.max(b.rx, b.ry) + tr + 6) ||
+          rocks.some((r) => dist(tx, ty, r.x, r.y) < Math.max(r.rx, r.ry) + tr + 6) ||
+          trees.some((t) => dist(tx, ty, t.x, t.y) < t.r + tr + 10);
         if (!bad) {
-          trees.push({ x: side, y: ty, r: tr, shade: rand() > 0.45 ? '#156b42' : '#1e7f4e' });
+          trees.push({ x: tx, y: ty, r: tr, shade: rand() > 0.45 ? '#156b42' : '#1e7f4e' });
           break;
         }
       }
     }
 
-    return { meta, tee, green, fairwayPts, lakes, bunkers, trees };
+    return { meta, tee, green, fairwayPts, lakes, bunkers, rocks, trees };
   }
 
   function dist(x1, y1, x2, y2) {
@@ -298,18 +352,16 @@
   function getSurface(x, y) {
     if (!holeData) return 'rough';
     if (x < 12 || x > WORLD_W - 12 || y < 12 || y > WORLD_H - 12) return 'ob';
+    // Hoyo 5 de El Molino: O.B. oficial en el costado derecho
+    if (holeData.meta.obRight && x > WORLD_W - 58) return 'ob';
     if (dist(x, y, holeData.green.x, holeData.green.y) <= holeData.green.r) return 'green';
     for (const b of holeData.bunkers) {
       if (pointInEllipse(x, y, b.x, b.y, b.rx, b.ry, b.rot)) return 'bunker';
     }
-    // Primero revisamos los lagos normales (pueden morder el fairway para hacerlo más retador!)
     for (const l of holeData.lakes) {
-      if (!l.isIslandSea && pointInEllipse(x, y, l.x, l.y, l.rx, l.ry, l.rot)) return 'water';
+      if (pointInEllipse(x, y, l.x, l.y, l.rx, l.ry, l.rot)) return 'water';
     }
     if (pointInPoly(x, y, holeData.fairwayPts)) return 'fairway';
-    for (const l of holeData.lakes) {
-      if (l.isIslandSea && pointInEllipse(x, y, l.x, l.y, l.rx, l.ry, l.rot)) return 'water';
-    }
     return 'rough';
   }
 
@@ -333,16 +385,14 @@
       inAir: false
     };
 
-    subtitleEl.textContent = `Hoyo ${meta.num}/18 · Par ${meta.par} · ${meta.yards} yds · 💨 ${wind.speedKmh} km/h`;
+    subtitleEl.textContent = `Hoyo ${meta.num}/18 · Par ${meta.par} · ${meta.yards} yds · ${meta.note}`;
     parLabelEl.textContent = `PAR ${meta.par}`;
     renderHud();
     hintEl.classList.remove('hidden');
   }
 
   function getTotalVsPar() {
-    let strokes = 0;
-    let parSum = 0;
-    let played = 0;
+    let strokes = 0, parSum = 0, played = 0;
     for (let i = 0; i < 18; i++) {
       if (holeScores[i] !== null) {
         strokes += holeScores[i];
@@ -363,8 +413,8 @@
     const tot = getTotalVsPar();
     const meta = EL_MOLINO_HOLES[currentHoleIdx];
     flagsBarEl.innerHTML = `
-      <span class="cafe-flag-pill done">⛳ H${meta.num}/18</span>
-      <span class="cafe-flag-pill">💨 ${wind.speedKmh} km/h</span>
+      <span class="cafe-flag-pill done">⛳ H${meta.num}/18 · SI ${meta.si}</span>
+      <span class="cafe-flag-pill">${meta.zone}</span>
       <span class="cafe-flag-pill">Ronda: ${tot.played}/18 (${formatVsPar(tot.diff)})</span>
     `;
   }
@@ -391,7 +441,7 @@
     }
   }
 
-  // ==================== FÍSICA CON VIENTO REAL ====================
+  // ==================== FÍSICA ====================
   function shoot(dx, dy, power) {
     if (ball.moving || power < 0.08) return;
     const profile = getAutoShotProfile();
@@ -431,7 +481,6 @@
   function stepPhysics() {
     waterTime += 0.025;
 
-    // Mover ráfagas visuales de viento
     const wsSpeed = Math.max(0.8, wind.speedKmh * 0.14);
     const wdx = Math.cos(wind.angle) * wsSpeed;
     const wdy = Math.sin(wind.angle) * wsSpeed;
@@ -459,7 +508,6 @@
     const profile = currentShotProfile || getAutoShotProfile();
 
     if (ball.inAir) {
-      // ¡El viento empuja la pelota mientras vuela!
       const heightFactor = 0.65 + Math.min(1.2, ball.z / 55);
       ball.vx += wind.vx * heightFactor;
       ball.vy += wind.vy * heightFactor;
@@ -497,6 +545,7 @@
         return;
       }
 
+      // Rebote en árboles
       for (const t of holeData.trees) {
         const d = dist(ball.x, ball.y, t.x, t.y);
         const minD = t.r * 0.72 + 5;
@@ -509,6 +558,23 @@
           ball.vx = (ball.vx - 2 * dot * nx) * 0.58;
           ball.vy = (ball.vy - 2 * dot * ny) * 0.58;
           spawnParticles(ball.x, ball.y, '#4ade80', 7);
+        }
+      }
+
+      // Rebote en peñascos / rocas (Segunda vuelta de El Molino)
+      for (const r of holeData.rocks) {
+        const rr = (r.rx + r.ry) * 0.48;
+        const d = dist(ball.x, ball.y, r.x, r.y);
+        const minD = rr + 5;
+        if (d < minD && d > 0.01) {
+          const nx = (ball.x - r.x) / d;
+          const ny = (ball.y - r.y) / d;
+          ball.x = r.x + nx * minD;
+          ball.y = r.y + ny * minD;
+          const dot = ball.vx * nx + ball.vy * ny;
+          ball.vx = (ball.vx - 2 * dot * nx) * 0.75;
+          ball.vy = (ball.vy - 2 * dot * ny) * 0.75;
+          spawnParticles(ball.x, ball.y, '#cbd5e1', 8);
         }
       }
 
@@ -613,7 +679,7 @@
       user ? `Jugador: *${user}*` : '',
       `Resultado: *${tot.strokes} golpes (${formatVsPar(tot.diff)})* en ${tot.played} hoyos`,
       '',
-      'Juega los 18 hoyos de El Molino (con viento y lagos) aquí:',
+      'Juega los 18 hoyos de El Molino aquí:',
       window.GolfApp.getShareUrl()
     ]
       .filter(Boolean)
@@ -648,7 +714,6 @@
   }
 
   function drawWindCompass(ctx, w) {
-    // Brújula visual de viento en la esquina superior derecha
     const cx = w - 46;
     const cy = 46;
     const r = 30;
@@ -656,13 +721,12 @@
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(7, 38, 25, 0.82)';
+    ctx.fillStyle = 'rgba(7, 38, 25, 0.84)';
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#eab308';
     ctx.stroke();
 
-    // Flecha girada hacia la dirección real del viento
     ctx.translate(cx, cy);
     ctx.rotate(wind.angle);
     ctx.beginPath();
@@ -682,7 +746,6 @@
     ctx.fill();
     ctx.restore();
 
-    // Etiqueta km/h debajo de la brújula
     ctx.save();
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 11px sans-serif';
@@ -699,22 +762,21 @@
     ctx.save();
     ctx.scale(view.dpr, view.dpr);
 
-    // Rough exterior
+    // Fondo rough (más cálido/cañada en la segunda vuelta 10–18)
     const roughGrad = ctx.createLinearGradient(0, 0, 0, h);
-    roughGrad.addColorStop(0, '#2a7d46');
-    roughGrad.addColorStop(1, '#1e6336');
+    if (holeData.meta.num >= 10) {
+      roughGrad.addColorStop(0, '#2a6f41');
+      roughGrad.addColorStop(1, '#235933');
+    } else {
+      roughGrad.addColorStop(0, '#2a7d46');
+      roughGrad.addColorStop(1, '#1e6336');
+    }
     ctx.fillStyle = roughGrad;
     ctx.fillRect(0, 0, w, h);
 
     ctx.save();
     ctx.translate(view.offsetX, view.offsetY);
     ctx.scale(view.scale, view.scale);
-
-    // Lagos isla (debajo del fairway)
-    for (const l of holeData.lakes) {
-      if (!l.isIslandSea) continue;
-      drawLake(l);
-    }
 
     // Fairway moldeado
     drawPolyPath(holeData.fairwayPts);
@@ -738,10 +800,54 @@
     ctx.strokeStyle = '#2d8841';
     ctx.stroke();
 
-    // Lagos y arroyos adicionales (visibles y retadores alrededor y mordiendo el fairway)
+    // Estacas blancas de O.B. en el costado derecho del Hoyo 5 (como en El Molino real)
+    if (holeData.meta.obRight) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.setLineDash([8, 8]);
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(WORLD_W - 58, 60);
+      ctx.lineTo(WORLD_W - 58, WORLD_H - 40);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (let sy = 90; sy < WORLD_H - 50; sy += 75) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(WORLD_W - 62, sy, 8, 14);
+      }
+      ctx.fillStyle = '#fecaca';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('O.B.', WORLD_W - 44, 410);
+      ctx.restore();
+    }
+
+    // Múltiples lagos compactos
     for (const l of holeData.lakes) {
-      if (l.isIslandSea) continue;
       drawLake(l);
+    }
+
+    // Peñascos / Riscos (Segunda vuelta y cierre Hoyo 18 de El Molino)
+    for (const r of holeData.rocks) {
+      ctx.save();
+      ctx.translate(r.x, r.y);
+      ctx.beginPath();
+      ctx.ellipse(3, 5, r.rx, r.ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r.rx, r.ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#8b8378';
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = '#57534e';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(-r.rx * 0.2, -r.ry * 0.2, r.rx * 0.52, r.ry * 0.42, -0.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#a8a29e';
+      ctx.fill();
+      ctx.restore();
     }
 
     // Bunkers
@@ -759,7 +865,7 @@
       ctx.restore();
     }
 
-    // Green y bandera ondeando según dirección del viento
+    // Green y bandera
     const g = holeData.green;
     ctx.beginPath();
     ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
@@ -795,7 +901,7 @@
     ctx.fillStyle = 'rgba(255,255,255,0.35)';
     ctx.fillRect(holeData.tee.x - 22, holeData.tee.y - 8, 44, 16);
 
-    // Guía de tiro (más responsiva: maxPull = 125)
+    // Guía de tiro
     if (drag.active && !ball.moving) {
       const pullX = drag.startX - drag.curX;
       const pullY = drag.startY - drag.curY;
@@ -860,7 +966,7 @@
       ctx.fill();
     }
 
-    // Ráfagas visuales de viento cruzando el campo
+    // Ráfagas de viento
     ctx.save();
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
@@ -886,9 +992,7 @@
 
     ctx.restore();
 
-    // Brújula de viento fija en pantalla
     drawWindCompass(ctx, w);
-
     ctx.restore();
   }
 
@@ -897,18 +1001,17 @@
     ctx.translate(l.x, l.y);
     ctx.rotate(l.rot);
     ctx.beginPath();
-    ctx.ellipse(0, 0, l.rx + 7, l.ry + 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, l.rx + 5, l.ry + 5, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(255,255,255,0.28)';
     ctx.fill();
     ctx.beginPath();
     ctx.ellipse(0, 0, l.rx, l.ry, 0, 0, Math.PI * 2);
     ctx.fillStyle = '#1898c0';
     ctx.fill();
-    // Brillo suave de agua
     ctx.beginPath();
-    const waveOff = Math.sin(waterTime + l.x) * 6;
-    ctx.ellipse(-l.rx * 0.2 + waveOff, -l.ry * 0.18, l.rx * 0.45, l.ry * 0.2, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    const waveOff = Math.sin(waterTime + l.x) * 4;
+    ctx.ellipse(-l.rx * 0.18 + waveOff, -l.ry * 0.18, l.rx * 0.42, l.ry * 0.2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
     ctx.fill();
     ctx.restore();
   }
@@ -1003,15 +1106,11 @@
   });
 
   if (btnPrev) {
-    btnPrev.addEventListener('click', () => {
-      loadHole((currentHoleIdx + 17) % 18);
-    });
+    btnPrev.addEventListener('click', () => loadHole((currentHoleIdx + 17) % 18));
   }
 
   if (btnNext) {
-    btnNext.addEventListener('click', () => {
-      loadHole((currentHoleIdx + 1) % 18);
-    });
+    btnNext.addEventListener('click', () => loadHole((currentHoleIdx + 1) % 18));
   }
 
   btnRetry.addEventListener('click', () => {
