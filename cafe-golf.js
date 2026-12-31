@@ -731,6 +731,7 @@
   let currentTwoTier = false;
   let currentWavyGreen = false;
   let sandCenters = [];   // Centros de trampas ampliadas
+  let edgeRoughSet = new Set(); // Orillas con pasto largo que frenan la bola antes de salirse del campo
   let roadCars = [];      // Coches animados en sentido contrario (Hoyo 5)
   let cupPos = { x: 0, y: 0, z: 0 };
   let teePos = { x: 0, y: 0, z: 0 };
@@ -999,6 +1000,7 @@
     treeObstacles = [];
     rockObstacles = [];
     sandCenters = [];
+    edgeRoughSet = new Set();
     roadCars = [];
     flagMesh = null;
 
@@ -1218,6 +1220,18 @@
         else if (ch === 'C') topColor = 0x334155;
         else if (ch === 'T' || ch === 'K') topColor = 0x6f4d2d;
 
+        const isEmptyOB = (nr, nc) => {
+          if (nr < 0 || nr >= gridRows || nc < 0 || nc >= gridCols) return true;
+          const nch = holeGrid[nr][nc];
+          return !nch || nch === '.';
+        };
+        const isFairwayLike = ch === 'G' || ch === '1' || ch === '2' || ch === '3' || ch === 'V' || ch === 'L';
+        const isEdgeRough = isFairwayLike && (isEmptyOB(r, c - 1) || isEmptyOB(r, c + 1) || isEmptyOB(r - 1, c) || isEmptyOB(r + 1, c));
+        if (isEdgeRough) {
+          edgeRoughSet.add(`${r},${c}`);
+          topColor = checker ? 0x579e2e : 0x4d9027;
+        }
+
         const isExposed = (nr, nc) => {
           if (nr < 0 || nr >= gridRows || nc < 0 || nc >= gridCols) return true;
           const nch = holeGrid[nr][nc];
@@ -1260,6 +1274,18 @@
         sideMesh.receiveShadow = true;
         sideMesh.castShadow = true;
         courseGroup.add(sideMesh);
+
+        // Pasto un poco más largo en los cuadros de la orilla antes de salir del campo (detiene la bola!)
+        if (isEdgeRough) {
+          for (let k = 0; k < 4; k++) {
+            const tuftGeo = new THREE.ConeGeometry(0.11, 0.30, 4);
+            const tuft = new THREE.Mesh(tuftGeo, matRoughTuft);
+            const ox = ((k * 41 + r * 13) % 10 - 5) * 0.11;
+            const oz = ((k * 59 + c * 17) % 10 - 5) * 0.11;
+            tuft.position.set(x + ox, extraH + 0.14, z + oz);
+            courseGroup.add(tuft);
+          }
+        }
 
         if (ch === 'T') {
           // Árboles variados (altos que estorban el vuelo, medianos frondosos y bajos)
@@ -2024,7 +2050,9 @@
         return;
       }
 
-      // Física realista de desniveles en TODO el campo (fairway, bajadas, rough inclinado 'E' y todos los greens)
+      const onEdgeRough = typeof tile.r === 'number' && edgeRoughSet.has(`${tile.r},${tile.c}`);
+
+      // Física equilibrada de desniveles (se sienten las bajadas, pero sin aventar la bola fuera del campo en lomas suaves)
       let slopeMag = 0;
       if (tile.type !== 'S') {
         const eps = 0.45;
@@ -2035,8 +2063,8 @@
         const slopeX = (hx1 - hx0) / (2 * eps);
         const slopeZ = (hz1 - hz0) / (2 * eps);
         slopeMag = Math.hypot(slopeX, slopeZ);
-        // En el green la pendiente es muy sutil (desvía ligeramente sin devolver la bola a la trampa!)
-        const slopeGain = tile.type === 'E' ? 0.0145 : tile.type === 'P' ? 0.0018 : 0.0095;
+        let slopeGain = tile.type === 'E' ? 0.0085 : tile.type === 'P' ? 0.0018 : 0.0046;
+        if (onEdgeRough) slopeGain *= 0.35; // El pasto largo de la orilla frena el deslizamiento lateral
         ball.vx -= slopeX * slopeGain * dt;
         ball.vz -= slopeZ * slopeGain * dt;
       }
@@ -2059,20 +2087,21 @@
         }
       }
 
-      let fric = 0.968;
+      let fric = 0.960;
       if (tile.type === 'S') fric = 0.85;
-      else if (tile.type === 'R') fric = 0.915;
-      else if (tile.type === 'E') fric = 0.955; // Rough en declive permite rodar con claridad hacia el fairway
-      else if (tile.type === 'P') fric = 0.922; // Dentro del green frena más rápido y con trayectoria corta y controlada
+      else if (onEdgeRough) fric = 0.79; // Pasto largo de la orilla detiene la bola antes de salirse del campo!
+      else if (tile.type === 'R') fric = 0.89;
+      else if (tile.type === 'E') fric = 0.945;
+      else if (tile.type === 'P') fric = 0.922;
       const fricDt = Math.pow(fric, dt);
       ball.vx *= fricDt;
       ball.vz *= fricDt;
 
-      // En el green se detiene limpio al bajar velocidad (ya no se regresa a la trampa!); en bajadas del fairway sigue rodando hasta el fondo
+      // En el green y en el pasto largo de la orilla se detiene limpio; en bajadas fuertes del fairway sigue rodando hasta abajo
       const curSpd = Math.hypot(ball.vx, ball.vz);
       const shouldStop =
-        (tile.type === 'P' && curSpd < 0.0095) ||
-        (tile.type !== 'P' && curSpd < 0.0052 && slopeMag < 0.16);
+        ((tile.type === 'P' || onEdgeRough) && curSpd < 0.010) ||
+        (tile.type !== 'P' && !onEdgeRough && curSpd < 0.0068 && slopeMag < 0.28);
       if (shouldStop) {
         ball.vx = 0;
         ball.vz = 0;
