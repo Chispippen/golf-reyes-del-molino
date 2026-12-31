@@ -623,8 +623,8 @@
       cctx.restore();
     }
 
-    drawTorreyPineMark(W * 0.25, H * 0.5, 0.92);
-    drawTorreyPineMark(W * 0.75, H * 0.5, 0.92);
+    drawTorreyPineMark(W * 0.25, H * 0.5, 1.85);
+    drawTorreyPineMark(W * 0.75, H * 0.5, 1.85);
 
     const colorTex = new THREE.CanvasTexture(colorCanvas);
     colorTex.colorSpace = THREE.SRGBColorSpace;
@@ -884,28 +884,54 @@
         dirt.castShadow = true;
         courseGroup.add(dirt);
 
-        const capH = ch === 'S' ? 0.10 : 0.16;
-        const capGeo = new THREE.BoxGeometry(TILE_SIZE + 0.005, capH, TILE_SIZE + 0.005);
+        const capH = ch === 'S' ? 0.11 : 0.16;
+        const capW = ch === 'S' ? TILE_SIZE * 1.16 : TILE_SIZE + 0.005;
+        const capGeo = new THREE.BoxGeometry(capW, capH, capW);
         const cap = new THREE.Mesh(capGeo, ch === 'S' ? matSand : ch === 'T' || ch === 'K' ? matTreeDirt : topMat);
-        cap.position.set(x, extraH - capH / 2 + 0.02, z);
+        cap.position.set(x, extraH - capH / 2 + (ch === 'S' ? 0.035 : 0.02), z);
         cap.receiveShadow = true;
         courseGroup.add(cap);
 
         if (ch === 'T') {
-          const trunkGeo = new THREE.CylinderGeometry(0.08, 0.13, 0.55, 6);
+          // Árbol 3D frondoso con copa amplia en múltiples capas
+          const trunkGeo = new THREE.CylinderGeometry(0.10, 0.16, 0.65, 7);
           const trunk = new THREE.Mesh(trunkGeo, matTrunk);
-          trunk.position.set(x, extraH + 0.27, z);
+          trunk.position.set(x, extraH + 0.32, z);
           trunk.castShadow = true;
           courseGroup.add(trunk);
 
-          const crownGeo = new THREE.CylinderGeometry(0.18, 0.43, 1.5, 6);
-          const crown = new THREE.Mesh(crownGeo, checker ? matLeaves1 : matLeaves2);
-          crown.position.set(x, extraH + 1.2, z);
-          crown.rotation.y = (r * 0.7 + c * 1.1) % Math.PI;
-          crown.castShadow = true;
-          courseGroup.add(crown);
+          const crownGroup = new THREE.Group();
+          const mainCrownGeo = new THREE.DodecahedronGeometry(0.68, 0);
+          const mainCrown = new THREE.Mesh(mainCrownGeo, checker ? matLeaves1 : matLeaves2);
+          mainCrown.position.set(0, 1.15, 0);
+          mainCrown.scale.set(1.12, 1.08, 1.12);
+          mainCrown.castShadow = true;
+          mainCrown.receiveShadow = true;
+          crownGroup.add(mainCrown);
 
-          treeObstacles.push({ x, z, r: 0.34 });
+          const side1Geo = new THREE.DodecahedronGeometry(0.46, 0);
+          const side1 = new THREE.Mesh(side1Geo, matLeaves2);
+          side1.position.set(0.34, 0.96, 0.24);
+          side1.castShadow = true;
+          crownGroup.add(side1);
+
+          const side2Geo = new THREE.DodecahedronGeometry(0.44, 0);
+          const side2 = new THREE.Mesh(side2Geo, matLeaves1);
+          side2.position.set(-0.32, 1.02, -0.22);
+          side2.castShadow = true;
+          crownGroup.add(side2);
+
+          const topCrownGeo = new THREE.DodecahedronGeometry(0.42, 0);
+          const topCrown = new THREE.Mesh(topCrownGeo, matLeaves1);
+          topCrown.position.set(0.05, 1.62, -0.04);
+          topCrown.castShadow = true;
+          crownGroup.add(topCrown);
+
+          crownGroup.position.set(x, extraH, z);
+          crownGroup.rotation.y = (r * 0.7 + c * 1.1) % Math.PI;
+          courseGroup.add(crownGroup);
+
+          treeObstacles.push({ x, z, r: 0.42 });
         }
 
         if (ch === 'K') {
@@ -1006,8 +1032,9 @@
   // ==================== CARGAR HOYO ====================
   function generateWind(meta) {
     const angle = Math.random() * Math.PI * 2;
-    const speedKmh = Math.round((meta.num >= 10 ? 8 : 5) + Math.random() * 14);
-    const force = speedKmh * 0.00014;
+    // Viento moderado y jugable (3 a 14 km/h)
+    const speedKmh = Math.round((meta.num >= 10 ? 5 : 3) + Math.random() * 9);
+    const force = speedKmh * 0.000075;
     wind = {
       angle,
       speedKmh,
