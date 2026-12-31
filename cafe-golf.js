@@ -727,6 +727,42 @@
   let camRadius = 25.0;
   let camTarget = { x: 0, y: 0.3, z: 0 };
   let desiredTarget = { x: 0, y: 0.3, z: 0 };
+  let camPanState = { active: false, targetAzimuth: Math.PI * 0.5, targetPolar: 1.04, targetRadius: 20.0 };
+
+  function startShotCameraPan(withIntroOffset = false) {
+    const dx = cupPos.x - ball.x;
+    const dz = cupPos.z - ball.z;
+    const dist = Math.max(0.5, Math.hypot(dx, dz));
+    const dirX = dx / dist;
+    const dirZ = dz / dist;
+
+    // Ángulo exacto detrás de la bola apuntando directo hacia la bandera
+    const targetAz = Math.atan2(ball.z - cupPos.z, ball.x - cupPos.x);
+    const targetPol = dist < 5.5 ? 0.96 : 1.06;
+    const targetRad = Math.max(9.8, Math.min(23.5, dist * 1.1 + 7.2));
+
+    const lookAhead = Math.min(dist * 0.36, 4.0);
+    desiredTarget = {
+      x: ball.x + dirX * lookAhead,
+      y: Math.max(0.25, ball.y + 0.15),
+      z: ball.z + dirZ * lookAhead
+    };
+
+    if (withIntroOffset) {
+      // Inicia un poco de lado y ligeramente arriba para hacer el paneo cinematográfico en cámara lenta hasta alinear con la bandera
+      camAzimuth = targetAz - 0.52;
+      camPolar = 0.74;
+      camRadius = Math.min(29.0, targetRad + 5.0);
+      camTarget = { x: desiredTarget.x, y: desiredTarget.y + 0.35, z: desiredTarget.z };
+    }
+
+    camPanState = {
+      active: true,
+      targetAzimuth: targetAz,
+      targetPolar: targetPol,
+      targetRadius: targetRad
+    };
+  }
 
   let currentHoleIdx = 0;
   let currentRoundScores = new Array(18).fill(null);
@@ -3677,12 +3713,10 @@
       inAir: false
     };
 
-    desiredTarget = { x: teePos.x * 0.45, y: 0.3, z: teePos.z * 0.45 };
-    camTarget = { ...desiredTarget };
-    camRadius = meta.par === 5 ? 28.5 : meta.par === 3 ? 20.5 : 25.0;
     setSelectedClub(meta.par === 3 ? 'iron' : 'driver');
     showClubSelector(true);
     updateBallVisuals();
+    startShotCameraPan(true);
     updateCameraTransform();
     renderHoleUI();
     if (fireDriveReady) {
@@ -4272,8 +4306,26 @@
       gd.mesh.position.set(gx, gy, gz);
     }
 
+    // Paneo suave en cámara lenta (no tan lenta) hasta quedar detrás del tiro viendo hacia la bandera
+    if (camPanState.active && !ball.moving) {
+      const panLerp = 0.048;
+      const dAz = Math.atan2(Math.sin(camPanState.targetAzimuth - camAzimuth), Math.cos(camPanState.targetAzimuth - camAzimuth));
+      const dPol = camPanState.targetPolar - camPolar;
+      const dRad = camPanState.targetRadius - camRadius;
+      camAzimuth += dAz * panLerp;
+      camPolar += dPol * panLerp;
+      camRadius += dRad * panLerp;
+      if (Math.abs(dAz) < 0.006 && Math.abs(dPol) < 0.006 && Math.abs(dRad) < 0.06) {
+        camAzimuth = camPanState.targetAzimuth;
+        camPolar = camPanState.targetPolar;
+        camRadius = camPanState.targetRadius;
+        camPanState.active = false;
+      }
+    }
+
     // Seguimiento suave de cámara hacia el objetivo (útil en hoyos largos en L)
     camTarget.x += (desiredTarget.x - camTarget.x) * 0.06;
+    camTarget.y += (desiredTarget.y - camTarget.y) * 0.06;
     camTarget.z += (desiredTarget.z - camTarget.z) * 0.06;
     updateCameraTransform();
 
@@ -4338,7 +4390,7 @@
         ball.inAir = false;
         ball.moving = false;
         ballOnFire = false;
-        desiredTarget = { x: ball.x * 0.72, y: 0.3, z: ball.z * 0.72 };
+        startShotCameraPan(false);
         spawn3DParticles(ball.x, ball.y + 0.12, ball.z, 0xe6ccb2, 10);
         if (isOnGreen()) {
           setSelectedClub('putter');
@@ -4496,7 +4548,7 @@
         ball.vz = 0;
         ball.moving = false;
         ballOnFire = false;
-        desiredTarget = { x: ball.x * 0.72, y: 0.3, z: ball.z * 0.72 };
+        startShotCameraPan(false);
 
         if (isOnGreen()) {
           setSelectedClub('putter');
@@ -4547,6 +4599,7 @@
     ballOnFire = false;
     strokesNumEl.textContent = String(holeStrokes);
     updateBallVisuals();
+    startShotCameraPan(false);
     syncBunkerClubLock();
     showClubSelector(!isOnGreen());
     renderHoleUI();
@@ -4802,6 +4855,7 @@
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (dragState.mode === 'pinch' && activePointers.size === 2) {
+        camPanState.active = false;
         const pts = [...activePointers.values()];
         const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         const delta = dragState.lastPinch - d;
@@ -4812,6 +4866,7 @@
       }
 
       if (dragState.mode === 'orbit') {
+        camPanState.active = false;
         const dx = e.clientX - dragState.curX;
         const dy = e.clientY - dragState.curY;
         camAzimuth += dx * 0.008;
