@@ -405,13 +405,15 @@
     },
     {
       // Hoyo 18 (Par 4 · 397 yds · CIERRE ESPECTACULAR):
-      // Tee AÚN MÁS ALTO ('X' = 4.15, ~7 pisos arriba!), primer río angosto, acantilado con piedras ('K') a la izq.,
-      // segundo río angosto enfrente del green grande rodeado en U por enorme trampa de arena
+      // Tee ~7 pisos arriba ('X' = 4.15), primer río angosto, acantilado con piedras ('K') a la izq.,
+      // segundo río angosto enfrente del green grande rodeado en U por enorme trampa de arena + bosque de árboles atrás
       num: 18, par: 4, yards: 397, si: 10, zone: 'Cierre · 7 Pisos y Bunker en U',
       teeElev: 4.15,
       grid: [
-        '.SSSSSSSSSS.',
-        '.SSASSSSASS.',
+        'TTTTTTTTTTTT',
+        'TTSTTTTTTSTT',
+        'TSSSSSSSSSST',
+        'TSSASSSSASS.',
         '.SSPPPPPPSS.',
         '.SSPPPPPPSS.',
         '.SSPPPPPPSS.',
