@@ -10,168 +10,164 @@
   // Leyenda extra: 'A' = Trampa de arena LEVANTADA | 's' = Trampa chiquita | 'L' = Fairway un piso abajo (-0.55)
   const EL_MOLINO_3D_HOLES = [
     {
-      // Hoyo 1 (Par 4 · 416 yds): Trampas de arena LEVANTADAS ('A') justo donde cae el Driver y trampa levantada a la IZQUIERDA del green
+      // Hoyo 1 (Par 4 · 416 yds): Fairway más angosto, trampas LEVANTADAS ('A') en caída y green más grande con trampa izq.
       num: 1, par: 4, yards: 416, si: 17, zone: 'Par 4 · 416 yds',
       grid: [
-        '..GGPPPGG..',
-        '.AAGPPPGG..',
-        '.AAGGGGGGG.',
-        '..GGGGGGG..',
-        '..G1AA1GG..',
-        '..GAA1GGG..',
-        '..G1AA1GG..',
-        '..G1121GGT.',
-        '..G1GGGGG..',
-        '.TGGVGGGGG.',
-        '.TGGG1GGGG.',
-        '..GGGGGGGG.',
-        '..GGBGGGGG.',
-        '...GGGGGG..'
+        '..GPPPPGG..',
+        '.AGPPPPGG..',
+        '.AGPPPPGG..',
+        '..G1GGGG...',
+        '..G1AA1G...',
+        '..GAA1GG...',
+        '..G1AA1G...',
+        '..G1121GT..',
+        '..G1GGGG...',
+        '.TGGVGGGG..',
+        '.TGG1GGGG..',
+        '..GGGGGG...',
+        '..GGBGGG...',
+        '...GGGG....'
       ]
     },
     {
-      // Hoyo 2 (Par 5 · 569 yds · EN FORMA DE L CON DESNIVEL DE 1 PISO ABAJO):
-      // Salida y fairway alto ('2'/'1') con ~10 trampas chiquitas ('s') a la izquierda;
-      // 2do tiro baja UN PISO ABAJO ('L') pegado a un lago largo tipo río ('W') por toda la izquierda hasta el green
+      // Hoyo 2 (Par 5 · 569 yds · EN L CON DESNIVEL DE 1 PISO ABAJO):
+      // Fairway angosto, río más angosto ('W') a la izq., ~10 trampitas ('s') en salida, green más grande
       num: 2, par: 5, yards: 569, si: 9, zone: 'Par 5 · Desnivel y Río Izq.',
       grid: [
-        'WWLSPPPGG....',
-        'WWLSPPPGG....',
-        'WWLLLLGGG....',
-        'WWLLLLLGG....',
-        'WWLLLLLGG....',
-        'WWLLLLLGG....',
-        '.WWLLLLLGG...',
-        '.WWLLLLGG1...',
-        '..WWss1221G..',
-        '...sss1221G..',
-        '...sss1221G..',
-        '...ss12221G..',
-        '....s1221GG..',
-        '....G121GGG..',
-        '....G11GGGG..',
-        '....GBGGGGR..',
-        '....GGGGGR...',
-        '.....GGGG....'
+        '.WLSPPPPG....',
+        '.WLSPPPPG....',
+        '.WLSPPPPG....',
+        '.WLLLLGG.....',
+        '.WLLLLGG.....',
+        '.WLLLLGG.....',
+        '..WLLLLGG....',
+        '..WLLLGG1....',
+        '...Wss121G...',
+        '...sss121G...',
+        '...sss121G...',
+        '...ss1221G...',
+        '....s121GG...',
+        '....G121GG...',
+        '....G11GGG...',
+        '....GBGGGR...',
+        '....GGGGR....',
+        '.....GGG.....'
       ]
     },
     {
-      // Hoyo 3 (Par 4 · 325 yds): Fairway angosto entre río a la IZQUIERDA y lago a la DERECHA que cubre el green;
-      // Trampas de arena atrás del green, agua rodeando el resto del green; SOLO se entra por el lado IZQUIERDO del green
+      // Hoyo 3 (Par 4 · 325 yds): Fairway muy angosto entre río angosto a la IZQUIERDA y lago a la DERECHA que cubre el green;
+      // Trampas atrás del green, green más grande con entrada SOLO por la IZQUIERDA
       num: 3, par: 4, yards: 325, si: 11, zone: 'Par 4 · Río Izq. y Lago Der.',
       grid: [
-        '.....SSSSSS..',
-        '...GGSSPPPWW.',
-        '..GGGGPPPPWW.',
-        '.WGG11GWWWWW.',
-        '.WGG12GWWWWW.',
+        '....SSSSSS...',
+        '..GGSSPPPPW..',
+        '.GGGGPPPPPWW.',
+        '.WGG1PPPPWWW.',
+        '.WG12GWWWWWW.',
         '.WG11GWWWWWW.',
         '.WG12GWWWWW..',
-        '.WGG1GGWWWW..',
-        '.WWGGGGWWW...',
-        '.WWGG1GGW....',
-        '..WWGGGGGG...',
-        '...WGGGBGG...',
-        '....GGGGGG...'
+        '.WGG1GWWWW...',
+        '.WGGGGWWW....',
+        '..WGG1GGW....',
+        '..WGGGGGG....',
+        '...WGGGBG....',
+        '....GGGGG....'
       ]
     },
     {
-      // Hoyo 4 (Par 3 · 159 yds): Par 3 de un golpe con green un poco elevado (greenElev: 0.42)
-      // y protegido por muchas trampas de arena alrededor (frente, derecha, izquierda y atrás)
+      // Hoyo 4 (Par 3 · 159 yds): Par 3 con green elevado más grande y protegido por muchas trampas de arena
       num: 4, par: 3, yards: 159, si: 15, zone: 'Par 3 · Green Alto y Trampas',
       greenElev: 0.42,
       grid: [
         '.GSSSSSG..',
-        '.SSPPPSS..',
-        '.ASPPPSA..',
-        '.GGSASGG..',
+        '.SPPPPS...',
+        '.APPPPA...',
+        '.SPPPPS...',
+        '.GGSASG...',
         '.GG1SSAG..',
         '.G121SSG..',
-        '.G1GGWWWW.',
-        '.GGGGWWWW.',
-        '.GGGBWWWW.',
-        '..GGGGWW..'
+        '.G1GGWWW..',
+        '.GGGGWWW..',
+        '.GGGBWWW..',
+        '..GGGWW...'
       ]
     },
     {
-      // Hoyo 5 (Par 4 · 441 yds · Hcp 1): Tee 3 pisos arriba ('H'), lago/río amplio a la IZQUIERDA,
-      // calle con coches en sentido contrario a la DERECHA ('C' = OB), río cruzando antes del green y green 1 piso arriba
+      // Hoyo 5 (Par 4 · 441 yds · Hcp 1): Tee 3 pisos arriba ('H'), lago/río a la IZQUIERDA, fairway angosto,
+      // calle con coches en sentido contrario a la DERECHA ('C' = OB), río angosto antes del green más grande 1 piso arriba
       num: 5, par: 4, yards: 441, si: 1, zone: 'Hcp 1 · 3 Pisos y Calle OB',
       teeElev: 1.5,
       greenElev: 0.55,
       grid: [
-        'WWWGPPPGGGRCC',
-        'WWWGPPPGGGRCC',
-        'WWWGGGGGGGRCC',
-        'WWWWWWWWWWWCC',
-        'WWWWWWWWWWWCC',
-        'WWWGG1GGGGRCC',
-        'WWWGG121GGRCC',
-        'WWWGG1GGGGRCC',
-        'WWWGGGGGGGRCC',
-        'WWWGG11GGGRCC',
-        'WWGG1221GGRCC',
-        'WWGG2332GGRCC',
-        'WWGGHHHHGGRCC',
-        'WWGGHBHHGGRCC',
-        'WWGGHHHHGGRCC'
+        'WWGPPPPGGRCC',
+        'WWGPPPPGGRCC',
+        'WWGPPPPGGRCC',
+        'WWWWWWWWWWCC',
+        'WWGG1GGGRCC.',
+        'WWGG121GRCC.',
+        'WWGG1GGGRCC.',
+        'WWGGGGGGRCC.',
+        'WWGG11GGRCC.',
+        'WGG1221GRCC.',
+        'WGG2332GRCC.',
+        'WGGHHHHGRCC.',
+        'WGGHBHHGRCC.',
+        'WGGHHHHGRCC.'
       ]
     },
     {
-      // Hoyo 6 (Par 4 · 435 yds): Fairway muy angosto, río por TODA la izquierda hasta el green,
-      // rough derecho en declive ('E') que regresa la bola al fairway, trampas solo a la derecha del green
+      // Hoyo 6 (Par 4 · 435 yds): Fairway muy angosto, río angosto ('W') por TODA la izq.,
+      // rough derecho en declive ('E') que regresa la bola, green más grande con trampas solo a la derecha
       num: 6, par: 4, yards: 435, si: 7, zone: 'Par 4 · Río Izq. y Declive Der.',
       grid: [
-        'WWGGPPPGSS.',
-        'WWGGPPPGSS.',
-        'WWGGG1GGEE.',
-        'WWGGG1GEEE.',
-        'WWGG1GGEEE.',
-        'WWGG1GGEEE.',
-        'WWGGG1GEEE.',
-        'WWGG1GGEEE.',
-        'WWGG1GGEEE.',
-        'WWGGG1GEEE.',
-        'WWGG1GGEE..',
-        'WWGGGGGG...',
-        'WWGGBGGG...',
-        'WWGGGGGG...'
+        '.WGPPPPSS..',
+        '.WGPPPPSS..',
+        '.WGPPPPSS..',
+        '.WGG1GGEE..',
+        '.WGG1GEEE..',
+        '.WG1GGEEE..',
+        '.WG1GGEEE..',
+        '.WGG1GEEE..',
+        '.WG1GGEEE..',
+        '.WG1GGEEE..',
+        '.WGG1GEE...',
+        '.WGGGGGG...',
+        '.WGGBGGG...',
+        '.WGGGGGG...'
       ]
     },
     {
-      // Hoyo 7 (Par 4 · 415 yds · Hcp 3): Tee 1 piso arriba ('U'), Driver protegido por trampas izq. y der.,
-      // green MUY PEQUEÑO con trampas SOLO atrás del green
+      // Hoyo 7 (Par 4 · 415 yds · Hcp 3): Tee 1 piso arriba ('U'), fairway angosto con trampas izq. y der.,
+      // green pequeño-compacto con trampas SOLO atrás del green
       num: 7, par: 4, yards: 415, si: 3, zone: 'Hcp 3 · Green Pequeño',
       teeElev: 0.55,
-      greenScale: 0.58,
       grid: [
         '..GSSSSSG..',
         '..GSSSSSG..',
-        '...GGPGG...',
-        '...GGPGG...',
-        '..GGG1GGG..',
-        '.GG121GGG..',
-        '.SSG11GSS..',
-        '.AAG12GAA..',
-        '.SSG11GSS..',
-        '..GG1GGGG..',
-        '..GGGGGGG..',
-        '..GUUUUGG..',
-        '..GUUBUGG..',
-        '..GUUUUGG..'
+        '...GPPPG...',
+        '...GPPPG...',
+        '..GG1GGG...',
+        '.GG121GG...',
+        '.SSG1GSS...',
+        '.AAG1GAA...',
+        '.SSG1GSS...',
+        '..GG1GGG...',
+        '..GGGGGG...',
+        '..GUUUUG...',
+        '..GUUBUG...',
+        '..GUUUUG...'
       ]
     },
     {
-      // Hoyo 8 (Par 3 · 185 yds): Par 3 de 1 golpe cruzando un río antes del green,
-      // y GREEN DE DOS PISOS ('Q' piso alto atrás + 'P' piso bajo adelante)
+      // Hoyo 8 (Par 3 · 185 yds): Par 3 cruzando un río más angosto ('W') antes del green grande de 2 pisos ('Q' + 'P')
       num: 8, par: 3, yards: 185, si: 5, zone: 'Par 3 · Río y Green 2 Pisos',
       twoTierGreen: true,
       grid: [
-        '.GGQQQQGG.',
-        '.GGQQQQGG.',
-        '.GGPPPPGG.',
-        '.GGPPPPGG.',
-        'WWWWWWWWWW',
+        '.GQQQQQGG.',
+        '.GQQQQQGG.',
+        '.GPPPPPGG.',
+        '.GPPPPPGG.',
+        '.GPPPPPGG.',
         'WWWWWWWWWW',
         '.GG1111GG.',
         '.GGGGGGGG.',
@@ -180,97 +176,94 @@
       ]
     },
     {
-      // Hoyo 9 (Par 5 · 513 yds · UNO DE LOS MÁS LARGOS): 3 golpes (o 2 drivers perfectos),
-      // río por TODA la izquierda, rough derecho muy inclinado ('E') hacia el fairway,
-      // y zona de driver con río izquierda + muchas trampas de arena a la derecha
+      // Hoyo 9 (Par 5 · 513 yds · UNO DE LOS MÁS LARGOS): Fairway angosto, río angosto ('W') toda la izq.,
+      // rough derecho muy inclinado ('E'), muchas trampas a la derecha en caída del driver, green más grande
       num: 9, par: 5, yards: 513, si: 13, zone: 'Par 5 Largo · Río y Declive',
       grid: [
-        'WWGGPPPGGEE.',
-        'WWGGPPPGGEE.',
-        'WWGGG1GGGEE.',
-        'WWGG121GGEE.',
-        'WWGG11GGEEE.',
-        'WWGGG1GGEEE.',
-        'WWGG12GGEEE.',
-        'WWGG11GGEEE.',
-        'WWGG1GGSSAE.',
-        'WWGG1GGSSAE.',
-        'WWGG12GSSAE.',
-        'WWGG11GSSAE.',
-        'WWGG1GGSSAE.',
-        'WWGG1GGGEEE.',
-        'WWGG12GGEEE.',
-        'WWGG11GGEEE.',
-        'WWGGGGGGEE..',
-        'WWGGGGGGG...',
-        'WWGGBGGGG...',
-        'WWGGGGGG....'
+        '.WGPPPPGGEE.',
+        '.WGPPPPGGEE.',
+        '.WGPPPPGGEE.',
+        '.WGG121GGEE.',
+        '.WGG11GGEEE.',
+        '.WGGG1GGEEE.',
+        '.WGG12GGEEE.',
+        '.WGG11GGEEE.',
+        '.WGG1GSSAE..',
+        '.WGG1GSSAE..',
+        '.WGG1GSSAE..',
+        '.WGG1GSSAE..',
+        '.WGG1GSSAE..',
+        '.WGG1GGEEE..',
+        '.WGG12GEEE..',
+        '.WGG11GEEE..',
+        '.WGGGGGEE...',
+        '.WGGGGGG....',
+        '.WGGBGGG....',
+        '.WGGGGG.....'
       ]
     },
     {
       // Hoyo 10 (Par 4 · 392 yds · Hcp 6 · DE LOS MÁS COMPLICADOS): Tee 3 pisos arriba ('H'),
-      // acantilados OB a la IZQUIERDA ('.' + 'K'), caída angosta con trampa chiquita ('s'),
-      // rough derecho muy inclinado ('E') hacia el fairway, green con acantilado + 1 trampa izq. y 1 trampa der.
+      // acantilados OB a la IZQUIERDA ('.' + 'K'), fairway muy angosto con trampa chiquita ('s'),
+      // rough derecho inclinado ('E'), green más grande con acantilado + trampa izq. y der.
       num: 10, par: 4, yards: 392, si: 6, zone: 'Hcp 6 · Acantilado 3 Pisos',
       teeElev: 1.5,
       grid: [
-        '.KSPPPSG.....',
-        '.KSPPPSGE....',
-        '..KGG1GGE....',
+        '.KSPPPPSG....',
+        '.KSPPPPSGE...',
+        '.KSPPPPSGE...',
         '..KG1sGGEE...',
-        '...KG1GGEE...',
-        '...KGG1GEEE..',
-        '....KG1GEEE..',
-        '....KGG1GEE..',
-        '....KG121GE..',
-        '....KG232GE..',
+        '...KG1GEE....',
+        '...KG1GEEE...',
+        '....KG1GEE...',
+        '....KG1GEE...',
+        '....KG12GE...',
+        '....KG23GE...',
         '....KHHHHG...',
         '....KHHBHG...',
         '....KHHHHG...'
       ]
     },
     {
-      // Hoyo 11 (Par 5 · 559 yds): Salida derecha con trampas; 2do tiro con 2 rutas:
-      // cruzar el acantilado con agua ('K'/'W') hacia el fairway izquierdo, o irse derecho por pasillo entre MUCHAS trampas;
-      // Green MUY LARGO Y ANGOSTO
+      // Hoyo 11 (Par 5 · 559 yds): Fairway angosto con trampas; 2do tiro con 2 rutas:
+      // cruzar acantilado con río angosto ('K'/'W') al fairway izq., o pasillo entre MUCHAS trampas;
+      // Green MUY LARGO Y ANGOSTO (más largo y jugable)
       num: 11, par: 5, yards: 559, si: 12, zone: 'Par 5 · 2 Rutas y Green Largo',
-      greenScaleX: 0.56,
-      greenScaleZ: 1.65,
       grid: [
-        '...GGPPGG......',
-        '...GGPPGG......',
-        '...GGPPGG......',
-        '...GGPPGG......',
-        '..GG11GGG......',
-        '.GGG1KWWGS1SG..',
-        '.GGG1KWWGSAAG..',
-        '.GGG1KWWGS1SG..',
-        '..GGGKWWGSAAG..',
-        '....KKWWGS1SG..',
-        '.....KWWGS1SG..',
-        '.....KWWG11GG..',
-        '......KWG121G..',
-        '......KGS11SG..',
-        '......KGG1GGG..',
-        '......KGGGGGG..',
-        '......KGGBGGG..',
-        '.......GGGGG...'
+        '...GPPPG.......',
+        '...GPPPG.......',
+        '...GPPPG.......',
+        '...GPPPG.......',
+        '...GPPPG.......',
+        '..GG11GG.......',
+        '.GGG1KWGS1SG...',
+        '.GGG1KWGSAAG...',
+        '.GGG1KWGS1SG...',
+        '..GGGKWGSAAG...',
+        '....KKWGS1SG...',
+        '.....KWGS1SG...',
+        '.....KWG11G....',
+        '......KWG12G...',
+        '......KGS1SG...',
+        '......KGG1G....',
+        '......KGGGGG...',
+        '......KGGBGG...',
+        '.......GGGG....'
       ]
     },
     {
-      // Hoyo 12 (Par 3 · 165 yds · SUBIDA Y GREEN DE 3 PISOS):
-      // Subida fuerte (si te quedas corto, la bola rueda hacia atrás), MUCHÍSIMAS trampas a la izquierda,
-      // y GREEN DE 3 PISOS: 1ro abajo ('P'), 2do en medio ('Q'), 3ro hasta arriba ('Z', complicado llegar)
+      // Hoyo 12 (Par 3 · 165 yds · SUBIDA Y GREEN GRANDE DE 3 PISOS):
+      // Subida fuerte (rueda atrás si quedas corto), muchísimas trampas izq. y GREEN DE 3 PISOS ('P' / 'Q' / 'Z')
       num: 12, par: 3, yards: 165, si: 18, zone: 'Par 3 · Subida y Green 3 Pisos',
       greenElev: 0.95,
       twoTierGreen: true,
       grid: [
-        '.SSZZZZZGG.',
-        '.SSZZZZZGG.',
-        '.ASQQQQQGG.',
-        '.SSQQQQQGG.',
-        '.ASPPPPPGG.',
-        '.SSPPPPPGG.',
+        '.SSZZZZZZG.',
+        '.SSZZZZZZG.',
+        '.ASQQQQQQG.',
+        '.SSQQQQQQG.',
+        '.ASPPPPPPG.',
+        '.SSPPPPPPG.',
         '.SS33333GG.',
         '.SS22222GG.',
         '.GG11111GG.',
@@ -282,92 +275,88 @@
     },
     {
       // Hoyo 13 (Par 5 · 575 yds · MUCHO VIENTO EN CONTRA):
-      // Viento fuerte en contra (24-29 km/h) que obliga a llegar en 3 golpes, trampas a la IZQUIERDA en 1ro y 2do tiro
+      // Viento fuerte en contra (24-29 km/h) -> obliga a 3 golpes, fairway angosto, trampas izq., green más grande
       num: 13, par: 5, yards: 575, si: 14, zone: 'Par 5 · Viento Fuerte en Contra',
       headwindKmh: 24,
       grid: [
-        '...GGPPPGG..',
-        '...GGPPPGG..',
-        '...GG11GGG..',
-        '..SSG121GG..',
-        '..SSG11GGG..',
-        '..ASG121GG..',
-        '..SSG11GGG..',
-        '..GGG121GG..',
-        '..GGG11GGG..',
-        '..GGG1GGGG..',
-        '..SSG121GG..',
-        '..ASG11GGG..',
-        '..SSG121GG..',
-        '..GGG11GGG..',
-        '..GGG1GGGG..',
-        '..GGGGGGGG..',
-        '..GGGBGGGG..',
-        '...GGGGGG...'
+        '...GPPPPGG..',
+        '...GPPPPGG..',
+        '...GPPPPGG..',
+        '..SSG121G...',
+        '..SSG11GG...',
+        '..ASG121G...',
+        '..SSG11GG...',
+        '..GGG121G...',
+        '..GGG11GG...',
+        '..GGG1GGG...',
+        '..SSG121G...',
+        '..ASG11GG...',
+        '..SSG121G...',
+        '..GGG11GG...',
+        '..GGG1GGG...',
+        '..GGGGGGG...',
+        '..GGGBGGG...',
+        '...GGGGG....'
       ]
     },
     {
       // Hoyo 14 (Par 4 · 455 yds · Hcp 2 · BAJADA IMPRESIONANTE):
-      // Bajada completa (tee muy alto), río antes del green (Driver largo llega al río), lago grande a la derecha,
-      // fairway angosto (1 trampa izq. y 3 trampas der.), green ondulado protegido con trampas izq. y der.
+      // Bajada completa (tee muy alto), río angosto antes del green ondulado más grande, lago grande der.,
+      // fairway muy angosto (1 trampa izq., 3 trampas der.)
       num: 14, par: 4, yards: 455, si: 2, zone: 'Hcp 2 · Gran Bajada y Río',
       teeElev: 1.85,
       wavyGreen: true,
       grid: [
-        '..SPPPPS.....',
-        '..SPPPPS.....',
-        '..GGGGGG.....',
+        '.SPPPPPS.....',
+        '.SPPPPPS.....',
+        '.SPPPPPS.....',
         '.WWWWWWWWWW..',
-        '.LLLLLGGWWWW.',
-        '.LLsGGsGWWWW.',
-        '.LLLG1sGWWWW.',
-        '.LLGG1sGWWWW.',
-        '.GG111GGWWWW.',
-        '.GG222GGWWW..',
-        '.GG333GGWW...',
-        '.GHHHHHGG....',
-        '.GHHBHHGG....',
-        '.GHHHHHGG....'
+        '.LLLLGGWWWW..',
+        '.LLsGsGWWWW..',
+        '.LLG1sGWWWW..',
+        '.LLG1sGWWWW..',
+        '.GG11GGWWWW..',
+        '.GG22GGWWW...',
+        '.GG33GGWW....',
+        '.GHHHHGG.....',
+        '.GHHBHGG.....',
+        '.GHHHHGG.....'
       ]
     },
     {
       // Hoyo 15 (Par 4 · 420 yds · Hcp 4 · MUY COMPLICADO):
-      // Río continuo por TODA la izquierda hasta lago más grande junto al green, fairway muy angosto,
-      // muchos desniveles + rough inclinado a la derecha ('E') que baja la bola al fairway,
-      // green MUY ANGOSTO y 1 piso arriba (greenElev: 0.55)
+      // Río angosto ('W') toda la izq. hasta lago más grande junto al green angosto-alargado 1 piso arriba,
+      // fairway muy angosto con desniveles + rough inclinado ('E') a la derecha
       num: 15, par: 4, yards: 420, si: 4, zone: 'Hcp 4 · Río, Lago y Green Alto',
       greenElev: 0.55,
-      greenScaleX: 0.52,
-      greenScaleZ: 1.15,
       grid: [
-        'WWWWPPGGEE..',
-        'WWWWPPGGEE..',
-        'WWWWGG1GEE..',
-        'WWWGG12GEEE.',
-        'WWGG121GEEE.',
-        'WWGG212GEEE.',
-        'WWGG121GEEE.',
-        'WWGG212GEEE.',
-        'WWGG121GEEE.',
-        'WWGG11GGEE..',
-        'WWGG1GGGEE..',
-        'WWGGGGGGEE..',
-        'WWGGBGGGG...',
-        'WWGGGGGG....'
+        'WWWPPPGEE...',
+        'WWWPPPGEE...',
+        'WWWPPPGEE...',
+        'WWGG12GEEE..',
+        '.WG121GEEE..',
+        '.WG212GEEE..',
+        '.WG121GEEE..',
+        '.WG212GEEE..',
+        '.WG121GEEE..',
+        '.WGG1GGEE...',
+        '.WGG1GGEE...',
+        '.WGGGGGEE...',
+        '.WGGBGGG....',
+        '.WGGGGG.....'
       ]
     },
     {
-      // Hoyo 16 (Par 3 · 179 yds): Salida 3 pisos arriba ('H'), cruzas un río con Driver perfecto de 1 golpe,
-      // y trampa de arena MUY GRANDE y ondulada del lado izquierdo
+      // Hoyo 16 (Par 3 · 179 yds): Salida 3 pisos arriba ('H'), río más angosto ('W'),
+      // green más grande y trampa de arena MUY GRANDE y ondulada del lado izquierdo
       num: 16, par: 3, yards: 179, si: 16, zone: 'Par 3 · 3 Pisos y Gran Trampa',
       teeElev: 1.50,
       grid: [
-        '.SSGPPPG..',
-        'ASSSPPPG..',
-        'SASS1GGG..',
+        '.SSGPPPPG.',
+        'ASSSPPPPG.',
+        'SASSPPPPG.',
         '.ASSSGGG..',
         '..SSGGGG..',
-        'WWWWWWWWWW',
         'WWWWWWWWWW',
         'WWWWWWWWWW',
         '.G333333G.',
@@ -378,52 +367,49 @@
     },
     {
       // Hoyo 17 (Par 4 · 455 yds · BAJADA DE 4-5 PISOS):
-      // Salida protegida con OB ('.') + trampa a la IZQUIERDA y MONTAÑA ('M'/'K') a la DERECHA;
-      // 2do tiro con bajada brutal de ~5 pisos ('D'->'H'->'3'->'2'->'1'->'L') que ayuda a que la bola ruede hasta el green;
-      // Green abajo con trampas a la IZQUIERDA y ACANTILADO OB atrás del green ('.' + 'K')
+      // Salida con OB ('.') + trampa izq. y montaña der.; fairway más angosto con bajada de ~5 pisos hacia green más grande
+      // con trampas izq. y acantilado OB atrás del green
       num: 17, par: 4, yards: 455, si: 8, zone: 'Par 4 · Bajada 5 Pisos y Acantilado',
       teeElev: 2.35,
       greenElev: -0.52,
       grid: [
         '............',
-        '...KKKKKK...',
-        '..SSPPPPG...',
-        '..SSPPPPG...',
-        '..GGLLLLG...',
-        '..GLLLLLG...',
-        '..G11111G...',
-        '..G22222G...',
-        '..G33333GM..',
-        '..GHHHHHGM..',
-        '..SDDDDDGM..',
-        '..SDDDDDGKM.',
-        '..SDDDDDGKM.',
-        '...DDDDDGKM.',
-        '...DDDDDGKM.',
+        '..KKKKKKK...',
+        '.SSPPPPPG...',
+        '.SSPPPPPG...',
+        '.SSPPPPPG...',
+        '..GLLLLG....',
+        '..G1111G....',
+        '..G2222G....',
+        '..G3333GM...',
+        '..GHHHHGM...',
+        '..SDDDDGM...',
+        '..SDDDDGKM..',
+        '..SDDDDGKM..',
+        '...DDDDGKM..',
+        '...DDDDGKM..',
         '...DDBDDGM..',
         '....DDDDG...'
       ]
     },
     {
       // Hoyo 18 (Par 4 · 397 yds · CIERRE ESPECTACULAR):
-      // Tee ~7 pisos arriba ('F') cruzando un río y acantilado a la IZQUIERDA;
-      // Fairway muy angosto con acantilado de piedras ('K') a la izquierda donde rebota la bola;
-      // 2do tiro cruza otro río justo enfrente del green; Green protegido por enorme trampa en U atrás y lados
+      // Tee ~7 pisos arriba ('F'), primer río más angosto, acantilado con piedras ('K') a la izq. del fairway muy angosto,
+      // segundo río más angosto enfrente del green más grande rodeado en U por enorme trampa de arena
       num: 18, par: 4, yards: 397, si: 10, zone: 'Cierre · 7 Pisos y Bunker en U',
       teeElev: 3.15,
       grid: [
-        '..SSSSSSSS..',
-        '.SSASSSASS..',
-        '.SSPPPPSS...',
-        '.SSPPPPSS...',
+        '.SSSSSSSSSS.',
+        '.SSASSSSASS.',
+        '.SSPPPPPPSS.',
+        '.SSPPPPPPSS.',
+        '.SSPPPPPPSS.',
         '.WWWWWWWWWW.',
-        '.WWWWWWWWWW.',
-        '..KGG1GG....',
-        '..KGG12G....',
-        '..KG11GG....',
-        '..KGG1GG....',
-        '..KGGGGG....',
-        '.WWWWWWWWWW.',
+        '..KG1GG.....',
+        '..KG12G.....',
+        '..KG11G.....',
+        '..KG1GG.....',
+        '..KGGGG.....',
         '.WWWWWWWWWW.',
         '...GFFFFG...',
         '...GFBFGG...',
@@ -810,15 +796,15 @@
     shadowMesh.rotation.x = -Math.PI / 2;
     scene.add(shadowMesh);
 
-    // Línea de puntos 3D (esferas brillantes) para mostrar la trayectoria parabólica real antes de soltar el tiro
+    // Línea de puntos 3D MUY DELGADA y sutil para mostrar la trayectoria parabólica antes de soltar el tiro
     aimDots = [];
-    const dotGeo = new THREE.SphereGeometry(0.115, 10, 10);
-    for (let i = 0; i < 24; i++) {
-      const t = i / 23;
+    const dotGeo = new THREE.SphereGeometry(0.042, 8, 8);
+    for (let i = 0; i < 26; i++) {
+      const t = i / 25;
       const dotMat = new THREE.MeshBasicMaterial({
-        color: i === 23 ? 0xfde047 : 0xffffff,
+        color: i === 25 ? 0xfde047 : 0xffffff,
         transparent: true,
-        opacity: 0.95 - t * 0.25
+        opacity: 0.72 - t * 0.22
       });
       const dot = new THREE.Mesh(dotGeo, dotMat);
       dot.visible = false;
@@ -827,13 +813,13 @@
     }
 
     const lineGeo = new THREE.BufferGeometry();
-    const lineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.24, gapSize: 0.14, transparent: true, opacity: 0.35 });
+    const lineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.2, gapSize: 0.16, transparent: true, opacity: 0.12 });
     aimLine = new THREE.Line(lineGeo, lineMat);
     aimLine.visible = false;
     scene.add(aimLine);
 
-    const ringGeo = new THREE.RingGeometry(0.28, 0.42, 24);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide });
+    const ringGeo = new THREE.RingGeometry(0.18, 0.24, 24);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.78, side: THREE.DoubleSide });
     aimRing = new THREE.Mesh(ringGeo, ringMat);
     aimRing.rotation.x = -Math.PI / 2;
     aimRing.visible = false;
@@ -889,7 +875,7 @@
     if (ch === 'A') return 0.48;   // Trampa de arena LEVANTADA
     if (ch === 'L') return -0.52;  // Fairway un piso abajo (como Hoyo 2)
     if (ch === 'V') return -0.18;
-    if (ch === 'S' || ch === 's') return -0.05;
+    if (ch === 'S' || ch === 's') return -0.16; // Trampa de arena hundida naturalmente en el terreno (sin platos)
     if (ch === 'C') return 0.04;   // Calle con tráfico (OB)
     if (ch === 'W') return -0.58;
     return 0;
@@ -924,18 +910,19 @@
             }
           }
         }
-        // Green de 2 o 3 pisos: 'P' piso 1, 'Q' piso 2, 'Z' piso 3 con transiciones inclinadas entre pisos
+        // Green con desniveles naturales en TODOS los hoyos (+ pisos 'Q'/'Z' en greens multi-piso)
+        const gWave = (Math.sin(vr * 1.15 + vc * 0.95 + currentHoleIdx * 1.7) * 0.11 +
+          Math.cos(vr * 0.75 - vc * 1.1 + currentHoleIdx * 1.1) * 0.07) * (currentWavyGreen ? 1.45 : 1.0);
         if (touchesZ && touchesQ) {
-          row.push(currentGreenElev + 0.61);
+          row.push(currentGreenElev + 0.61 + gWave * 0.5);
         } else if (touchesZ) {
-          row.push(currentGreenElev + 0.80);
+          row.push(currentGreenElev + 0.80 + gWave * 0.65);
         } else if (touchesP && touchesQ) {
-          row.push(currentGreenElev + 0.21);
+          row.push(currentGreenElev + 0.21 + gWave * 0.5);
         } else if (touchesQ) {
-          row.push(currentGreenElev + 0.42);
+          row.push(currentGreenElev + 0.42 + gWave * 0.65);
         } else if (touchesP) {
-          const wave = currentWavyGreen ? Math.sin(vr * 1.45 + vc * 1.15) * 0.13 : 0;
-          row.push(currentGreenElev + wave);
+          row.push(currentGreenElev + gWave);
         } else {
           row.push(count === 0 ? 0 : sum / count);
         }
@@ -983,19 +970,14 @@
     if (ch === 'Q' || ch === 'Z') {
       return { type: 'P', h, r, c, raw: ch };
     }
-    // Trampas de arena (normal 'S', levantada 'A', chiquita 's', o borde ampliado) cuentan como 'S'
+    // Trampas de arena puras del terreno (normal 'S', levantada 'A', chiquita 's', sin platos encima)
     if (ch === 'S' || ch === 'A' || ch === 's') {
-      return { type: 'S', h, r, c };
-    }
-    if (ch !== 'P' && ch !== 'W' && ch !== 'C' && isPointInEnlargedSand(x, z)) {
       return { type: 'S', h, r, c };
     }
     return { type: ch, h, r, c };
   }
 
   function getSmoothHeight(x, z) {
-    const t = worldToTile(x, z);
-    if (t.type === 'P' && !currentTwoTier && !currentWavyGreen) return currentGreenElev;
     return getContinuousHeight(x, z);
   }
 
@@ -1231,19 +1213,6 @@
         sideMesh.castShadow = true;
         courseGroup.add(sideMesh);
 
-        // Trampas de arena: 'S' (grande), 'A' (levantada grande), 's' (chiquita estilo Hoyo 2)
-        if (isSandTile) {
-          const sandR = ch === 's' ? TILE_SIZE * 0.44 : TILE_SIZE * 0.84;
-          sandCenters.push({ x, z, r: sandR * 0.92 });
-          const sandDiskGeo = new THREE.CylinderGeometry(sandR, sandR * 0.92, ch === 'A' ? 0.14 : 0.06, 16);
-          const sandDisk = new THREE.Mesh(sandDiskGeo, matSand);
-          sandDisk.position.set(x, extraH + (ch === 'A' ? 0.06 : 0.015), z);
-          sandDisk.scale.set(1.12, 1, 0.95);
-          sandDisk.rotation.y = (r * 0.6 + c * 0.9);
-          sandDisk.receiveShadow = true;
-          courseGroup.add(sandDisk);
-        }
-
         if (ch === 'T') {
           // Árboles variados (altos que estorban el vuelo, medianos frondosos y bajos)
           // Materiales propios por árbol para poder volverlo transparente solo cuando estorbe la bola
@@ -1428,36 +1397,9 @@
       }
     }
 
-    const cupBaseH = zCount ? currentGreenElev + 0.80 : qCount ? currentGreenElev + 0.42 : currentGreenElev;
+    // Hoyo y bandera exactos sobre la superficie ondulada 3D de cada green (sin disco plano que tape los desniveles!)
+    const cupBaseH = getContinuousHeight(avgPX, avgPZ);
     cupPos = { x: avgPX, y: cupBaseH + 0.03, z: avgPZ };
-
-    // Green orgánico ovalado (en greens multi-piso u ondulados omitimos el disco plano para ver el relieve 3D real)
-    if (!currentTwoTier && !currentWavyGreen) {
-      const greenShape = new THREE.Shape();
-      const gPts = 22;
-      const gSeed = (idx + 1) * 2.3;
-      const gScale = typeof meta.greenScale === 'number' ? meta.greenScale : 1.0;
-      const gScaleX = typeof meta.greenScaleX === 'number' ? meta.greenScaleX : gScale;
-      const gScaleZ = typeof meta.greenScaleZ === 'number' ? meta.greenScaleZ : gScale;
-      const rxBase = TILE_SIZE * 1.55 * gScaleX;
-      const rzBase = TILE_SIZE * 1.18 * gScaleZ;
-      for (let i = 0; i <= gPts; i++) {
-        const a = (i / gPts) * Math.PI * 2;
-        // Deformación suave asimétrica (óvalo chueco natural tipo green de golf)
-        const wobble = 1 + 0.14 * Math.sin(2 * a + gSeed) + 0.09 * Math.cos(3 * a - gSeed * 0.7);
-        const px = Math.cos(a) * rxBase * wobble;
-        const py = Math.sin(a) * rzBase * wobble;
-        if (i === 0) greenShape.moveTo(px, py);
-        else greenShape.lineTo(px, py);
-      }
-      const greenOvalGeo = new THREE.ShapeGeometry(greenShape);
-      const greenOvalMat = new THREE.MeshStandardMaterial({ color: 0x9ce755, roughness: 0.76 });
-      const greenOval = new THREE.Mesh(greenOvalGeo, greenOvalMat);
-      greenOval.rotation.x = -Math.PI / 2;
-      greenOval.position.set(cupPos.x, cupBaseH + 0.032, cupPos.z);
-      greenOval.receiveShadow = true;
-      courseGroup.add(greenOval);
-    }
 
     const cupGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.04, 20);
     const cupMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
@@ -1759,11 +1701,11 @@
     }
 
     if (selectedClub === 'iron') {
-      // Fierro: trayectoria MÁS ALTA que el Driver y movimiento lateral muy suave y controlable
-      const baseSpeed = meta.par === 3 ? 0.25 : 0.205;
+      // Fierro: MUCHO MENOS POTENTE que el Driver pero trayectoria MÁS ALTA (arco alto y preciso)
+      const baseSpeed = meta.par === 3 ? 0.195 : 0.155;
       return {
         speed: baseSpeed * sandMult,
-        loft: inSand ? 0.24 : 0.34,
+        loft: inSand ? 0.26 : 0.37,
         isPutt: false,
         inSand,
         swayAmp: 0.032,    // Movimiento lateral reducido (muy preciso)
@@ -1771,14 +1713,14 @@
       };
     }
 
-    // Driver: más potente, un poco más alto y movimiento lateral mucho más controlable
+    // Driver: claramente más potente que el Fierro, trayectoria alta y movimiento lateral controlable
     // Si tiene racha activa (2 birdies seguidos o 3 pares seguidos), +10% potencia extra en salida!
     const isFireDriver = fireDriveReady && holeStrokes === 0 && !inSand;
     const fireMult = isFireDriver ? 1.10 : 1.0;
-    const driverBase = meta.par === 3 ? 0.285 : 0.268;
+    const driverBase = meta.par === 3 ? 0.285 : 0.275;
     return {
       speed: driverBase * sandMult * fireMult,
-      loft: inSand ? 0.21 : 0.265 * (isFireDriver ? 1.04 : 1.0),
+      loft: inSand ? 0.21 : 0.26 * (isFireDriver ? 1.04 : 1.0),
       isPutt: false,
       inSand,
       isFireDriver,
@@ -1899,14 +1841,14 @@
         p0.y + (p1.y - p0.y) * alpha + 0.04,
         p0.z + (p1.z - p0.z) * alpha
       );
-      const scale = di === dotCount - 1 ? 1.25 : 0.72 + Math.sin(frac * Math.PI) * 0.35;
+      const scale = di === dotCount - 1 ? 1.15 : 0.78 + Math.sin(frac * Math.PI) * 0.25;
       dot.scale.setScalar(scale);
       dot.visible = true;
     }
 
     aimLine.geometry.setFromPoints(pts);
     aimLine.computeLineDistances();
-    aimLine.visible = true;
+    aimLine.visible = false; // Solo los puntitos delgados, sin línea gruesa encima
 
     const last = pts[pts.length - 1];
     aimRing.position.set(last.x, last.y + 0.05, last.z);
@@ -1953,8 +1895,11 @@
 
     if (!ball.moving) return;
 
-    // Velocidad ligeramente más lenta (dt = 0.66) para apreciar claramente la trayectoria parabólica y el fuego
-    const dt = 0.66;
+    // Cámara lenta cinematográfica (dt = 0.50) tanto en vuelo como al rodar/resbalar por fairway, trampa o green
+    const dt = 0.50;
+
+    // La cámara sigue suavemente la bola en vuelo y bajadas para apreciar todo el rodado
+    desiredTarget = { x: ball.x * 0.78, y: Math.max(0.2, ball.y * 0.45), z: ball.z * 0.78 };
 
     if (ball.inAir) {
       ball.vx += wind.vx * dt;
@@ -2007,9 +1952,9 @@
           return;
         }
         if (Math.abs(ball.vy) > 0.045 && tile.type !== 'S') {
-          ball.vy = -ball.vy * 0.36;
-          ball.vx *= 0.72;
-          ball.vz *= 0.72;
+          ball.vy = -ball.vy * 0.40;
+          ball.vx *= 0.78;
+          ball.vz *= 0.78;
         } else {
           ball.vy = 0;
           ball.inAir = false;
@@ -2026,8 +1971,9 @@
         return;
       }
 
-      // Física de desniveles / montañitas en el fairway, rough en declive ('E'), green de 2-3 pisos u ondulado
-      if ((tile.type !== 'P' || currentTwoTier || currentWavyGreen) && tile.type !== 'S') {
+      // Física realista de desniveles en TODO el campo (fairway, bajadas, rough inclinado 'E' y todos los greens)
+      let slopeMag = 0;
+      if (tile.type !== 'S') {
         const eps = 0.45;
         const hx1 = getSmoothHeight(ball.x + eps, ball.z);
         const hx0 = getSmoothHeight(ball.x - eps, ball.z);
@@ -2035,13 +1981,14 @@
         const hz0 = getSmoothHeight(ball.x, ball.z - eps);
         const slopeX = (hx1 - hx0) / (2 * eps);
         const slopeZ = (hz1 - hz0) / (2 * eps);
-        // En rough inclinado ('E') el declive empuja con más fuerza de vuelta hacia el fairway
-        const slopeGain = tile.type === 'E' ? 0.0072 : tile.type === 'P' ? 0.0036 : 0.0042;
+        slopeMag = Math.hypot(slopeX, slopeZ);
+        // Pendientes bien marcadas: bajadas aceleran la bola, rough inclinado regresa al fairway y greens tienen caída real
+        const slopeGain = tile.type === 'E' ? 0.0145 : tile.type === 'P' ? 0.0068 : 0.0095;
         ball.vx -= slopeX * slopeGain * dt;
         ball.vz -= slopeZ * slopeGain * dt;
       }
 
-      ball.y += (groundY - ball.y) * 0.35;
+      ball.y += (groundY - ball.y) * 0.38;
 
       for (const obs of [...treeObstacles, ...rockObstacles]) {
         const dx = ball.x - obs.x;
@@ -2059,14 +2006,42 @@
         }
       }
 
-      let fric = 0.962;
-      if (tile.type === 'S') fric = 0.84;
-      else if (tile.type === 'R') fric = 0.91;
-      else if (tile.type === 'E') fric = 0.945; // Rough en declive permite que la bola ruede de vuelta al fairway
-      else if (tile.type === 'P') fric = 0.974;
+      let fric = 0.968;
+      if (tile.type === 'S') fric = 0.85;
+      else if (tile.type === 'R') fric = 0.915;
+      else if (tile.type === 'E') fric = 0.955; // Rough en declive permite rodar con claridad hacia el fairway
+      else if (tile.type === 'P') fric = 0.976;
       const fricDt = Math.pow(fric, dt);
       ball.vx *= fricDt;
       ball.vz *= fricDt;
+
+      // Solo se detiene si ya frenó Y no está en una bajada pronunciada (sigue cayendo hasta el fondo de la bajada!)
+      const curSpd = Math.hypot(ball.vx, ball.vz);
+      if (curSpd < 0.0042 && slopeMag < 0.14) {
+        ball.vx = 0;
+        ball.vz = 0;
+        ball.moving = false;
+        ballOnFire = false;
+        desiredTarget = { x: ball.x * 0.72, y: 0.3, z: ball.z * 0.72 };
+
+        if (isOnGreen()) {
+          setSelectedClub('putter');
+          hideAllClubUI();
+          if (clubTogglePill) {
+            clubTogglePill.textContent = '⛳ En el Green · Putter';
+            clubTogglePill.classList.remove('hidden');
+          }
+        } else if (isInBunker()) {
+          setSelectedClub('iron');
+          showClubSelector(true);
+          showCallout('🏖️ Trampa de arena · Solo Fierro (-60%)', 1300);
+        } else {
+          if (isWithinPuttRange()) setSelectedClub('putter');
+          else syncBunkerClubLock();
+          showClubSelector(true);
+        }
+        renderHoleUI();
+      }
     }
 
     const spd = Math.hypot(ball.vx, ball.vz);
@@ -2074,35 +2049,6 @@
     if (dCup < 0.36 && Math.abs(ball.y - (cupPos.y + 0.16)) < 0.45 && spd < 0.22) {
       completeHole3D();
       return;
-    }
-
-    if (!ball.inAir && spd < 0.0045) {
-      ball.vx = 0;
-      ball.vz = 0;
-      ball.moving = false;
-      ballOnFire = false;
-      desiredTarget = { x: ball.x * 0.72, y: 0.3, z: ball.z * 0.72 };
-
-      // En el GREEN: quitar opciones y usar SOLO Putter
-      if (isOnGreen()) {
-        setSelectedClub('putter');
-        hideAllClubUI();
-        if (clubTogglePill) {
-          clubTogglePill.textContent = '⛳ En el Green · Putter';
-          clubTogglePill.classList.remove('hidden');
-        }
-      } else if (isInBunker()) {
-        // En TRAMPA: abrir selector con Fierro como única opción
-        setSelectedClub('iron');
-        showClubSelector(true);
-        showCallout('🏖️ Trampa de arena · Solo Fierro (-60%)', 1300);
-      } else {
-        // En CUALQUIER OTRO TIRO (fairway/rough): volver a mostrar las 3 opciones (Driver, Fierro, Putter)
-        if (isWithinPuttRange()) setSelectedClub('putter');
-        else syncBunkerClubLock();
-        showClubSelector(true);
-      }
-      renderHoleUI();
     }
 
     updateBallVisuals();
