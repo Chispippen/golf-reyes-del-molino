@@ -1018,13 +1018,18 @@
       const x0 = x - half, x1 = x + half;
       const z0 = z - half, z1 = z + half;
 
-      // Top (2 triángulos: NW-SW-SE y NW-SE-NE)
+      // Top (2 triángulos: NW-SW-SE y NW-SE-NE) con UVs para texturas sutiles (ej. cuadrícula de lectura en el green)
       const positions = new Float32Array([
         x0, hNW, z0,  x0, hSW, z1,  x1, hSE, z1,
         x0, hNW, z0,  x1, hSE, z1,  x1, hNE, z0
       ]);
+      const topUVs = new Float32Array([
+        0, 1,  0, 0,  1, 0,
+        0, 1,  1, 0,  1, 1
+      ]);
       const topGeo = new THREE.BufferGeometry();
       topGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      topGeo.setAttribute('uv', new THREE.BufferAttribute(topUVs, 2));
       topGeo.computeVertexNormals();
 
       // Paredes exteriores de tierra rojiza + tapa inferior sólida (sin líneas de cuadrícula internas!)
@@ -1080,6 +1085,37 @@
 
     const matDirtSide = new THREE.MeshStandardMaterial({ map: redEarthTex, roughness: 0.94, side: THREE.DoubleSide });
     const matWaterBed = new THREE.MeshStandardMaterial({ color: 0x722c18, roughness: 0.95 });
+
+    // Textura del GREEN con color distinto (verde esmeralda claro) y cuadrícula muy fina apenas perceptible para leer caídas
+    function makeGreenGridMat(baseHex) {
+      const gc = document.createElement('canvas');
+      gc.width = 128;
+      gc.height = 128;
+      const gctx = gc.getContext('2d');
+      gctx.fillStyle = baseHex;
+      gctx.fillRect(0, 0, 128, 128);
+      // Mini cuadrícula 3x3 ultra sutil para percibir los desniveles y caídas del green
+      gctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      gctx.lineWidth = 1.25;
+      for (let i = 0; i <= 3; i++) {
+        const p = Math.round((i / 3) * 128) + 0.5;
+        gctx.beginPath(); gctx.moveTo(p, 0); gctx.lineTo(p, 128); gctx.stroke();
+        gctx.beginPath(); gctx.moveTo(0, p); gctx.lineTo(128, p); gctx.stroke();
+      }
+      gctx.strokeStyle = 'rgba(10, 60, 28, 0.08)';
+      gctx.lineWidth = 1;
+      for (let i = 1; i < 3; i++) {
+        const p = Math.round((i / 3) * 128) + 2;
+        gctx.beginPath(); gctx.moveTo(p, 0); gctx.lineTo(p, 128); gctx.stroke();
+        gctx.beginPath(); gctx.moveTo(0, p); gctx.lineTo(128, p); gctx.stroke();
+      }
+      const gTex = new THREE.CanvasTexture(gc);
+      gTex.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.MeshStandardMaterial({ map: gTex, roughness: 0.76, flatShading: false });
+    }
+    const matGreenP = makeGreenGridMat('#7de66a');
+    const matGreenQ = makeGreenGridMat('#8bef76');
+    const matGreenZ = makeGreenGridMat('#9af785');
     const matWater = new THREE.MeshStandardMaterial({
       color: 0x0e63c2,
       roughness: 0.16,
@@ -1195,7 +1231,19 @@
 
         const topMesh = new THREE.Mesh(
           topGeo,
-          isSandTile ? matSand : ch === 'C' ? matRoad : ch === 'T' || ch === 'K' ? matTreeDirt : topMat
+          ch === 'P'
+            ? matGreenP
+            : ch === 'Q'
+              ? matGreenQ
+              : ch === 'Z'
+                ? matGreenZ
+                : isSandTile
+                  ? matSand
+                  : ch === 'C'
+                    ? matRoad
+                    : ch === 'T' || ch === 'K'
+                      ? matTreeDirt
+                      : topMat
         );
         topMesh.receiveShadow = true;
         courseGroup.add(topMesh);
@@ -1701,11 +1749,11 @@
     }
 
     if (selectedClub === 'iron') {
-      // Fierro: MUCHO MENOS POTENTE que el Driver pero trayectoria MÁS ALTA (arco alto y preciso)
-      const baseSpeed = meta.par === 3 ? 0.195 : 0.155;
+      // Fierro: trayectoria alta y buen alcance (no tan cortito), pero siempre claramente menos potente que el Driver
+      const baseSpeed = meta.par === 3 ? 0.205 : 0.175;
       return {
         speed: baseSpeed * sandMult,
-        loft: inSand ? 0.26 : 0.37,
+        loft: inSand ? 0.25 : 0.31,
         isPutt: false,
         inSand,
         swayAmp: 0.032,    // Movimiento lateral reducido (muy preciso)
@@ -1713,14 +1761,14 @@
       };
     }
 
-    // Driver: claramente más potente que el Fierro, trayectoria alta y movimiento lateral controlable
+    // Driver: calibrado para NO llegar de 1 golpe al green en un Par 4 normal (solo como hazaña con gran bajada/viento/fuego!)
     // Si tiene racha activa (2 birdies seguidos o 3 pares seguidos), +10% potencia extra en salida!
     const isFireDriver = fireDriveReady && holeStrokes === 0 && !inSand;
     const fireMult = isFireDriver ? 1.10 : 1.0;
-    const driverBase = meta.par === 3 ? 0.285 : 0.275;
+    const driverBase = meta.par === 3 ? 0.235 : 0.205;
     return {
       speed: driverBase * sandMult * fireMult,
-      loft: inSand ? 0.21 : 0.26 * (isFireDriver ? 1.04 : 1.0),
+      loft: inSand ? 0.20 : 0.24 * (isFireDriver ? 1.04 : 1.0),
       isPutt: false,
       inSand,
       isFireDriver,
@@ -1895,8 +1943,8 @@
 
     if (!ball.moving) return;
 
-    // Cámara lenta cinematográfica (dt = 0.50) tanto en vuelo como al rodar/resbalar por fairway, trampa o green
-    const dt = 0.50;
+    // Cámara ligeramente lenta y fluida (dt = 0.65) para disfrutar vuelo y rodado sin sentirse demasiado lento
+    const dt = 0.65;
 
     // La cámara sigue suavemente la bola en vuelo y bajadas para apreciar todo el rodado
     desiredTarget = { x: ball.x * 0.78, y: Math.max(0.2, ball.y * 0.45), z: ball.z * 0.78 };
