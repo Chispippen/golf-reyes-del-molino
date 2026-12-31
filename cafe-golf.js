@@ -321,7 +321,7 @@
       num: 14, par: 4, yards: 455, si: 2, zone: 'Hcp 2 · Gran Bajada y Viento Der.',
       teeElev: 1.85,
       wavyGreen: true,
-      fixedWind: { angle: 0, speedKmh: 15 },
+      fixedWind: { angle: 0, speedKmh: 7 },
       grid: [
         '.SPPPPPS.....',
         '.SPPPPPS.....',
@@ -2755,25 +2755,23 @@
       cockpit.position.set(0.32, 0.38, 0);
       planeGroup.add(cockpit);
 
-      // Alas principales y cola
+      // Alas principales y ala trasera horizontal
       const wing = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.07, 3.1), matPlaneWhite);
       wing.position.set(0.18, 0.04, 0);
-      const tailV = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.68, 0.06), matPlaneBlue);
-      tailV.position.set(-1.05, 0.48, 0);
-      const tailH = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 1.15), matPlaneBlue);
-      tailH.position.set(-1.05, 0.14, 0);
-      planeGroup.add(wing, tailV, tailH);
+      const tailH = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 1.25), matPlaneBlue);
+      tailH.position.set(-1.12, 0.14, 0);
+      planeGroup.add(wing, tailH);
 
-      // Dibujito simpático de la cara de un CASTOR en un banderín aéreo arrastrado en la parte de atrás!
+      // Dibujito simpático de la cara de un CASTOR directamente pintado en el ALA TRASERA VERTICAL del avión!
       const bCanvas = document.createElement('canvas');
       bCanvas.width = 256;
       bCanvas.height = 192;
       const cctx = bCanvas.getContext('2d');
       cctx.fillStyle = '#fef3c7';
       cctx.fillRect(0, 0, 256, 192);
-      cctx.strokeStyle = '#92400e';
-      cctx.lineWidth = 10;
-      cctx.strokeRect(5, 5, 246, 182);
+      cctx.strokeStyle = '#1d4ed8';
+      cctx.lineWidth = 12;
+      cctx.strokeRect(6, 6, 244, 180);
 
       // Orejitas redondas de castor
       cctx.fillStyle = '#78350f';
@@ -2812,22 +2810,21 @@
 
       const beaverTex = new THREE.CanvasTexture(bCanvas);
       beaverTex.colorSpace = THREE.SRGBColorSpace;
-      const beaverMat = new THREE.MeshBasicMaterial({ map: beaverTex, side: THREE.DoubleSide });
+      const beaverMat = new THREE.MeshBasicMaterial({ map: beaverTex });
 
-      // Cuerda fina + banderín con la cara del castor atrás del avión
-      const towRope = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.15, 5), matPlaneDark);
-      towRope.rotation.z = Math.PI / 2;
-      towRope.position.set(-1.75, 0.12, 0);
-      planeGroup.add(towRope);
+      // Ala trasera vertical con la cara del castor pintada en ambos lados (integrada al avión, sin banderín aparte!)
+      const tailV = new THREE.Mesh(
+        new THREE.BoxGeometry(1.05, 0.92, 0.08),
+        [matPlaneBlue, matPlaneBlue, matPlaneBlue, matPlaneBlue, beaverMat, beaverMat]
+      );
+      tailV.position.set(-1.12, 0.62, 0);
+      planeGroup.add(tailV);
 
-      const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.30), beaverMat);
-      banner.position.set(-3.15, 0.12, 0);
-      planeGroup.add(banner);
-
-      planeGroup.scale.setScalar(1.12);
-      planeGroup.position.set(-15, 6.2, -1.5);
+      // Avión pasando MUY LENTO (vx: 0.014) para leer bien "Marco ✌️" y ver al castor en el ala trasera
+      planeGroup.scale.setScalar(1.32);
+      planeGroup.position.set(-12, 5.8, -1.8);
       courseGroup.add(planeGroup);
-      skyPlane = { mesh: planeGroup, prop: propGroup, x: -15, baseY: 6.2, z: -1.5, vx: 0.048 };
+      skyPlane = { mesh: planeGroup, prop: propGroup, x: -12, baseY: 5.8, z: -1.8, vx: 0.014 };
     }
 
     // ==================== ⛳ HOYO 8: CARRITO DE GOLF PARA 8 PERSONAS + LLANTA DE PIEDRA A LA IZQUIERDA DEL GREEN ====================
