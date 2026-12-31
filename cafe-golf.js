@@ -1883,20 +1883,24 @@
       { bg: '#f8fafc', band: '#ffffff', trim: '#e05a5a', fg: '#d9534f', label: 'WOKI', label2: 'TOKEE' },
       { isCartoonHead: true }
     ];
-    // Barajar aleatoriamente y elegir globos especiales al azar en este hoyo (más lentos y bajitos!)
+    // Barajar aleatoriamente y elegir entre 2 y máximo 4 globos aerostáticos por hoyo, volando con mucha lentitud!
     const shuffledSpecials = [...specialBalloons].sort(() => Math.random() - 0.5);
     const sp1 = shuffledSpecials[0];
     const sp2 = shuffledSpecials[1];
     const sp3 = shuffledSpecials[2];
     const spLand = shuffledSpecials[3];
 
-    const balloonConfigs = [
-      { bg: '#facc15', band: '#14532d', trim: '#fde047', fg: '#ffffff', label: 'EL MOLINO', fontSize: 38, x: -8, y: 3.1, z: -5, vx: 0.0085, vz: 0.0025, scale: 0.64 },
-      { ...sp1, x: 9, y: 2.6, z: -1, vx: -0.0075, vz: 0.002, scale: sp1.isCartoonHead ? 0.72 : 0.62 },
-      { ...sp2, x: -10, y: 3.7, z: 4, vx: 0.007, vz: -0.0022, scale: sp2.isCartoonHead ? 0.72 : 0.60 },
-      { ...sp3, x: 7, y: 4.3, z: -9, vx: -0.006, vz: 0.0028, scale: sp3.isCartoonHead ? 0.72 : 0.60 },
-      { colors: ['#ef4444', '#facc15', '#22c55e', '#3b82f6'], x: -3, y: 3.4, z: -11, vx: 0.0055, vz: 0.003, scale: 0.58 }
+    const allFlyingPool = [
+      { bg: '#facc15', band: '#14532d', trim: '#fde047', fg: '#ffffff', label: 'EL MOLINO', fontSize: 38, x: -8, y: 3.1, z: -5, vx: 0.0042, vz: 0.0012, scale: 0.64 },
+      { ...sp1, x: 9, y: 2.6, z: -1, vx: -0.0038, vz: 0.0010, scale: sp1.isCartoonHead ? 0.72 : 0.62 },
+      { ...sp2, x: -10, y: 3.7, z: 4, vx: 0.0035, vz: -0.0012, scale: sp2.isCartoonHead ? 0.72 : 0.60 },
+      { ...sp3, x: 7, y: 4.3, z: -9, vx: -0.0032, vz: 0.0014, scale: sp3.isCartoonHead ? 0.72 : 0.60 }
     ];
+    // Total por hoyo: 2, 3 o máximo 4 globos (incluyendo el aterrizado si aparece)
+    const maxBalloonsThisHole = 2 + Math.floor(Math.random() * 3); // 2, 3 o 4
+    const wantLanded = Math.random() < 0.65;
+    const flyingCount = Math.max(1, wantLanded ? maxBalloonsThisHole - 1 : maxBalloonsThisHole);
+    const balloonConfigs = allFlyingPool.slice(0, flyingCount);
 
     const matBasket = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
     const matRope = new THREE.MeshBasicMaterial({ color: 0x451a03 });
@@ -1984,8 +1988,8 @@
       });
     });
 
-    // Aleatoriamente (~75% de los hoyos), colocar 1 globo aerostático aterrizando en el agua o en una orilla lateral sin estorbar el tiro
-    if (Math.random() < 0.78) {
+    // Aleatoriamente, colocar 1 globo aerostático aterrizando en el agua o en una orilla lateral (respetando el máximo de 2 a 4 globos por hoyo)
+    if (wantLanded) {
       const waterSpots = [];
       const edgeSpots = [];
       for (let r = 1; r < gridRows - 1; r++) {
@@ -2090,63 +2094,64 @@
         }
       }
       if (sandList.length > 0) {
-        const picks = [];
+        // Solo UN letrerito de madera "Torreón" por hoyo, con letras BLANCAS nítidas y muy fáciles de leer
+        let pick = sandList[0];
         if (meta.num === 2 || meta.num === 16) {
           sandList.sort((a, b) => a.c - b.c || b.r - a.r);
-          picks.push(sandList[0]);
-          if (sandList.length >= 6) picks.push(sandList[Math.floor(sandList.length * 0.65)]);
+          pick = sandList[0];
         } else {
-          picks.push(sandList[Math.floor(sandList.length * 0.35)]);
-          if (sandList.length >= 7) picks.push(sandList[Math.floor(sandList.length * 0.8)]);
+          pick = sandList[Math.floor(sandList.length / 2)];
         }
 
         const woodCanvas = document.createElement('canvas');
-        woodCanvas.width = 256;
-        woodCanvas.height = 96;
+        woodCanvas.width = 320;
+        woodCanvas.height = 112;
         const wctx = woodCanvas.getContext('2d');
-        wctx.fillStyle = '#9c6334';
-        wctx.fillRect(0, 0, 256, 96);
-        wctx.strokeStyle = 'rgba(72, 38, 16, 0.35)';
+        wctx.fillStyle = '#6b3b18';
+        wctx.fillRect(0, 0, 320, 112);
+        wctx.strokeStyle = 'rgba(40, 18, 6, 0.35)';
         wctx.lineWidth = 3;
-        for (let wy = 14; wy < 90; wy += 16) {
-          wctx.beginPath(); wctx.moveTo(0, wy); wctx.lineTo(256, wy + 2); wctx.stroke();
+        for (let wy = 16; wy < 104; wy += 18) {
+          wctx.beginPath(); wctx.moveTo(0, wy); wctx.lineTo(320, wy + 2); wctx.stroke();
         }
-        wctx.strokeStyle = '#5c3417';
-        wctx.lineWidth = 8;
-        wctx.strokeRect(4, 4, 248, 88);
-        wctx.fillStyle = '#fef3c7';
-        wctx.font = 'bold 46px Georgia, serif';
+        wctx.strokeStyle = '#3f200b';
+        wctx.lineWidth = 9;
+        wctx.strokeRect(4, 4, 312, 104);
+        wctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        wctx.shadowBlur = 4;
+        wctx.shadowOffsetX = 2;
+        wctx.shadowOffsetY = 2;
+        wctx.fillStyle = '#ffffff';
+        wctx.font = 'bold 62px Arial, sans-serif';
         wctx.textAlign = 'center';
         wctx.textBaseline = 'middle';
-        wctx.fillText('Torreón', 128, 50);
+        wctx.fillText('Torreón', 160, 58);
 
         const woodTex = new THREE.CanvasTexture(woodCanvas);
         woodTex.colorSpace = THREE.SRGBColorSpace;
-        const postMat = new THREE.MeshStandardMaterial({ color: 0x6b3e26, roughness: 0.92 });
-        const boardSideMat = new THREE.MeshStandardMaterial({ color: 0x7c4a24, roughness: 0.88 });
-        const boardFaceMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82 });
+        const postMat = new THREE.MeshStandardMaterial({ color: 0x5c3116, roughness: 0.92 });
+        const boardSideMat = new THREE.MeshStandardMaterial({ color: 0x6b3b18, roughness: 0.88 });
+        const boardFaceMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 });
 
-        picks.forEach((pick, pi) => {
-          const sw = gridToWorld(pick.r, pick.c);
-          const sy = getContinuousHeight(sw.x, sw.z);
-          const signGroup = new THREE.Group();
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 0.96, 7), postMat);
-          post.position.y = 0.48;
-          post.castShadow = true;
-          signGroup.add(post);
+        const sw = gridToWorld(pick.r, pick.c);
+        const sy = getContinuousHeight(sw.x, sw.z);
+        const signGroup = new THREE.Group();
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.02, 7), postMat);
+        post.position.y = 0.51;
+        post.castShadow = true;
+        signGroup.add(post);
 
-          const board = new THREE.Mesh(
-            new THREE.BoxGeometry(0.96, 0.36, 0.065),
-            [boardSideMat, boardSideMat, boardSideMat, boardSideMat, boardFaceMat, boardFaceMat]
-          );
-          board.position.y = 0.84;
-          board.castShadow = true;
-          signGroup.add(board);
+        const board = new THREE.Mesh(
+          new THREE.BoxGeometry(1.12, 0.42, 0.07),
+          [boardSideMat, boardSideMat, boardSideMat, boardSideMat, boardFaceMat, boardFaceMat]
+        );
+        board.position.y = 0.88;
+        board.castShadow = true;
+        signGroup.add(board);
 
-          signGroup.position.set(sw.x, sy, sw.z);
-          signGroup.rotation.y = pi === 0 ? 0.25 : -0.22;
-          courseGroup.add(signGroup);
-        });
+        signGroup.position.set(sw.x, sy, sw.z);
+        signGroup.rotation.y = 0.22;
+        courseGroup.add(signGroup);
       }
     }
 
