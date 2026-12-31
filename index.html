@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=7" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=7" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=7" />
-  <link rel="stylesheet" href="./styles.css?v=49" />
+  <link rel="stylesheet" href="./styles.css?v=84" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
@@ -138,14 +138,19 @@
         </button>
 
         <div class="coffee-golf-block">
-          <p class="coffee-golf-caption">¿Quieres jugar golf de mesa?</p>
+          <p class="coffee-golf-caption">✨ Minijuego interactivo 3D en vivo</p>
           <button type="button" id="btn-coffee-golf" class="btn btn-coffee-main btn-game-main">
-            <span class="game-btn-icon">☕</span>
-            <span class="game-btn-text">
-              <strong>Café Golf · El Molino</strong>
-              <small>18 hoyos de El Molino León, Gto. · Juega aquí</small>
+            <span class="cafe-btn-stage" aria-hidden="true">
+              <span class="cafe-btn-ball">⛳</span>
             </span>
-            <span class="game-btn-arrow">→</span>
+            <span class="game-btn-text">
+              <span class="cafe-btn-title-row">
+                <strong>Café Golf · El Molino</strong>
+                <span class="cafe-btn-badge">3D LIVE</span>
+              </span>
+              <small>18 hoyos reales de El Molino · ¡Toca para jugar!</small>
+            </span>
+            <span class="game-btn-arrow cafe-btn-arrow">→</span>
           </button>
         </div>
       </form>
@@ -957,10 +962,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./chips.js?v=83"></script>
-  <script src="./app.js?v=83"></script>
-  <script src="./skins.js?v=83"></script>
-  <script src="./club-steal.js?v=83"></script>
-  <script src="./cafe-golf.js?v=83"></script>
+  <script src="./chips.js?v=84"></script>
+  <script src="./app.js?v=84"></script>
+  <script src="./skins.js?v=84"></script>
+  <script src="./club-steal.js?v=84"></script>
+  <script src="./cafe-golf.js?v=84"></script>
 </body>
 </html>
