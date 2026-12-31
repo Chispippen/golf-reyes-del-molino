@@ -3363,15 +3363,18 @@
         bl.mesh.rotation.z = 0.10 + Math.sin(clockTime * 0.9 + bl.phase) * 0.06;
         bl.mesh.rotation.y += 0.002;
       } else if (bl.deflating) {
-        bl.deflateT = (bl.deflateT + 0.0022) % 1;
-        bl.x += bl.vx;
-        if (bl.x < -14) bl.x = 12;
-        const dropY = bl.baseY - bl.deflateT * 3.8;
-        const squashY = Math.max(0.45, 1.0 - bl.deflateT * 0.45);
-        bl.mesh.position.set(bl.x, Math.max(0.55, dropY), bl.z);
-        bl.mesh.scale.set(bl.scale * (1 + bl.deflateT * 0.15), bl.scale * squashY, bl.scale);
-        bl.mesh.rotation.z = 0.28 + Math.sin(clockTime * 3.2) * 0.18;
-        bl.mesh.rotation.y += 0.008;
+        // Globo de los Cowboys perdiendo aire y cayendo: al desinflarse y caer ya NO sale otro!
+        if (!bl.deflatedDone) {
+          bl.deflateT = Math.min(1, bl.deflateT + 0.0022);
+          bl.x += bl.vx;
+          const dropY = bl.baseY - bl.deflateT * 4.25;
+          const squashY = Math.max(0.32, 1.0 - bl.deflateT * 0.68);
+          bl.mesh.position.set(bl.x, Math.max(0.35, dropY), bl.z);
+          bl.mesh.scale.set(bl.scale * (1 + bl.deflateT * 0.22), bl.scale * squashY, bl.scale);
+          bl.mesh.rotation.z = 0.30 + bl.deflateT * 0.85 + Math.sin(clockTime * 3.2) * (1 - bl.deflateT) * 0.16;
+          bl.mesh.rotation.y += 0.008 * (1 - bl.deflateT);
+          if (bl.deflateT >= 1) bl.deflatedDone = true;
+        }
       } else {
         bl.x += bl.vx;
         bl.z += bl.vz;
@@ -3509,6 +3512,43 @@
 
     const tile = worldToTile(ball.x, ball.z);
     const groundY = tile.h + 0.19;
+
+    // Colisión con venados: si la bola le pega a un venado, se detiene EN SECO justo ahí y ya no avanza!
+    for (const d of courseDeers) {
+      const dx = ball.x - d.group.position.x;
+      const dz = ball.z - d.group.position.z;
+      const dy = ball.y - d.group.position.y;
+      if (Math.hypot(dx, dz) < 0.42 && dy >= -0.25 && dy <= 0.62) {
+        ball.y = Math.max(groundY, d.group.position.y + 0.19);
+        ball.vx = 0;
+        ball.vy = 0;
+        ball.vz = 0;
+        ball.inAir = false;
+        ball.moving = false;
+        ballOnFire = false;
+        desiredTarget = { x: ball.x * 0.72, y: 0.3, z: ball.z * 0.72 };
+        spawn3DParticles(ball.x, ball.y + 0.12, ball.z, 0xe6ccb2, 10);
+        if (isOnGreen()) {
+          setSelectedClub('putter');
+          hideAllClubUI();
+          if (clubTogglePill) {
+            clubTogglePill.textContent = '⛳ En el Green · Putter';
+            clubTogglePill.classList.remove('hidden');
+          }
+        } else if (isInBunker()) {
+          setSelectedClub('iron');
+          showClubSelector(true);
+        } else {
+          if (isWithinPuttRange()) setSelectedClub('putter');
+          else syncBunkerClubLock();
+          showClubSelector(true);
+        }
+        updateBallVisuals();
+        renderHoleUI();
+        showCallout('🦌 ¡Le pegaste a un venado! La bola se quedó ahí', 1600);
+        return;
+      }
+    }
 
     if (ball.inAir) {
       ball.y += ball.vy * dt;
