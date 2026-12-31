@@ -1117,9 +1117,9 @@
       gTex.colorSpace = THREE.SRGBColorSpace;
       return new THREE.MeshStandardMaterial({ map: gTex, roughness: 0.76, flatShading: false });
     }
-    const matGreenP = makeGreenGridMat('#7de66a');
-    const matGreenQ = makeGreenGridMat('#8bef76');
-    const matGreenZ = makeGreenGridMat('#9af785');
+    const matGreenP = makeGreenGridMat('#9af282');
+    const matGreenQ = makeGreenGridMat('#a8f792');
+    const matGreenZ = makeGreenGridMat('#b7fca4');
     const matWater = new THREE.MeshStandardMaterial({
       color: 0x0e63c2,
       roughness: 0.16,
@@ -1208,9 +1208,10 @@
 
         let topColor = checker ? 0x87d446 : 0x72c23c;
         const isSandTile = ch === 'S' || ch === 'A' || ch === 's';
-        if (ch === 'P') topColor = 0x9ce755;
-        else if (ch === 'Q') topColor = 0xa8f062;
-        else if (ch === 'Z') topColor = 0xb4f86d;
+        if (ch === 'P') topColor = 0x9af282;
+        else if (ch === 'Q') topColor = 0xa8f792;
+        else if (ch === 'Z') topColor = 0xb7fca4;
+        else if (ch === 'B') topColor = 0x96ef7d; // Punto de salida en verde claro parecido al green!
         else if (ch === 'H' || ch === 'U' || ch === 'D' || ch === 'F') topColor = checker ? 0x9ee258 : 0x89d14a;
         else if (ch === 'M') topColor = checker ? 0x5d6e3f : 0x4f5f35;
         else if (ch === '1') topColor = checker ? 0x8fd94c : 0x7ac740;
@@ -1446,6 +1447,21 @@
         if (ch === 'B' && !foundTee) {
           foundTee = true;
           teePos = { x, y: extraH + 0.19, z };
+          // Pequeño parche/punto verde claro tipo tee-box + dos marquitas blancas de salida
+          const teePadGeo = new THREE.CylinderGeometry(TILE_SIZE * 0.44, TILE_SIZE * 0.46, 0.03, 18);
+          const teePadMat = new THREE.MeshStandardMaterial({ color: 0x9df486, roughness: 0.78 });
+          const teePad = new THREE.Mesh(teePadGeo, teePadMat);
+          teePad.position.set(x, extraH + 0.02, z);
+          teePad.receiveShadow = true;
+          courseGroup.add(teePad);
+
+          const markerGeo = new THREE.SphereGeometry(0.065, 8, 8);
+          const markerMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+          const mL = new THREE.Mesh(markerGeo, markerMat);
+          mL.position.set(x - 0.56, extraH + 0.07, z);
+          const mR = mL.clone();
+          mR.position.x = x + 0.56;
+          courseGroup.add(mL, mR);
         }
       }
     }
