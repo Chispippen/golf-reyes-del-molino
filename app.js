@@ -142,6 +142,8 @@ function showScreen(name) {
   if (skinsEl) skinsEl.classList.toggle('active', name === 'skins');
   const stealEl = document.getElementById('steal-screen');
   if (stealEl) stealEl.classList.toggle('active', name === 'steal');
+  const cafeEl = document.getElementById('cafe-screen');
+  if (cafeEl) cafeEl.classList.toggle('active', name === 'cafe');
   if (name === 'cover') {
     editingProfileOnCover = false;
     updateCoverProfileUI();
@@ -769,16 +771,6 @@ function shareScoreWhatsApp() {
 
 document.getElementById('cover-copy-link').addEventListener('click', copyAppLink);
 document.getElementById('cover-whatsapp').addEventListener('click', shareLinkWhatsApp);
-
-const btnCoffeeGolf = document.getElementById('btn-coffee-golf');
-if (btnCoffeeGolf) {
-  const ua = navigator.userAgent || '';
-  const isAndroid = /Android/i.test(ua);
-  // Sin /mx/ ni /us/ para que funcione en cualquier país/región de Apple ID
-  btnCoffeeGolf.href = isAndroid
-    ? 'https://play.google.com/store/apps/details?id=com.shallotgames.coffeegolf'
-    : 'https://apps.apple.com/app/id6449750555';
-}
 
 btnHomeNav.addEventListener('click', () => {
   playerNameInput.value = state.userName || (state.players[0] ? state.players[0].name : '');

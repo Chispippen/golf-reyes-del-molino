@@ -1776,3 +1776,207 @@ html, body {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+
+/* ==================== MINIJUEGO CAFÉ GOLF ==================== */
+.cafe-screen {
+  background: #0d4b30;
+  height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cafe-hud {
+  background: #093723;
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cafe-flags-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cafe-flag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.cafe-flag-pill.done {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b2418;
+  border-color: #fde047;
+}
+
+.cafe-flag-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.cafe-strokes-pill {
+  background: #fde047;
+  color: #0b2418;
+  border-radius: 10px;
+  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cafe-strokes-label {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.cafe-strokes-pill strong {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.cafe-canvas-wrap {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: #22a6c9;
+  touch-action: none;
+}
+
+#cafe-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.cafe-callout {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(7, 38, 25, 0.92);
+  color: #fde047;
+  border: 2px solid #eab308;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 5;
+  white-space: nowrap;
+}
+
+.cafe-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(7, 38, 25, 0.72);
+  color: #e6f6ee;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.cafe-controls {
+  background: #072d1d;
+  padding: 9px 10px max(10px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cafe-club-btn {
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.cafe-club-btn .club-emoji {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.cafe-club-btn strong {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cafe-club-btn small {
+  font-size: 10px;
+  color: #b7d9c6;
+  font-weight: 600;
+}
+
+.cafe-club-btn.active {
+  background: linear-gradient(135deg, #facc15 0%, #ca8a04 100%);
+  border-color: #fef08a;
+  color: #0b2418;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(234, 179, 8, 0.4);
+}
+
+.cafe-club-btn.active small {
+  color: #143624;
+}
+
+.cafe-win-grid {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cafe-win-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid #bcd8c7;
+  min-width: 56px;
+}
+
+.cafe-win-badge strong {
+  font-size: 18px;
+  color: #0b3d28;
+}
+
+.cafe-win-badge span {
+  font-size: 10px;
+  font-weight: 800;
+  color: #4c5e56;
+}
