@@ -696,14 +696,9 @@
 
   // ==================== ENTRAR A SKINS DESDE LA PRESENTACIÓN ====================
   btnGameSkins.addEventListener('click', () => {
-    const nameInput = document.getElementById('player-name-input');
-    const name = nameInput ? nameInput.value.trim() : '';
-    if (!name) {
-      if (nameInput) nameInput.focus();
-      window.GolfApp.showToast('Escribe tu nombre primero');
-      return;
-    }
-    window.GolfApp.setUserName(name);
+    const reg = window.GolfApp.validateUserRegistration();
+    if (!reg) return;
+    const name = reg.fullName;
 
     if (skinsState.players.length === 0) {
       const id = skinsUid();

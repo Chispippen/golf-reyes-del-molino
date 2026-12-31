@@ -14,6 +14,7 @@ function createDefaultState() {
   return {
     entered: false,
     userName: '',
+    userEmail: '',
     players: [],
     // scores[playerId][hole] = { chipId: count }
     scores: {}
@@ -49,6 +50,8 @@ const coverScreen = document.getElementById('cover-screen');
 const scorecardScreen = document.getElementById('scorecard-screen');
 const coverForm = document.getElementById('cover-form');
 const playerNameInput = document.getElementById('player-name-input');
+const playerEmailInput = document.getElementById('player-email-input');
+const coverErrorMsg = document.getElementById('cover-error-msg');
 const btnAddPlayer = document.getElementById('btn-add-player');
 const btnHomeNav = document.getElementById('btn-home-nav');
 const btnShare = document.getElementById('btn-share');
@@ -116,6 +119,49 @@ function showScreen(name) {
   }
 }
 
+function validateUserRegistration() {
+  const fullName = playerNameInput.value.trim().replace(/\s+/g, ' ');
+  const email = playerEmailInput ? playerEmailInput.value.trim() : '';
+
+  const nameParts = fullName.split(' ').filter((w) => w.length >= 2);
+  if (nameParts.length < 2) {
+    showCoverError('Escribe tu nombre y apellido (ej. Cesar Gómez) para poder entrar.');
+    playerNameInput.focus();
+    return null;
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  if (!email || !emailRegex.test(email)) {
+    showCoverError('Ingresa un correo electrónico válido para poder continuar.');
+    if (playerEmailInput) playerEmailInput.focus();
+    return null;
+  }
+
+  hideCoverError();
+  state.userName = fullName;
+  state.userEmail = email;
+  saveState();
+  return { fullName, email };
+}
+
+function showCoverError(msg) {
+  if (coverErrorMsg) {
+    coverErrorMsg.textContent = msg;
+    coverErrorMsg.classList.remove('hidden');
+  }
+  showToast(msg);
+}
+
+function hideCoverError() {
+  if (coverErrorMsg) {
+    coverErrorMsg.textContent = '';
+    coverErrorMsg.classList.add('hidden');
+  }
+}
+
+playerNameInput.addEventListener('input', hideCoverError);
+if (playerEmailInput) playerEmailInput.addEventListener('input', hideCoverError);
+
 window.GolfApp = {
   showScreen,
   openModal,
@@ -123,7 +169,9 @@ window.GolfApp = {
   showToast,
   escapeHtml,
   getShareUrl,
+  validateUserRegistration,
   getUserName: () => playerNameInput.value.trim() || state.userName || 'Jugador 1',
+  getUserEmail: () => (playerEmailInput ? playerEmailInput.value.trim() : '') || state.userEmail || '',
   setUserName: (name) => {
     state.userName = name;
     playerNameInput.value = name;
@@ -133,18 +181,17 @@ window.GolfApp = {
 
 coverForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const name = playerNameInput.value.trim();
-  if (!name) return;
+  const reg = validateUserRegistration();
+  if (!reg) return;
 
-  state.userName = name;
   state.entered = true;
 
   if (state.players.length === 0) {
     const id = uid();
-    state.players.push({ id, name });
+    state.players.push({ id, name: reg.fullName });
     state.scores[id] = {};
   } else {
-    state.players[0].name = name;
+    state.players[0].name = reg.fullName;
   }
 
   saveState();
@@ -379,7 +426,7 @@ function computeWinnerInfo() {
 
 function updateRoundCompletionUI() {
   const filled = getFilledHolesCount();
-  holesProgressLabel.textContent = `🌲 CHIPS SPECIAL GAME · ${filled}/${TOTAL_HOLES} HOYOS`;
+  holesProgressLabel.textContent = `🌲 CHIPS · ${filled}/${TOTAL_HOLES} HOYOS`;
 
   const all18Filled = filled >= TOTAL_HOLES;
   if (all18Filled && state.players.length > 0) {
@@ -792,5 +839,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 // Siempre muestra primero la presentación / menú de juegos al abrir la app
 if (state.userName || (state.players[0] && state.players[0].name)) {
   playerNameInput.value = state.userName || state.players[0].name;
+}
+if (state.userEmail && playerEmailInput) {
+  playerEmailInput.value = state.userEmail;
 }
 showScreen('cover');

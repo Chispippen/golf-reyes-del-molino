@@ -765,15 +765,9 @@
 
   // ==================== ENTRAR DESDE LA PRESENTACIÓN ====================
   btnGameSteal.addEventListener('click', () => {
-    const nameInput = document.getElementById('player-name-input');
-    const name = nameInput ? nameInput.value.trim() : '';
-    if (!name) {
-      if (nameInput) nameInput.focus();
-      window.GolfApp.showToast('Escribe tu nombre primero');
-      return;
-    }
-    window.GolfApp.setUserName(name);
-    stealState.players[0].name = name;
+    const reg = window.GolfApp.validateUserRegistration();
+    if (!reg) return;
+    stealState.players[0].name = reg.fullName;
     saveStealState();
     renderSteal();
     window.GolfApp.showScreen('steal');
