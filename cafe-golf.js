@@ -2953,7 +2953,7 @@
       planeGroup.scale.setScalar(0.85);
       planeGroup.position.set(-10, 2.05, -1.6);
       courseGroup.add(planeGroup);
-      skyPlane = { mesh: planeGroup, prop: propGroup, x: -10, baseY: 2.05, z: -1.6, vx: 0.0075, done: false };
+      skyPlane = { mesh: planeGroup, prop: propGroup, x: -10, baseY: 2.05, z: -1.6, vx: 0.022, done: false };
     }
 
     // ==================== ⛳ HOYO 8: CARRITO DE GOLF PARA 8 PERSONAS + LLANTA DE PIEDRA A LA IZQUIERDA DEL GREEN ====================
