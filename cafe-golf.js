@@ -2780,8 +2780,8 @@
       }
     }
 
-    // ==================== ✈️ AVIONCITO EN HOYOS 8 Y 16 ("Marco ✌️" + CARA DE CASTOR ATRÁS) ====================
-    if (meta.num === 8 || meta.num === 16) {
+    // ==================== ✈️ AVIONCITO EN HOYOS 3, 9 Y 13 ("Marco ✌️" + CARA DE CASTOR EN ALA TRASERA) ====================
+    if ([3, 9, 13].includes(meta.num)) {
       const planeGroup = new THREE.Group();
       const matPlaneWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
       const matPlaneBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45 });
@@ -2899,11 +2899,11 @@
       tailV.position.set(-1.12, 0.62, 0);
       planeGroup.add(tailV);
 
-      // Avión pasando MUY LENTO (vx: 0.014) para leer bien "Marco ✌️" y ver al castor en el ala trasera
-      planeGroup.scale.setScalar(1.32);
-      planeGroup.position.set(-12, 5.8, -1.8);
+      // Avión pasando MUCHO MÁS BAJO (y: 2.9) y MUY LENTO (vx: 0.0075) en Hoyos 3, 9 y 13
+      planeGroup.scale.setScalar(1.22);
+      planeGroup.position.set(-10, 2.9, -1.6);
       courseGroup.add(planeGroup);
-      skyPlane = { mesh: planeGroup, prop: propGroup, x: -12, baseY: 5.8, z: -1.8, vx: 0.014 };
+      skyPlane = { mesh: planeGroup, prop: propGroup, x: -10, baseY: 2.9, z: -1.6, vx: 0.0075 };
     }
 
     // ==================== ⛳ HOYO 8: CARRITO DE GOLF PARA 8 PERSONAS + LLANTA DE PIEDRA A LA IZQUIERDA DEL GREEN ====================
@@ -2981,8 +2981,8 @@
       courseGroup.add(stoneWheelGroup);
     }
 
-    // ==================== 🐂 TORERITO CHIQUITITO CON CAPOTE CERCA DEL GREEN (HOYOS 9 Y 14) ====================
-    if (meta.num === 9 || meta.num === 14) {
+    // ==================== 🐂 TORERITO CHIQUITITO CON CAPOTE ESTÉTICO CERCA DEL GREEN (HOYOS 7, 9, 12 Y 14) ====================
+    if ([7, 9, 12, 14].includes(meta.num)) {
       const torGroup = new THREE.Group();
       const matBlackT = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 });
       const matGoldT = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.55 });
@@ -3038,24 +3038,32 @@
       tArmR.rotation.set(0.95, 0, -0.35);
       upper.add(tArmL, tArmR);
 
-      // Capote de torero (fucsia por fuera, amarillo por dentro) que ondea con los pases!
+      // Capote estético semicircular (media luna con caída elegante, fucsia por fuera, amarillo por dentro y esclavina!)
       const capotePivot = new THREE.Group();
-      capotePivot.position.set(0, 0.14, 0.16);
-      const capoteOut = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.28), matCapoteOut);
-      capoteOut.position.set(0, -0.06, 0.004);
-      const capoteIn = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.27), matCapoteIn);
-      capoteIn.position.set(0, -0.06, -0.004);
-      capotePivot.add(capoteOut, capoteIn);
+      capotePivot.position.set(0, 0.16, 0.15);
+      const capeGeoOut = new THREE.CircleGeometry(0.28, 18, Math.PI, Math.PI);
+      const capeGeoIn = new THREE.CircleGeometry(0.275, 18, Math.PI, Math.PI);
+      const capoteOut = new THREE.Mesh(capeGeoOut, matCapoteOut);
+      capoteOut.position.set(0, 0, 0.005);
+      const capoteIn = new THREE.Mesh(capeGeoIn, matCapoteIn);
+      capoteIn.position.set(0, 0, -0.005);
+      // Esclavina superior (cuello del capote con filo dorado)
+      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.045, 0.025), matCapoteOut);
+      collar.position.set(0, 0.01, 0);
+      const collarTrim = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.014, 0.028), matGoldT);
+      collarTrim.position.set(0, -0.01, 0);
+      capotePivot.add(capoteOut, capoteIn, collar, collarTrim);
       upper.add(capotePivot);
 
       torGroup.add(upper);
 
-      // Posición cerca del green (orilla derecha en Hoyo 9, orilla izquierda-frente en Hoyo 14, sin estorbar la bandera)
-      const tx = meta.num === 9 ? cupPos.x + TILE_SIZE * 2.15 : cupPos.x - TILE_SIZE * 2.15;
+      // Posición cerca del green (orilla segura sin estorbar la bandera)
+      const onRightSide = meta.num === 9 || meta.num === 12;
+      const tx = onRightSide ? cupPos.x + TILE_SIZE * 2.15 : cupPos.x - TILE_SIZE * 2.15;
       const tz = cupPos.z + 0.55;
       const ty = getContinuousHeight(tx, tz);
       torGroup.position.set(tx, ty, tz);
-      torGroup.rotation.y = meta.num === 9 ? -0.55 : 0.55;
+      torGroup.rotation.y = onRightSide ? -0.55 : 0.55;
       courseGroup.add(torGroup);
       courseTorero = { group: torGroup, upper, capotePivot };
     }
@@ -3600,12 +3608,22 @@
       skyPlane.prop.rotation.x += 0.55;
     }
 
-    // Animar torerito chiquitito haciendo pases de verónica con su capote (Hoyos 9 y 14)
+    // Animar torerito haciendo pases elegantes SOLO DE REPENTE (pausa quieto y cada tanto hace un pase con el capote!)
     if (courseTorero) {
-      const sway = Math.sin(clockTime * 2.1);
-      courseTorero.upper.rotation.y = sway * 0.72;
-      courseTorero.capotePivot.rotation.z = sway * 0.45;
-      courseTorero.capotePivot.rotation.x = -0.25 + Math.abs(sway) * 0.35;
+      const cycle = (clockTime * 0.55) % 9.0;
+      if (cycle < 2.6) {
+        const p = cycle / 2.6; // 0..1 durante el pase
+        const env = Math.sin(p * Math.PI); // entrada y salida suave
+        const sway = Math.sin(p * Math.PI * 2) * env;
+        courseTorero.upper.rotation.y = sway * 0.68;
+        courseTorero.capotePivot.rotation.z = sway * 0.42;
+        courseTorero.capotePivot.rotation.x = -0.18 + Math.abs(sway) * 0.45;
+      } else {
+        // Quieto en pose elegante esperando entre pases
+        courseTorero.upper.rotation.y *= 0.9;
+        courseTorero.capotePivot.rotation.z *= 0.9;
+        courseTorero.capotePivot.rotation.x += (-0.12 - courseTorero.capotePivot.rotation.x) * 0.1;
+      }
     }
 
     // Animar coches en sentido contrario (+Z) en la calle del Hoyo 5
