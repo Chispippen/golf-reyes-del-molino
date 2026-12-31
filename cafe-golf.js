@@ -2109,53 +2109,56 @@
         }
 
         const woodCanvas = document.createElement('canvas');
-        woodCanvas.width = 320;
-        woodCanvas.height = 112;
+        woodCanvas.width = 512;
+        woodCanvas.height = 192;
         const wctx = woodCanvas.getContext('2d');
-        wctx.fillStyle = '#6b3b18';
-        wctx.fillRect(0, 0, 320, 112);
-        wctx.strokeStyle = 'rgba(40, 18, 6, 0.35)';
-        wctx.lineWidth = 3;
-        for (let wy = 16; wy < 104; wy += 18) {
-          wctx.beginPath(); wctx.moveTo(0, wy); wctx.lineTo(320, wy + 2); wctx.stroke();
+        // Madera oscura de alto contraste para que las letras blancas resalten al máximo
+        wctx.fillStyle = '#3f200c';
+        wctx.fillRect(0, 0, 512, 192);
+        wctx.strokeStyle = 'rgba(130, 74, 34, 0.40)';
+        wctx.lineWidth = 4;
+        for (let wy = 24; wy < 176; wy += 28) {
+          wctx.beginPath(); wctx.moveTo(0, wy); wctx.lineTo(512, wy + 2); wctx.stroke();
         }
-        wctx.strokeStyle = '#3f200b';
-        wctx.lineWidth = 9;
-        wctx.strokeRect(4, 4, 312, 104);
-        wctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-        wctx.shadowBlur = 4;
-        wctx.shadowOffsetX = 2;
-        wctx.shadowOffsetY = 2;
-        wctx.fillStyle = '#ffffff';
-        wctx.font = 'bold 62px Arial, sans-serif';
+        wctx.strokeStyle = '#d4a373';
+        wctx.lineWidth = 12;
+        wctx.strokeRect(8, 8, 496, 176);
+
+        wctx.font = 'bold 104px Arial, sans-serif';
         wctx.textAlign = 'center';
         wctx.textBaseline = 'middle';
-        wctx.fillText('Torreón', 160, 58);
+        wctx.lineWidth = 10;
+        wctx.strokeStyle = '#1c0d04';
+        wctx.strokeText('Torreón', 256, 98);
+        wctx.fillStyle = '#ffffff';
+        wctx.fillText('Torreón', 256, 98);
 
         const woodTex = new THREE.CanvasTexture(woodCanvas);
         woodTex.colorSpace = THREE.SRGBColorSpace;
-        const postMat = new THREE.MeshStandardMaterial({ color: 0x5c3116, roughness: 0.92 });
-        const boardSideMat = new THREE.MeshStandardMaterial({ color: 0x6b3b18, roughness: 0.88 });
-        const boardFaceMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 });
+        woodTex.anisotropy = 4;
+        const postMat = new THREE.MeshStandardMaterial({ color: 0x5c3116, roughness: 0.9 });
+        const boardSideMat = new THREE.MeshStandardMaterial({ color: 0x4a250e, roughness: 0.85 });
+        // MeshBasicMaterial para que el texto blanco siempre brille nítido sin oscurecerse por sombras
+        const boardFaceMat = new THREE.MeshBasicMaterial({ map: woodTex });
 
         const sw = gridToWorld(pick.r, pick.c);
         const sy = getContinuousHeight(sw.x, sw.z);
         const signGroup = new THREE.Group();
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.02, 7), postMat);
-        post.position.y = 0.51;
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 1.32, 8), postMat);
+        post.position.y = 0.66;
         post.castShadow = true;
         signGroup.add(post);
 
         const board = new THREE.Mesh(
-          new THREE.BoxGeometry(1.12, 0.42, 0.07),
+          new THREE.BoxGeometry(1.75, 0.66, 0.09),
           [boardSideMat, boardSideMat, boardSideMat, boardSideMat, boardFaceMat, boardFaceMat]
         );
-        board.position.y = 0.88;
+        board.position.y = 1.18;
         board.castShadow = true;
         signGroup.add(board);
 
         signGroup.position.set(sw.x, sy, sw.z);
-        signGroup.rotation.y = 0.22;
+        signGroup.rotation.y = 0.18;
         courseGroup.add(signGroup);
       }
     }
