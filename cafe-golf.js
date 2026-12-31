@@ -2561,6 +2561,94 @@
       }
     }
 
+    // ==================== ⛳ CARRITOS DE GOLF CHIQUITOS (DE REPENTE A LA DERECHA DE TRAMPAS O AL FINAL DEL HOYO) ====================
+    if (Math.random() < 0.75) {
+      function createGolfCartMesh(bodyColorHex) {
+        const cg = new THREE.Group();
+        const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColorHex, roughness: 0.45, metalness: 0.15 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+        const seatMat = new THREE.MeshStandardMaterial({ color: 0xd6bfa2, roughness: 0.85 });
+        const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.55, roughness: 0.2 });
+        const bagMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.8 });
+
+        // Base del carrito
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.52), bodyMat);
+        base.position.set(0, 0.12, 0);
+        base.castShadow = true;
+        cg.add(base);
+
+        // Asiento beige
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.11, 0.18), seatMat);
+        seat.position.set(0, 0.22, -0.02);
+        cg.add(seat);
+
+        // 4 rueditas negras
+        const wg = new THREE.CylinderGeometry(0.065, 0.065, 0.045, 10);
+        wg.rotateZ(Math.PI / 2);
+        for (const [wx, wz] of [[-0.17, 0.16], [0.17, 0.16], [-0.17, -0.16], [0.17, -0.16]]) {
+          const wh = new THREE.Mesh(wg, darkMat);
+          wh.position.set(wx, 0.065, wz);
+          cg.add(wh);
+        }
+
+        // 4 postes finos + techo blanco + parabrisas
+        for (const [px, pz] of [[-0.14, 0.14], [0.14, 0.14], [-0.14, -0.18], [0.14, -0.18]]) {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.30, 5), darkMat);
+          p.position.set(px, 0.33, pz);
+          cg.add(p);
+        }
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.035, 0.44), roofMat);
+        roof.position.set(0, 0.49, -0.02);
+        roof.castShadow = true;
+        cg.add(roof);
+
+        const shield = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 0.015), glassMat);
+        shield.position.set(0, 0.35, 0.14);
+        shield.rotation.x = -0.15;
+        cg.add(shield);
+
+        // 2 bolsitas de palos atrás del carrito
+        const bag1 = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.042, 0.24, 8), bagMat);
+        bag1.position.set(-0.065, 0.26, -0.22);
+        bag1.rotation.x = -0.22;
+        const bag2 = bag1.clone();
+        bag2.position.x = 0.065;
+        cg.add(bag1, bag2);
+
+        return cg;
+      }
+
+      // Buscar un punto seguro a la derecha de una trampa o junto al borde derecho al final del hoyo
+      const cartSpots = [];
+      for (let r = 0; r < Math.min(gridRows - 2, 7); r++) {
+        for (let c = gridCols - 1; c >= 0; c--) {
+          const ch = holeGrid[r][c];
+          if (ch && ch !== '.' && ch !== 'W' && ch !== 'P' && ch !== 'Q' && ch !== 'Z' && ch !== 'C' && ch !== 'T' && ch !== 'K') {
+            const w = gridToWorld(r, c);
+            if (Math.hypot(w.x - cupPos.x, w.z - cupPos.z) > 2.2) {
+              cartSpots.push({ x: w.x + 0.35, z: w.z });
+              break; // solo el borde más a la derecha de esa fila
+            }
+          }
+        }
+      }
+      if (cartSpots.length) {
+        const numCarts = Math.random() < 0.5 ? 2 : 1;
+        const cartColors = [0xf8fafc, 0x166534, 0x1e3a8a, 0xdc2626];
+        for (let ci = 0; ci < numCarts; ci++) {
+          const sp = cartSpots[Math.min(cartSpots.length - 1, Math.floor(Math.random() * cartSpots.length))];
+          const cx = sp.x + ci * 0.45;
+          const cz = sp.z + ci * 0.38;
+          const cy = getContinuousHeight(cx, cz);
+          const cart = createGolfCartMesh(cartColors[(meta.num + ci) % cartColors.length]);
+          cart.position.set(cx, cy, cz);
+          cart.rotation.y = -0.4 + ci * 0.35;
+          courseGroup.add(cart);
+        }
+      }
+    }
+
     scene.add(courseGroup);
   }
 
