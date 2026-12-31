@@ -258,12 +258,15 @@
       ]
     },
     {
-      // Hoyo 12 (Par 3 · 165 yds · SUBIDA Y GREEN GRANDE DE 3 PISOS):
-      // Subida fuerte (rueda atrás si quedas corto), muchísimas trampas izq. y GREEN DE 3 PISOS ('P' / 'Q' / 'Z')
+      // Hoyo 12 (Par 3 · 165 yds · SUBIDA, GREEN 3 PISOS Y MURO DE PIEDRAS MUY ALTAS ATRÁS):
+      // Subida fuerte, muchísimas trampas izq., GREEN DE 3 PISOS ('P'/'Q'/'Z') y muchas piedras MUY ALTAS atrás del green
       num: 12, par: 3, yards: 165, si: 18, zone: 'Par 3 · Subida y Green 3 Pisos',
       greenElev: 0.95,
       twoTierGreen: true,
+      tallBackRocks: true,
       grid: [
+        'KKKKKKKKKKK',
+        '.KKKKKKKKK.',
         '.SSZZZZZZG.',
         '.SSZZZZZZG.',
         '.ASQQQQQQG.',
@@ -280,10 +283,10 @@
       ]
     },
     {
-      // Hoyo 13 (Par 5 · 575 yds · MUCHO VIENTO EN CONTRA):
-      // Viento fuerte en contra (24-29 km/h) -> obliga a 3 golpes, fairway angosto, trampas izq., green más grande
-      num: 13, par: 5, yards: 575, si: 14, zone: 'Par 5 · Viento Fuerte en Contra',
-      headwindKmh: 24,
+      // Hoyo 13 (Par 5 · 575 yds · VIENTO EN CONTRA MODERADO):
+      // Viento en contra manejable (~11-13 km/h) para que sí se pueda avanzar bien, trampas izq., green grande
+      num: 13, par: 5, yards: 575, si: 14, zone: 'Par 5 · Viento en Contra',
+      headwindKmh: 11,
       grid: [
         '...GPPPPGG..',
         '...GPPPPGG..',
@@ -306,12 +309,13 @@
       ]
     },
     {
-      // Hoyo 14 (Par 4 · 455 yds · Hcp 2 · BAJADA IMPRESIONANTE):
+      // Hoyo 14 (Par 4 · 455 yds · Hcp 2 · BAJADA IMPRESIONANTE + VIENTO 15 KM/H A LA DERECHA):
       // Bajada completa (tee muy alto), río angosto antes del green ondulado más grande, lago grande der.,
-      // fairway muy angosto (1 trampa izq., 3 trampas der.)
-      num: 14, par: 4, yards: 455, si: 2, zone: 'Hcp 2 · Gran Bajada y Río',
+      // fairway muy angosto (1 trampa izq., 3 trampas der.), viento fuerte ~15 km/h hacia la derecha
+      num: 14, par: 4, yards: 455, si: 2, zone: 'Hcp 2 · Gran Bajada y Viento Der.',
       teeElev: 1.85,
       wavyGreen: true,
+      fixedWind: { angle: 0, speedKmh: 15 },
       grid: [
         '.SPPPPPS.....',
         '.SPPPPPS.....',
@@ -330,11 +334,12 @@
       ]
     },
     {
-      // Hoyo 15 (Par 4 · 420 yds · Hcp 4 · MUY COMPLICADO):
+      // Hoyo 15 (Par 4 · 420 yds · Hcp 4 · VIENTO 10 KM/H DERECHA Y AL FRENTE):
       // Río angosto ('W') toda la izq. hasta lago más grande junto al green angosto-alargado 1 piso arriba,
-      // fairway muy angosto con desniveles + rough inclinado ('E') a la derecha
+      // fairway muy angosto con desniveles + rough inclinado ('E') a la derecha, viento ~10 km/h derecha-frente
       num: 15, par: 4, yards: 420, si: 4, zone: 'Hcp 4 · Río, Lago y Green Alto',
       greenElev: 0.55,
+      fixedWind: { angle: -Math.PI / 4, speedKmh: 10 },
       grid: [
         'WWWPPPGEE...',
         'WWWPPPGEE...',
@@ -1441,6 +1446,10 @@
           smRock.receiveShadow = true;
           rockGroup.add(smRock);
 
+          if (meta.tallBackRocks) {
+            // Piedras MUY ALTAS atrás del green del Hoyo 12
+            rockGroup.scale.set(1.22, 2.55 + (seed % 3) * 0.55, 1.22);
+          }
           rockGroup.position.set(x, extraH, z);
           courseGroup.add(rockGroup);
 
@@ -2351,10 +2360,13 @@
   function generateWind(meta) {
     let angle = Math.random() * Math.PI * 2;
     let speedKmh = Math.round((meta.num >= 10 ? 5 : 3) + Math.random() * 9);
-    if (typeof meta.headwindKmh === 'number') {
-      // Viento fuerte en contra (+Z hacia el tee, como en Hoyo 13)
-      angle = Math.PI / 2 + (Math.random() - 0.5) * 0.22;
-      speedKmh = meta.headwindKmh + Math.round(Math.random() * 5);
+    if (meta.fixedWind) {
+      angle = meta.fixedWind.angle;
+      speedKmh = meta.fixedWind.speedKmh;
+    } else if (typeof meta.headwindKmh === 'number') {
+      // Viento en contra moderado (+Z hacia el tee, como en Hoyo 13)
+      angle = Math.PI / 2 + (Math.random() - 0.5) * 0.18;
+      speedKmh = meta.headwindKmh + Math.round(Math.random() * 2);
     }
     const force = speedKmh * 0.000075;
     wind = {
