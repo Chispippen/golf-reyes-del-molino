@@ -734,6 +734,7 @@
   let edgeRoughSet = new Set(); // Orillas con pasto largo que frenan la bola antes de salirse del campo
   let greenSlopeDots = []; // Puntitos amarillos muy tenues en el green indicando hacia dónde cae la bola
   let roadCars = [];      // Coches animados en sentido contrario (Hoyo 5)
+  let skyBalloons = [];   // Globos aerostáticos de colores en movimiento (incl. amarillo "EL MOLINO")
   let cupPos = { x: 0, y: 0, z: 0 };
   let teePos = { x: 0, y: 0, z: 0 };
   let treeObstacles = [];
@@ -1004,6 +1005,7 @@
     edgeRoughSet = new Set();
     greenSlopeDots = [];
     roadCars = [];
+    skyBalloons = [];
     flagMesh = null;
 
     const meta = EL_MOLINO_3D_HOLES[idx];
@@ -1462,6 +1464,84 @@
           const mR = mL.clone();
           mR.position.x = x + 0.56;
           courseGroup.add(mL, mR);
+
+          // Basurero chiquito de reja verde a un costado de la salida (izq. o der.), a veces con latitas y platos desechables!
+          const sideSign = idx % 2 === 0 ? 1 : -1;
+          const bx = x + sideSign * 0.92;
+          const bz = z + 0.14;
+          const by = getContinuousHeight(bx, bz);
+
+          const meshCanvas = document.createElement('canvas');
+          meshCanvas.width = 64;
+          meshCanvas.height = 64;
+          const mctx = meshCanvas.getContext('2d');
+          mctx.clearRect(0, 0, 64, 64);
+          mctx.strokeStyle = '#15803d';
+          mctx.lineWidth = 3.2;
+          for (let i = 0; i <= 64; i += 10) {
+            mctx.beginPath(); mctx.moveTo(i, 0); mctx.lineTo(i, 64); mctx.stroke();
+            mctx.beginPath(); mctx.moveTo(0, i); mctx.lineTo(64, i); mctx.stroke();
+          }
+          const wireTex = new THREE.CanvasTexture(meshCanvas);
+          wireTex.colorSpace = THREE.SRGBColorSpace;
+          wireTex.wrapS = THREE.RepeatWrapping;
+          wireTex.wrapT = THREE.RepeatWrapping;
+          wireTex.repeat.set(3, 2);
+
+          const binGroup = new THREE.Group();
+          const binWall = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.16, 0.14, 0.34, 14, 1, true),
+            new THREE.MeshStandardMaterial({ map: wireTex, transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, roughness: 0.6 })
+          );
+          binWall.position.y = 0.17;
+          binWall.castShadow = true;
+          binGroup.add(binWall);
+
+          const rimMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.5, metalness: 0.2 });
+          const topRim = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.014, 6, 16), rimMat);
+          topRim.rotation.x = Math.PI / 2;
+          topRim.position.y = 0.34;
+          const botBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.025, 14), rimMat);
+          botBase.position.y = 0.012;
+          binGroup.add(topRim, botBase);
+
+          // En algunos hoyos (2 de cada 3), agregar pequeñas latas y platos desechables sucios adentro
+          if (idx % 3 !== 2) {
+            const can1 = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.036, 0.036, 0.11, 8),
+              new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.4 })
+            );
+            can1.position.set(-0.04, 0.10, 0.02);
+            can1.rotation.set(0.35, 0.2, 0.4);
+            binGroup.add(can1);
+
+            const can2 = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.036, 0.036, 0.11, 8),
+              new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.4 })
+            );
+            can2.position.set(0.05, 0.14, -0.03);
+            can2.rotation.set(-0.4, 0.5, -0.3);
+            binGroup.add(can2);
+
+            // Platito desechable blanco con una manchita sucia
+            const plateGeo = new THREE.CylinderGeometry(0.085, 0.065, 0.014, 12);
+            const plateMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.85 });
+            const plate = new THREE.Mesh(plateGeo, plateMat);
+            plate.position.set(0.0, 0.22, 0.01);
+            plate.rotation.set(0.55, 0.4, 0.3);
+            binGroup.add(plate);
+
+            const stain = new THREE.Mesh(
+              new THREE.CircleGeometry(0.035, 8),
+              new THREE.MeshBasicMaterial({ color: 0xb45309, side: THREE.DoubleSide })
+            );
+            stain.position.set(0.01, 0.228, 0.015);
+            stain.rotation.set(-Math.PI / 2 + 0.55, 0.4, 0.3);
+            binGroup.add(stain);
+          }
+
+          binGroup.position.set(bx, by, bz);
+          courseGroup.add(binGroup);
         }
       }
     }
@@ -1543,6 +1623,98 @@
     flagMesh.position.set(cupPos.x, cupBaseH + 1.76, cupPos.z);
     flagMesh.castShadow = true;
     courseGroup.add(flagMesh);
+
+    // Globos aerostáticos de colores en el cielo (Festival del Globo sobre El Molino, sin estorbar el juego!)
+    function createBalloonTexture(cfg) {
+      const bc = document.createElement('canvas');
+      bc.width = 512;
+      bc.height = 256;
+      const bctx = bc.getContext('2d');
+      if (cfg.isElMolino) {
+        bctx.fillStyle = '#facc15'; // Amarillo brillante
+        bctx.fillRect(0, 0, 512, 256);
+        // Franjas decorativas verdes y doradas
+        bctx.fillStyle = '#14532d';
+        bctx.fillRect(0, 88, 512, 76);
+        bctx.fillStyle = '#fde047';
+        bctx.fillRect(0, 82, 512, 6);
+        bctx.fillRect(0, 164, 512, 6);
+        // Texto "EL MOLINO" en ambos lados del globo
+        bctx.fillStyle = '#ffffff';
+        bctx.font = 'bold 42px Arial, sans-serif';
+        bctx.textAlign = 'center';
+        bctx.textBaseline = 'middle';
+        bctx.fillText('EL MOLINO', 128, 128);
+        bctx.fillText('EL MOLINO', 384, 128);
+      } else {
+        const stripes = cfg.colors;
+        const sw = 512 / (stripes.length * 2);
+        for (let i = 0; i < stripes.length * 2; i++) {
+          bctx.fillStyle = stripes[i % stripes.length];
+          bctx.fillRect(i * sw, 0, sw + 1, 256);
+        }
+        // Banda horizontal de contraste al centro
+        bctx.fillStyle = 'rgba(255,255,255,0.28)';
+        bctx.fillRect(0, 108, 512, 34);
+      }
+      const bTex = new THREE.CanvasTexture(bc);
+      bTex.colorSpace = THREE.SRGBColorSpace;
+      return bTex;
+    }
+
+    const balloonConfigs = [
+      { isElMolino: true, x: -11, y: 8.4, z: -13, vx: 0.015, vz: 0.006, scale: 1.15 },
+      { colors: ['#ef4444', '#facc15', '#22c55e', '#3b82f6'], x: 13, y: 9.8, z: -15, vx: -0.012, vz: 0.005, scale: 1.0 },
+      { colors: ['#f97316', '#ffffff', '#0ea5e9'], x: -15, y: 7.4, z: -4, vx: 0.011, vz: -0.004, scale: 0.92 },
+      { colors: ['#a855f7', '#ec4899', '#14b8a6', '#fde047'], x: 14, y: 8.9, z: 3, vx: -0.010, vz: -0.006, scale: 0.95 },
+      { colors: ['#16a34a', '#ffffff', '#dc2626'], x: 2, y: 10.6, z: -18, vx: 0.009, vz: 0.003, scale: 1.05 }
+    ];
+
+    const matBasket = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+    const matRope = new THREE.MeshBasicMaterial({ color: 0x451a03 });
+    const matFlame = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+
+    balloonConfigs.forEach((cfg, bi) => {
+      const bg = new THREE.Group();
+      const bTex = createBalloonTexture(cfg);
+      const envMat = new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.55 });
+
+      const envTop = new THREE.Mesh(new THREE.SphereGeometry(1.15, 20, 16), envMat);
+      envTop.scale.set(1, 1.12, 1);
+      envTop.position.y = 1.65;
+      bg.add(envTop);
+
+      const envNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.30, 0.85, 16), envMat);
+      envNeck.position.y = 0.62;
+      bg.add(envNeck);
+
+      const flame = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), matFlame);
+      flame.position.y = 0.14;
+      bg.add(flame);
+
+      const basket = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.42), matBasket);
+      basket.position.y = -0.35;
+      bg.add(basket);
+
+      for (const [rx, rz] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]]) {
+        const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.52, 4), matRope);
+        rope.position.set(rx, -0.02, rz);
+        bg.add(rope);
+      }
+
+      bg.scale.setScalar(cfg.scale);
+      bg.position.set(cfg.x, cfg.y, cfg.z);
+      courseGroup.add(bg);
+      skyBalloons.push({
+        mesh: bg,
+        x: cfg.x,
+        baseY: cfg.y,
+        z: cfg.z,
+        vx: cfg.vx,
+        vz: cfg.vz,
+        phase: bi * 1.3
+      });
+    });
 
     scene.add(courseGroup);
   }
@@ -1988,6 +2160,18 @@
 
     if (flagMesh) {
       flagMesh.rotation.y = -wind.angle + Math.sin(clockTime * 3) * 0.14;
+    }
+
+    // Animar globos aerostáticos flotando suavemente por el cielo (sin estorbar el juego)
+    for (const bl of skyBalloons) {
+      bl.x += bl.vx;
+      bl.z += bl.vz;
+      if (bl.x > 22) bl.x = -22;
+      if (bl.x < -22) bl.x = 22;
+      if (bl.z > 16) bl.z = -22;
+      if (bl.z < -22) bl.z = 16;
+      bl.mesh.position.set(bl.x, bl.baseY + Math.sin(clockTime * 0.7 + bl.phase) * 0.45, bl.z);
+      bl.mesh.rotation.y += 0.004;
     }
 
     // Animar coches en sentido contrario (+Z) en la calle del Hoyo 5
