@@ -31,7 +31,7 @@
     },
     {
       // Hoyo 2 (Par 5 · 569 yds · EN L CON DESNIVEL DE 1 PISO ABAJO):
-      // Fairway angosto, río más angosto ('W') a la izq., ~10 trampitas ('s') en salida, green más grande
+      // Fairway angosto, río más angosto ('W') a la izq., MÁS trampas de arena a la izquierda + letrero de madera "Torreón" en la más a la izquierda
       num: 2, par: 5, yards: 569, si: 9, zone: 'Par 5 · Desnivel y Río Izq.',
       grid: [
         '.WLSPPPPG....',
@@ -41,13 +41,13 @@
         '.WLLLLGG.....',
         '.WLLLLGG.....',
         '..WLLLLGG....',
-        '..WLLLGG1....',
-        '...Wss121G...',
-        '...sss121G...',
-        '...sss121G...',
-        '...ss1221G...',
-        '....s121GG...',
-        '....G121GG...',
+        '.sWLLLGG1....',
+        '.ssWss121G...',
+        '.sssss121G...',
+        '..ssss121G...',
+        '..sss1221G...',
+        '...ss121GG...',
+        '...sG121GG...',
         '....G11GGG...',
         '....GBGGGR...',
         '....GGGGR....',
@@ -1791,6 +1791,78 @@
       blimpGroup.position.set(-18, 6.2, -7.5);
       courseGroup.add(blimpGroup);
       skyBlimp = { mesh: blimpGroup, x: -18, baseY: 6.2, z: -7.5, vx: 0.038 };
+    }
+
+    // Letrerito de madera "Torreón" en las trampas de arena de los Hoyos 2 (la más a la izq.), 9, 11 y 16
+    if (meta.num === 2 || meta.num === 9 || meta.num === 11 || meta.num === 16) {
+      const sandList = [];
+      for (let r = 0; r < gridRows; r++) {
+        for (let c = 0; c < gridCols; c++) {
+          const cell = holeGrid[r][c];
+          if (cell === 'S' || cell === 's' || cell === 'A') {
+            sandList.push({ r, c });
+          }
+        }
+      }
+      if (sandList.length > 0) {
+        let pick = sandList[0];
+        if (meta.num === 2 || meta.num === 16) {
+          // La trampa de arena más a la izquierda que se pueda (menor columna c)
+          sandList.sort((a, b) => a.c - b.c || b.r - a.r);
+          pick = sandList[0];
+        } else {
+          // En Hoyo 9 y Hoyo 11, colocarlo en el centro del bloque principal de trampas
+          pick = sandList[Math.floor(sandList.length / 2)];
+        }
+        const sw = gridToWorld(pick.r, pick.c);
+        const sy = getContinuousHeight(sw.x, sw.z);
+
+        const woodCanvas = document.createElement('canvas');
+        woodCanvas.width = 256;
+        woodCanvas.height = 96;
+        const wctx = woodCanvas.getContext('2d');
+        wctx.fillStyle = '#9c6334';
+        wctx.fillRect(0, 0, 256, 96);
+        // Vetas sutiles de madera y marco rústico
+        wctx.strokeStyle = 'rgba(72, 38, 16, 0.35)';
+        wctx.lineWidth = 3;
+        for (let wy = 14; wy < 90; wy += 16) {
+          wctx.beginPath(); wctx.moveTo(0, wy); wctx.lineTo(256, wy + 2); wctx.stroke();
+        }
+        wctx.strokeStyle = '#5c3417';
+        wctx.lineWidth = 8;
+        wctx.strokeRect(4, 4, 248, 88);
+        wctx.fillStyle = '#fef3c7';
+        wctx.font = 'bold 46px Georgia, serif';
+        wctx.textAlign = 'center';
+        wctx.textBaseline = 'middle';
+        wctx.fillText('Torreón', 128, 50);
+
+        const woodTex = new THREE.CanvasTexture(woodCanvas);
+        woodTex.colorSpace = THREE.SRGBColorSpace;
+        const postMat = new THREE.MeshStandardMaterial({ color: 0x6b3e26, roughness: 0.92 });
+        const boardSideMat = new THREE.MeshStandardMaterial({ color: 0x7c4a24, roughness: 0.88 });
+        const boardFaceMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82 });
+
+        const signGroup = new THREE.Group();
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 0.96, 7), postMat);
+        post.position.y = 0.48;
+        post.castShadow = true;
+        signGroup.add(post);
+
+        // Tablita con "Torreón" en ambas caras (frente y atrás)
+        const board = new THREE.Mesh(
+          new THREE.BoxGeometry(0.96, 0.36, 0.065),
+          [boardSideMat, boardSideMat, boardSideMat, boardSideMat, boardFaceMat, boardFaceMat]
+        );
+        board.position.y = 0.84;
+        board.castShadow = true;
+        signGroup.add(board);
+
+        signGroup.position.set(sw.x, sy, sw.z);
+        signGroup.rotation.y = 0.25;
+        courseGroup.add(signGroup);
+      }
     }
 
     scene.add(courseGroup);
