@@ -4486,22 +4486,13 @@
       }
     }
 
-    // Animar torerito haciendo pases elegantes SOLO DE REPENTE (pausa quieto y cada tanto hace un pase con el capote!)
+    // Animar torerito SIEMPRE toreando de forma continua con pases elegantes del capote!
     if (courseTorero) {
-      const cycle = (clockTime * 0.55) % 9.0;
-      if (cycle < 2.6) {
-        const p = cycle / 2.6; // 0..1 durante el pase
-        const env = Math.sin(p * Math.PI); // entrada y salida suave
-        const sway = Math.sin(p * Math.PI * 2) * env;
-        courseTorero.upper.rotation.y = sway * 0.68;
-        courseTorero.capotePivot.rotation.z = sway * 0.42;
-        courseTorero.capotePivot.rotation.x = -0.18 + Math.abs(sway) * 0.45;
-      } else {
-        // Quieto en pose elegante esperando entre pases
-        courseTorero.upper.rotation.y *= 0.9;
-        courseTorero.capotePivot.rotation.z *= 0.9;
-        courseTorero.capotePivot.rotation.x += (-0.12 - courseTorero.capotePivot.rotation.x) * 0.1;
-      }
+      const sway = Math.sin(clockTime * 3.1);
+      const flourish = Math.sin(clockTime * 6.2);
+      courseTorero.upper.rotation.y = sway * 0.72;
+      courseTorero.capotePivot.rotation.z = sway * 0.48;
+      courseTorero.capotePivot.rotation.x = -0.14 + Math.abs(sway) * 0.46 + flourish * 0.08;
     }
 
     // Animar carritos de golf fiesteros (1 o 2 juntos en convoy) pasando por el ROUGH a un costado del campo!
