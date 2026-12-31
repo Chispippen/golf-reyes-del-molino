@@ -3220,33 +3220,36 @@
         return { mesh: pcGroup, wheels: pcWheels, riders, notes };
       };
 
-      // Ruta segura por el ROUGH rodeando SIEMPRE el agua ('W') y las trampas de arena ('S','s','A') mediante búsqueda de camino en cuadrícula!
-      const isCartSafeTile = (ch) => ch === 'R' || ch === 'E' || ch === 'F' || ch === 'H' || ch === 'T';
-      const tileCartCost = (ch, c, preferRight) => {
-        const roughCost = (ch === 'R' || ch === 'E') ? 1 : 6;
-        const sideBias = preferRight ? (gridCols - 1 - c) * 0.25 : c * 0.25;
+      // Ruta segura por el ROUGH (orillas de pasto / 'E') rodeando SIEMPRE el agua ('W') y las trampas de arena ('S','s','A')!
+      const isCartSafeTile = (ch) =>
+        ch === 'G' || ch === 'E' || ch === '1' || ch === '2' || ch === '3' ||
+        ch === 'V' || ch === 'L' || ch === 'H' || ch === 'B' || ch === 'X' || ch === 'U';
+      const tileCartCost = (r, c, ch, preferRight) => {
+        const isRoughEdge = ch === 'E' || edgeRoughSet.has(`${r},${c}`);
+        const roughCost = isRoughEdge ? 1 : 5;
+        const sideBias = preferRight ? (gridCols - 1 - c) * 0.35 : c * 0.35;
         return roughCost + sideBias;
       };
 
       const findSafeRoughPath = (preferRight) => {
         let startCell = null;
         let endCell = null;
-        // Buscar celda de rough segura cerca del inicio (abajo) y cerca del final (arriba)
-        for (let r = gridRows - 2; r >= Math.floor(gridRows * 0.65) && !startCell; r--) {
+        // Buscar celda de pasto/rough segura cerca del inicio (abajo) y cerca del final (arriba)
+        for (let r = gridRows - 1; r >= Math.floor(gridRows * 0.55) && !startCell; r--) {
           for (let i = 0; i < gridCols; i++) {
             const c = preferRight ? (gridCols - 1 - i) : i;
-            if (holeGrid[r][c] === 'R' || holeGrid[r][c] === 'E') { startCell = { r, c }; break; }
+            if (isCartSafeTile(holeGrid[r][c])) { startCell = { r, c }; break; }
           }
         }
-        for (let r = 1; r <= Math.floor(gridRows * 0.35) && !endCell; r++) {
+        for (let r = 0; r <= Math.floor(gridRows * 0.45) && !endCell; r++) {
           for (let i = 0; i < gridCols; i++) {
             const c = preferRight ? (gridCols - 1 - i) : i;
-            if (holeGrid[r][c] === 'R' || holeGrid[r][c] === 'E') { endCell = { r, c }; break; }
+            if (isCartSafeTile(holeGrid[r][c])) { endCell = { r, c }; break; }
           }
         }
         if (!startCell || !endCell) return null;
 
-        // Dijkstra sencillo (cuadrícula pequeña ~20x15) evitando agua, trampas, acantilados y green
+        // Dijkstra evitando agua ('W'), trampas ('S','s','A'), árboles ('T'), acantilados ('K'), calle ('C') y green ('P','Q','Z')
         const distMap = Array.from({ length: gridRows }, () => Array(gridCols).fill(Infinity));
         const prevMap = Array.from({ length: gridRows }, () => Array(gridCols).fill(null));
         const visited = Array.from({ length: gridRows }, () => Array(gridCols).fill(false));
@@ -3266,8 +3269,8 @@
             const nc = cur.c + dc;
             if (nr < 0 || nr >= gridRows || nc < 0 || nc >= gridCols || visited[nr][nc]) continue;
             const ch = holeGrid[nr][nc];
-            if (!isCartSafeTile(ch)) continue; // NUNCA agua ('W'), trampas ('S','s','A'), green ni acantilado
-            const nd = cur.d + tileCartCost(ch, nc, preferRight);
+            if (!isCartSafeTile(ch)) continue;
+            const nd = cur.d + tileCartCost(nr, nc, ch, preferRight);
             if (nd < distMap[nr][nc]) {
               distMap[nr][nc] = nd;
               prevMap[nr][nc] = { r: cur.r, c: cur.c };
@@ -3287,47 +3290,37 @@
         return cells.map((cell) => gridToWorld(cell.r, cell.c));
       };
 
-      let roughWaypoints = findSafeRoughPath(true) || findSafeRoughPath(false);
-      if (!roughWaypoints || roughWaypoints.length < 2) {
-        // Fallback seguro si no hubiera conexión continua: usar solo celdas de rough contiguas en la misma columna lateral
-        roughWaypoints = [];
-        for (let r = gridRows - 2; r >= 1; r--) {
-          for (let c = gridCols - 1; c >= 0; c--) {
-            if (holeGrid[r][c] === 'R' || holeGrid[r][c] === 'E') {
-              roughWaypoints.push(gridToWorld(r, c));
-              break;
-            }
-          }
+      const roughWaypoints = findSafeRoughPath(true) || findSafeRoughPath(false);
+
+      if (roughWaypoints && roughWaypoints.length >= 2) {
+        // Calcular longitud acumulada de la ruta en el rough para mantener 2 carritos bien separados en convoy
+        const segLens = [];
+        let totalPathLen = 0;
+        for (let i = 0; i < roughWaypoints.length - 1; i++) {
+          const d = Math.max(0.05, Math.hypot(roughWaypoints[i + 1].x - roughWaypoints[i].x, roughWaypoints[i + 1].z - roughWaypoints[i].z));
+          segLens.push(d);
+          totalPathLen += d;
         }
-      }
 
-      // Calcular longitud acumulada de la ruta en el rough para mantener 2 carritos bien separados en convoy
-      const segLens = [];
-      let totalPathLen = 0;
-      for (let i = 0; i < roughWaypoints.length - 1; i++) {
-        const d = Math.max(0.05, Math.hypot(roughWaypoints[i + 1].x - roughWaypoints[i].x, roughWaypoints[i + 1].z - roughWaypoints[i].z));
-        segLens.push(d);
-        totalPathLen += d;
-      }
-
-      // A veces pasan 2 carritos juntos (en convoy), a veces 1 solo!
-      const cartCount = (meta.num % 4 === 1 || Math.random() < 0.45) ? 2 : 1;
-      const firstIsBlack = Math.random() < 0.5;
-      for (let ci = 0; ci < cartCount; ci++) {
-        const isBlackCart = ci === 0 ? firstIsBlack : (Math.random() < 0.65 ? !firstIsBlack : firstIsBlack);
-        const built = buildPartyCartMesh(isBlackCart);
-        const startDist = ci === 0 ? Math.min(1.05, totalPathLen * 0.25) : 0;
-        const startPt = roughWaypoints[0];
-        built.mesh.position.set(startPt.x, Math.max(0.02, getContinuousHeight(startPt.x, startPt.z)), startPt.z);
-        courseGroup.add(built.mesh);
-        partyCarts.push({
-          ...built,
-          waypoints: roughWaypoints,
-          segLens,
-          totalLen: Math.max(0.2, totalPathLen),
-          dist: startDist,
-          speed: 0.024
-        });
+        // A veces pasan 2 carritos juntos (en convoy), a veces 1 solo!
+        const cartCount = (meta.num % 4 === 1 || Math.random() < 0.45) ? 2 : 1;
+        const firstIsBlack = Math.random() < 0.5;
+        for (let ci = 0; ci < cartCount; ci++) {
+          const isBlackCart = ci === 0 ? firstIsBlack : (Math.random() < 0.65 ? !firstIsBlack : firstIsBlack);
+          const built = buildPartyCartMesh(isBlackCart);
+          const startDist = ci === 0 ? Math.min(1.05, totalPathLen * 0.25) : 0;
+          const startPt = roughWaypoints[0];
+          built.mesh.position.set(startPt.x, Math.max(0.02, getContinuousHeight(startPt.x, startPt.z)), startPt.z);
+          courseGroup.add(built.mesh);
+          partyCarts.push({
+            ...built,
+            waypoints: roughWaypoints,
+            segLens,
+            totalLen: Math.max(0.2, totalPathLen),
+            dist: startDist,
+            speed: 0.024
+          });
+        }
       }
     }
 
