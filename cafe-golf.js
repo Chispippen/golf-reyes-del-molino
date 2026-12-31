@@ -30,28 +30,32 @@
       ]
     },
     {
-      // Hoyo 2 (Par 5 · 569 yds · EN L CON DESNIVEL DE 1 PISO ABAJO):
-      // Fairway angosto, río más angosto ('W') a la izq., MÁS trampas de arena a la izquierda + letrero de madera "Torreón" en la más a la izquierda
-      num: 2, par: 5, yards: 569, si: 9, zone: 'Par 5 · Desnivel y Río Izq.',
+      // Hoyo 2 (Par 5 · 569 yds · GRAN L HACIA LA IZQUIERDA CON DESNIVEL DE 1 PISO ABAJO):
+      // Uno de los más largos (3 golpes reales, casi imposible en 2); salida arriba a la derecha con MUCHAS trampas izq.
+      // (letrero "Torreón" en la más a la izq.), 2do tiro baja 1 piso ('L') doblando a la IZQUIERDA pegado al río ('W') hasta el green
+      num: 2, par: 5, yards: 569, si: 9, zone: 'Par 5 en L · Desnivel y Río',
       grid: [
-        '.WLSPPPPG....',
-        '.WLSPPPPG....',
-        '.WLSPPPPG....',
-        '.WLLLLGG.....',
-        '.WLLLLGG.....',
-        '.WLLLLGG.....',
-        '..WLLLLGG....',
-        '.sWLLLGG1....',
-        '.ssWss121G...',
-        '.sssss121G...',
-        '..ssss121G...',
-        '..sss1221G...',
-        '...ss121GG...',
-        '...sG121GG...',
-        '....G11GGG...',
-        '....GBGGGR...',
-        '....GGGGR....',
-        '.....GGG.....'
+        '.WSPPPPGG........',
+        '.WSPPPPGG........',
+        '.WSPPPPGG........',
+        '.WLLLLLLG........',
+        '.WLLLLLLGG.......',
+        '..WLLLLLLGG......',
+        '...WLLLLLLGG.....',
+        '....WLLLLLLGG....',
+        '.....WLLLLLLGG...',
+        '......WLLLLLLGG..',
+        '.......WLLLLGG1..',
+        '......sWLLLGG1G..',
+        '.....ssWss121GG..',
+        '.....sssss121GG..',
+        '......ssss121GG..',
+        '.......sss1221G..',
+        '........ss121GG..',
+        '........sG121GG..',
+        '.........G11GGG..',
+        '.........GBGGGR..',
+        '..........GGGGR..'
       ]
     },
     {
