@@ -2025,45 +2025,45 @@
       }
     }
 
-    // Cada 2 hoyos (más seguido!), pasa el zepelín amarillo chiquito con letrero "tu madre castor!" a los lados
+    // Cada 2 hoyos (más seguido!), pasa el zepelín amarillo GRANDE y MUY LENTO con letrero "tu madre castor!" a los lados
     if (meta.num % 2 === 0) {
       const zc = document.createElement('canvas');
-      zc.width = 512;
+      zc.width = 1024;
       zc.height = 256;
       const zctx = zc.getContext('2d');
       zctx.fillStyle = '#facc15';
-      zctx.fillRect(0, 0, 512, 256);
-      // Franja lateral sutil y letrero en ambos costados del zepelín
+      zctx.fillRect(0, 0, 1024, 256);
+      // Franja lateral oscura bien ancha y letrero súper nítido en ambos costados del zepelín
       zctx.fillStyle = '#111827';
-      zctx.fillRect(0, 96, 512, 64);
+      zctx.fillRect(0, 78, 1024, 100);
       zctx.fillStyle = '#fde047';
-      zctx.fillRect(0, 92, 512, 4);
-      zctx.fillRect(0, 160, 512, 4);
+      zctx.fillRect(0, 72, 1024, 6);
+      zctx.fillRect(0, 178, 1024, 6);
       zctx.fillStyle = '#ffffff';
-      zctx.font = 'bold 34px Arial, sans-serif';
+      zctx.font = 'bold 58px Arial, sans-serif';
       zctx.textAlign = 'center';
       zctx.textBaseline = 'middle';
-      zctx.fillText('tu madre castor!', 128, 128);
-      zctx.fillText('tu madre castor!', 384, 128);
+      zctx.fillText('tu madre castor!', 256, 128);
+      zctx.fillText('tu madre castor!', 768, 128);
 
       const zTex = new THREE.CanvasTexture(zc);
       zTex.colorSpace = THREE.SRGBColorSpace;
 
       const blimpGroup = new THREE.Group();
-      const bodyGeo = new THREE.SphereGeometry(0.62, 22, 16);
-      bodyGeo.scale(2.55, 0.85, 0.85);
+      const bodyGeo = new THREE.SphereGeometry(0.62, 24, 16);
+      bodyGeo.scale(2.65, 0.88, 0.88);
       const bodyMesh = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ map: zTex, roughness: 0.45 }));
       blimpGroup.add(bodyMesh);
 
       // 4 aletas de cola amarillas
       const finMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.5 });
       const finV = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.92, 0.05), finMat);
-      finV.position.set(-1.32, 0, 0);
+      finV.position.set(-1.38, 0, 0);
       const finH = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.92), finMat);
-      finH.position.set(-1.32, 0, 0);
+      finH.position.set(-1.38, 0, 0);
       blimpGroup.add(finV, finH);
 
-      // Góndola chiquita debajo del zepelín
+      // Góndola debajo del zepelín
       const gondola = new THREE.Mesh(
         new THREE.BoxGeometry(0.68, 0.24, 0.28),
         new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
@@ -2071,11 +2071,11 @@
       gondola.position.set(0.08, -0.58, 0);
       blimpGroup.add(gondola);
 
-      // Zepelín más grande y despacio para que se lea clarito "tu madre castor!"
-      blimpGroup.scale.setScalar(1.65);
-      blimpGroup.position.set(-16, 5.1, -5.5);
+      // Zepelín aún más grande (2.35x) y muy lento (0.011) para que se lea clarito "tu madre castor!"
+      blimpGroup.scale.setScalar(2.35);
+      blimpGroup.position.set(-12, 5.4, -5.2);
       courseGroup.add(blimpGroup);
-      skyBlimp = { mesh: blimpGroup, x: -16, baseY: 5.1, z: -5.5, vx: 0.022 };
+      skyBlimp = { mesh: blimpGroup, x: -12, baseY: 5.4, z: -5.2, vx: 0.011 };
     }
 
     // Letreritos de madera "Torreón" en las trampas de arena de casi todo el campo (1 o 2 por hoyo con trampas!)
