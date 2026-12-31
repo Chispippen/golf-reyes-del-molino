@@ -1,356 +1,357 @@
-// Golf Reyes del Molino — Café Golf 3D (Diorama Low-Poly · Club de Golf El Molino, León, Gto.)
-// - Bola mate con hoyitos (bumpMap) y marca de arbolito Pinus torreyana
-// - Agua azul más intenso
-// - Putt raso automático a menos de 3 cuadros de la bandera
-// - Hoyos más grandes y alargados (Par 3: 11x8, Par 4: 13x9, Par 5: 15x9)
+// Golf Reyes del Molino — Café Golf 3D (Club de Golf El Molino, León, Gto.)
+// - Hoyos largos reales (incl. hoyos en forma de L con vacío '.' = Out of Bounds si cortas recto)
+// - Desniveles y montañitas en el fairway ('1','2','3','V') con física real de pendiente (green 'P' plano)
+// - Bola mate con hoyitos y Pinus torreyana 2x, árboles frondosos, agua azul intenso, -60% en arena, putt <3 cuadros
 
 (() => {
   const RECORDS_KEY = 'golf_reyes_molino_cafe_records_v1';
 
-  // 18 Hoyos 3D inspirados directamente en los mapas reales de Club de Golf El Molino (León, Gto.)
-  // Leyenda: B = Tee | P = Green + Hoyo | G = Fairway | H = Fairway elevado
-  //          S = Bunker arena | R = Rough/cañada | T = Árbol | W = Agua azul | K = Peñasco/Roca
+  // 18 Hoyos 3D inspirados en Club de Golf El Molino (León, Gto.)
+  // Formas geométricas variadas (L, U, S), menos árboles y más estratégicos, desniveles en fairway, green orgánico plano
   const EL_MOLINO_3D_HOLES = [
     {
-      // Hoyo 1 real: Recto con árboles abajo-izq, 3 bunkers al centro-izq, ligera curva izq al green
+      // Hoyo 1 (Par 4 · 416 yds): Salida franca, ligero quiebre izq, 3 bunkers centro-izq, pocos árboles estratégicos
       num: 1, par: 4, yards: 416, si: 17, zone: 'Par 4 · 416 yds',
       grid: [
-        'TTRPPPGTT',
-        'TRGPPPSTT',
-        'RGGGGGGGT',
-        'RGGGGGGGT',
-        'RGGSGGGGT',
-        'RGSSGGGGT',
-        'RGGGGGGGT',
-        'RGGGGGGGT',
-        'TTGGGGGGT',
-        'TTGGGGGGT',
-        'TTGBGGGRT',
-        'TTTGGGGTT',
-        'TTTTGGTTT'
+        '..GGPPPGG..',
+        '..GGPPPSS..',
+        '..GGGGGGG..',
+        '..G11G1GG..',
+        '..G12G1GG..',
+        '..GGS1GGG..',
+        '..GSS11GG..',
+        '..G1121GGT.',
+        '..G1GGGGG..',
+        '.TGGVGGGGG.',
+        '.TGGG1GGGG.',
+        '..GGGGGGGG.',
+        '..GGBGGGGG.',
+        '...GGGGGG..'
       ]
     },
     {
-      // Hoyo 2 real (Par 5 · 569 yds): Gran cadena de bunkers al centro-izq, giro a la izq pegado al lago largo arriba-izq y bunker junto al green
-      num: 2, par: 5, yards: 569, si: 9, zone: 'Par 5 · Lago y Bunkers',
+      // Hoyo 2 (Par 5 · 569 yds · FORMA DE L MARCADA):
+      // Pierna larga hacia arriba bordeando bunkers y lomas, luego giro fuerte a la izquierda junto al lago
+      num: 2, par: 5, yards: 569, si: 9, zone: 'Par 5 en L · 569 yds',
       grid: [
-        'TWWSPPPTT',
-        'TWWSPPPGT',
-        'WWWGGGGGT',
-        'WWWGGGGGT',
-        'TWWGGGGGT',
-        'TWWGGGGGT',
-        'TTSSGGGGT',
-        'TTSSGGGGT',
-        'TTSSSGGGT',
-        'TTSSGGGGT',
-        'TTSSGGGGT',
-        'TGGGGGGGT',
-        'TGBGGGGRT',
-        'TTGGGGGRT',
-        'TTTGGGTTT'
+        'WWSSPPPGG....',
+        'WWSSPPPGG....',
+        'WWWGG1GGG....',
+        'WWWGG121G....',
+        '.WWGG121G....',
+        '.WWGG111GT...',
+        '....TSS11GGG.',
+        '....GSS121GG.',
+        '....GSSS1GGG.',
+        '.....SS11GGG.',
+        '.....GG121GG.',
+        '.....GG11GGG.',
+        '.....GV1GGGG.',
+        '.....GG1GGGG.',
+        '.....GGGGGGG.',
+        '.....GBGGGGR.',
+        '.....GGGGGR..',
+        '......GGGG...'
       ]
     },
     {
-      // Hoyo 3 real (Par 4 · 325 yds): Dogleg fuerte a la DERECHA rodeando gran lago derecho, 2 bunkers esquina izq y 3 bunkers atrás del green
-      num: 3, par: 4, yards: 325, si: 11, zone: 'Par 4 · Dogleg Der.',
+      // Hoyo 3 (Par 4 · 325 yds · FORMA DE U / GANCHO A LA DERECHA rodeando el lago)
+      num: 3, par: 4, yards: 325, si: 11, zone: 'Par 4 en U · Dogleg Der.',
       grid: [
-        'TTTSSSSST',
-        'TTGGPPPGT',
-        'TGGGPPPGW',
-        'TSGGGGWWW',
-        'TSGGGWWWW',
-        'TGGGGWWWW',
-        'TGGGGWWWW',
-        'TGGGGWWWW',
-        'TGGGGGWWG',
-        'TGGGGGGGT',
-        'TGGGGGGRT',
-        'TGGGGGBGT',
-        'TTTGGGTTT'
+        '....GGSSSSS..',
+        '...GGGGPPPGG.',
+        '..GGGGPPPGGW.',
+        '.GSSG11GGWWW.',
+        '.GSSG121GWWW.',
+        '.GGG111GWW...',
+        '.GGG121GW....',
+        '.GGG11GGW....',
+        '.GGGVGGGT....',
+        '.GGG1GGG.....',
+        '.GGGGGGG.....',
+        '..GGGGGGBG...',
+        '...GGGGGGG...'
       ]
     },
     {
-      // Hoyo 4 real (Par 3 · 159 yds): Lago abajo-der, racimo de 4-5 bunkers frente-der del green y bunker atrás-izq del green
+      // Hoyo 4 (Par 3 · 159 yds): Lago abajo-der, racimo de bunkers frente-der, loma central
       num: 4, par: 3, yards: 159, si: 15, zone: 'Par 3 · 159 yds',
       grid: [
-        'TTSSPPPT',
-        'TTGPPPGT',
-        'TGGGSGGT',
-        'TGGSSGGT',
-        'TGGSSSGT',
-        'TGGGGGGT',
-        'TGGGGWWW',
-        'TGGGGWWW',
-        'TGGGBWWW',
-        'TTGGGWWW',
-        'TTTGGTTT'
+        '.GSSPPPG.',
+        '.GGPPPGG.',
+        '.GGGGSGG.',
+        '.GGGSSGG.',
+        '.G1SSSG..',
+        '.G121GG..',
+        '.G1GGWWW.',
+        '.GGGGWWW.',
+        '.GGGBWWW.',
+        '..GGGWW..'
       ]
     },
     {
-      // Hoyo 5 real (Hcp 1): Lago continuo a lo largo de TODO el lado izquierdo + fairway angosto a la derecha
-      num: 5, par: 4, yards: 441, si: 1, zone: 'Hcp 1 · Gran Lago Izq.',
+      // Hoyo 5 (Par 4 · 441 yds · Hcp 1): Lago continuo a lo largo de la izquierda, fairway angosto con lomas
+      num: 5, par: 4, yards: 441, si: 1, zone: 'Hcp 1 · Lago Izq.',
       grid: [
-        'TTGGPPPTT',
-        'TRGGPPSTT',
-        'WWGGGGGGT',
-        'WWGGGGGGT',
-        'WWWGGGGGT',
-        'WWWGGGGGT',
-        'WWWGGGGGT',
-        'WWWGGGGGT',
-        'WWGGGGGGT',
-        'WWGGGGGRT',
-        'TTGBGGGRT',
-        'TTTGGGGTT',
-        'TTTGGGTTT'
+        '..GGPPPGG.',
+        '..GGPPPSS.',
+        'WWGG1GGGG.',
+        'WWGG121GG.',
+        'WWWGG11GG.',
+        'WWWGG121G.',
+        'WWWGG11GG.',
+        'WWWGGVGGG.',
+        'WWWGG11GT.',
+        'WWGGG1GGG.',
+        'WWGGGGGGG.',
+        '.TGBGGGGG.',
+        '..GGGGGG..'
       ]
     },
     {
-      // Hoyo 6 real: Recto con árboles densos a la izquierda, ensanche al centro y bunker a la derecha del green
+      // Hoyo 6 (Par 4 · 435 yds): Pasillo con pocos árboles estratégicos a la izquierda y bunker derecha del green
       num: 6, par: 4, yards: 435, si: 7, zone: 'Par 4 · 435 yds',
       grid: [
-        'TTTPPPSTT',
-        'TTGPPPSGT',
-        'TTGGGGGGT',
-        'TTGGGGGGT',
-        'TTGGGGGGT',
-        'TGGGGGGGT',
-        'RGGGGGGGT',
-        'RGGGGGGGT',
-        'TTGGGGGGT',
-        'TTGGGGGGT',
-        'TTGBGGGRT',
-        'TTTGGGGTT',
-        'TTTTGGTTT'
+        '..GGPPPSS.',
+        '..GGPPPSG.',
+        '..TGG1GGG.',
+        '..GGG121G.',
+        '..GGG11GG.',
+        '.GGGG121G.',
+        '.RGG11GGG.',
+        '.RGGVGGGG.',
+        '.TGG11GGG.',
+        '..GGG1GGG.',
+        '..GGGGGGG.',
+        '..GGBGGGG.',
+        '...GGGGG..'
       ]
     },
     {
-      // Hoyo 7 real: Dogleg ligero izquierda, bunkers al centro-izq y centro-der, green rodeado de bunkers
+      // Hoyo 7 (Par 4 · 415 yds · Forma de L suave a la izq con bunkers en el centro)
       num: 7, par: 4, yards: 415, si: 3, zone: 'Hcp 3 · Bunkers',
       grid: [
-        'TTSPPPSTT',
-        'TSGPPPGGT',
-        'RGGGGGGGT',
-        'RGGGGGGGT',
-        'RGGSGGSGT',
-        'RGGSGGSST',
-        'RGGGGGGGT',
-        'TGGGGGGGT',
-        'TGGGGGGGT',
-        'TTGGGGGRT',
-        'TTGBGGGRT',
-        'TTTGGGGTT',
-        'TTTGGGTTT'
+        'GGSPPPSS..',
+        'GSGPPPGG..',
+        'RGG1GGGG..',
+        'RGG121GG..',
+        '.GGS11SG..',
+        '.GGS12SSG.',
+        '.GG11GGGG.',
+        '..G121GGG.',
+        '..G1GGGGG.',
+        '..GVGGGGG.',
+        '..GG1GGGG.',
+        '..TGBGGGG.',
+        '...GGGGG..'
       ]
     },
     {
-      // Hoyo 8 real: Par 3 recto sobre barranca rocosa (peñascos), bunker izq y bunker grande derecha
+      // Hoyo 8 (Par 3 · 185 yds): Par 3 sobre barranca de piedras 3D
       num: 8, par: 3, yards: 185, si: 5, zone: 'Par 3 · Barranca',
       grid: [
-        'TTRPPSTT',
-        'TSGPPSTT',
+        '.GGPPSS.',
+        '.SGPPSS.',
         'KKKKKKKK',
         'RRRRRRRR',
-        'RGGGGGGR',
-        'RGGGGGGR',
-        'RGGGGGGR',
-        'TGGGGGGR',
-        'TGRBGRGT',
-        'TTGGGGTT',
-        'TTTGGTTT'
+        '.G1111G.',
+        '.G1221G.',
+        '.G1111G.',
+        '.GGGGGG.',
+        '.GGBGGG.',
+        '..GGGG..'
       ]
     },
     {
-      // Hoyo 9 real: Par 5 largo con barranca/árboles a la izq, 3 bunkers derecha en medio y bunkers derecha del green
+      // Hoyo 9 (Par 5 · 513 yds · Forma alargada en S suave con barranca izq y bunkers derecha)
       num: 9, par: 5, yards: 513, si: 13, zone: 'Par 5 · 513 yds',
       grid: [
-        'KKTPPPSTT',
-        'KRGPPPSGT',
-        'KRGGGGGGT',
-        'KRGGGGGGT',
-        'KRGGGGGGT',
-        'KRGGGGSGT',
-        'KRGGGGSST',
-        'KRGGGGGGT',
-        'KRGGGGGGT',
-        'KRGGGGGGT',
-        'KRGGGGGGT',
-        'KRGGGGGGT',
-        'KRGBGGGRT',
-        'KKGGGGGRT',
-        'KKKGGGTTT'
+        'KKGGPPPSS..',
+        'KGGPPPSSG..',
+        'KGGG1GGGG..',
+        'KGGG121GG..',
+        '.KGG11GGG..',
+        '.KGG12SGG..',
+        '.KGG11SSG..',
+        '.KGGVGGGG..',
+        '..KGG121GG.',
+        '..KGG11GGG.',
+        '..KGG1GGGG.',
+        '..KGG121GG.',
+        '..KGG11GGG.',
+        '..KGGGGGGG.',
+        '..KGBGGGGG.',
+        '...GGGGGG..'
       ]
     },
     {
-      // Hoyo 10 real: Dogleg izquierda sobre gran cañada arbolada izquierda, bunker frente-izq del green
-      num: 10, par: 4, yards: 392, si: 6, zone: 'Cañada · Dogleg Izq.',
+      // Hoyo 10 (Par 4 · 392 yds · FORMA DE L IZQUIERDA sobre cañada con piedras 3D)
+      num: 10, par: 4, yards: 392, si: 6, zone: 'Cañada en L · Izq.',
       grid: [
-        'KKTPPPKTT',
-        'KKSPPPGGT',
-        'KKGGGGGGT',
-        'KKGGGGGGT',
-        'KKKGGGGGT',
-        'KKKGGGGGT',
-        'KKKKGGGGT',
-        'KKKKGGGGT',
-        'KKKGGGGGT',
-        'KKKGGGGGT',
-        'KKKGBGGKT',
-        'KKKGGGGKK',
-        'KKKKGGKKK'
+        'KKGPPPG......',
+        'KSSPPPGG.....',
+        'KGGG11GG.....',
+        '.KKG121GG....',
+        '..KKG11GGG...',
+        '...KKG121GG..',
+        '....KKG11GGG.',
+        '....KKGVGGGG.',
+        '....KKG121GG.',
+        '....KKG11GGG.',
+        '....KKGGGGGG.',
+        '....KKGBGGGG.',
+        '.....KGGGGG..'
       ]
     },
     {
-      // Hoyo 11 real: Par 5 largo bordeando cañada a la izquierda y giro fuerte a la izq con bunkers protegiendo green
-      num: 11, par: 5, yards: 559, si: 12, zone: 'Par 5 · Cañada Izq.',
+      // Hoyo 11 (Par 5 · 559 yds · GRAN L sobre cañada izquierda)
+      num: 11, par: 5, yards: 559, si: 12, zone: 'Par 5 en L · 559 yds',
       grid: [
-        'KKKSSPPKK',
-        'KKKPPPGKT',
-        'KKGSGGSKT',
-        'KKKGGGSGT',
-        'KKKKGGGGT',
-        'KKKKGGGGT',
-        'KKKKGGGGT',
-        'KKKKGGGGT',
-        'KKKKGGGGT',
-        'KKKKGGGGT',
-        'KKKGGGGGT',
-        'KKKGGGGGT',
-        'KKKGBGGKT',
-        'KKKGGGGKK',
-        'KKKKGGKKK'
+        'KKSSPPPG......',
+        'KGGPPPGG......',
+        'GGGS11SGG.....',
+        '.KKG121SGG....',
+        '..KKG11GGG....',
+        '....KG121GG...',
+        '.....KG11GGG..',
+        '.....KG121GG..',
+        '.....KG11GGG..',
+        '.....KGVGGGG..',
+        '.....KG121GG..',
+        '.....KG11GGG..',
+        '.....KG1GGGG..',
+        '.....KGGGGGG..',
+        '.....KGBGGGG..',
+        '......GGGGG...'
       ]
     },
     {
-      // Hoyo 12 real: Par 3 recto con dos bunkers grandes protegiendo la izquierda del green
+      // Hoyo 12 (Par 3 · 165 yds): Doble bunker izquierda y loma central
       num: 12, par: 3, yards: 165, si: 18, zone: 'Par 3 · Bunkers Izq.',
       grid: [
-        'TTSSPPPT',
-        'TTSSPPPT',
-        'TGGGGGGT',
-        'TGGGGGGT',
-        'TGGGGGGT',
-        'TGGGGGGT',
-        'TGGGGGGT',
-        'TGGGGGGT',
-        'TGRBGRGT',
-        'TTGGGGTT',
-        'TTTGGTTT'
+        '.SSPPPG.',
+        '.SSPPPG.',
+        '.GG1GGG.',
+        '.G121GG.',
+        '.GG1GGG.',
+        '.GVGGGG.',
+        '.GGGGGG.',
+        '.GGBGGG.',
+        '..GGGG..'
       ]
     },
     {
-      // Hoyo 13 real: Par 5 más largo (575 yds), bunker izq a mitad, giro ligero a la derecha al green con bunkers izq y der
-      num: 13, par: 5, yards: 575, si: 14, zone: 'Par 5 · 575 yds',
+      // Hoyo 13 (Par 5 · 575 yds · FORMA DE S / L DERECHA AL FINAL)
+      num: 13, par: 5, yards: 575, si: 14, zone: 'Par 5 en S · 575 yds',
       grid: [
-        'KKKSPPSTK',
-        'KKKGPPPGK',
-        'KKKGGGGGK',
-        'KKGGGGGGK',
-        'KKGGGGGGK',
-        'KGGGGGGKK',
-        'KGGGGGGKK',
-        'KSGGGGKKK',
-        'KSGGGGKKK',
-        'KGGGGGGKK',
-        'KGGGGGGKK',
-        'KGGGGGGKK',
-        'KKGBGGGKK',
-        'KKGGGGGKK',
-        'KKKGGGKKK'
+        '....KKSPPSS.',
+        '....KGGPPPG.',
+        '....KGG11GG.',
+        '...KGG121GG.',
+        '..KGGG11GGG.',
+        '.KGGG121GG..',
+        '.KGGG11GGK..',
+        '.KSGG121GK..',
+        '.KSGG11GGK..',
+        '.KGGGVGGGK..',
+        '.KGGG121GK..',
+        '.KGGG11GGK..',
+        '.KGGGGGGGK..',
+        '..KGBGGGGK..',
+        '...GGGGGG...'
       ]
     },
     {
-      // Hoyo 14 real (Hcp 2): 3 bunkers escalonados al centro-der, LAGO a la derecha antes del green, bunkers izq/der green
+      // Hoyo 14 (Par 4 · 455 yds · Hcp 2): Bunkers escalonados y lago a la derecha antes del green
       num: 14, par: 4, yards: 455, si: 2, zone: 'Hcp 2 · Lago Der.',
       grid: [
-        'KKSPPPSTK',
-        'KKGPPPGKK',
-        'KKGGGGGWW',
-        'KKGGGGWWW',
-        'KGGGGGGWW',
-        'KGGGSGGKK',
-        'KGGGGSGKK',
-        'KGGGGSGKK',
-        'KGGGGGGKK',
-        'KGGGGGGKK',
-        'KKGBGGGKK',
-        'KKGGGGGKK',
-        'KKKGGGKKK'
+        '.KSPPPSG..',
+        '.KGPPPGG..',
+        '.KGG1GGWW.',
+        '.KGG12WWW.',
+        '.GGG11GWW.',
+        '.GGGS1GG..',
+        '.GG12SGG..',
+        '.GG11SGG..',
+        '.GGVGGGG..',
+        '.GG121GG..',
+        '.GG11GGG..',
+        '.KGBGGGG..',
+        '..GGGGG...'
       ]
     },
     {
-      // Hoyo 15 real: Dogleg izquierda con LAGO a la derecha en la salida y GRAN LAGO oscuro pegado al green a la izquierda
+      // Hoyo 15 (Par 4 · 420 yds · FORMA DE U / C rodeando dos lagos)
       num: 15, par: 4, yards: 420, si: 4, zone: 'Hcp 4 · Doble Lago',
       grid: [
-        'WWWGPPPKK',
-        'WWWGPPPGK',
-        'WWWGGGGGK',
-        'WWGGGGGGK',
-        'KKGGGGGGK',
-        'KKGGGGGGK',
-        'KKKGGGGGK',
-        'KKKGGGGWW',
-        'KKKGGGGWW',
-        'KKGGGGWWW',
-        'KKGBGGGKK',
-        'KKGGGGGKK',
-        'KKKGGGKKK'
+        'WWWGPPPGG...',
+        'WWWGPPPGG...',
+        'WWWGG1GGG...',
+        '.WGG121GG...',
+        '..KG11GGGG..',
+        '...KG121GGG.',
+        '...KG11GGGW.',
+        '...KGVGGWW..',
+        '...KG121WW..',
+        '...KG11WWW..',
+        '...KGGGWWW..',
+        '...KGBGGGG..',
+        '....GGGGG...'
       ]
     },
     {
-      // Hoyo 16 real: Par 3 sobre cañada con GRAN BUNKER a la frente-izquierda del green y bunker chico derecha
+      // Hoyo 16 (Par 3 · 179 yds): Par 3 sobre barranca de piedras 3D con gran bunker frente-izq
       num: 16, par: 3, yards: 179, si: 16, zone: 'Par 3 · Gran Bunker',
       grid: [
-        'KKGPPPSK',
-        'KSSPPPGK',
-        'KSSGGGGK',
-        'KSSGGGGK',
+        '.GGPPPS.',
+        'GSSPPPG.',
+        'GSSG1GG.',
+        'GSSG12G.',
         'KKKKKKKK',
-        'KRRRRRRK',
-        'KGGGGGGK',
-        'KGGGGGGK',
-        'KGRBGRGK',
-        'KKGGGGKK',
-        'KKKGGKKK'
+        '.RRRRRR.',
+        '.G1111G.',
+        '.GGGGGG.',
+        '.GGBGGG.',
+        '..GGGG..'
       ]
     },
     {
-      // Hoyo 17 real: Par 4 largo en cañada, bunker alargado a la izq + chico der, bunker frente-izq del green
+      // Hoyo 17 (Par 4 · 455 yds): Largo con desniveles y bunkers alternados
       num: 17, par: 4, yards: 455, si: 8, zone: 'Par 4 · 455 yds',
       grid: [
-        'KKKPPPKKK',
-        'KKSPPPGGK',
-        'KKGGGGGGK',
-        'KKGGGGGGK',
-        'KKGGGGGGK',
-        'KKGGGGSGK',
-        'KKSGGGGGK',
-        'KKSGGGGGK',
-        'KKGGGGGGK',
-        'KKGGGGGGK',
-        'KKGBGGGKK',
-        'KKGGGGGKK',
-        'KKKGGGKKK'
+        '..GGPPPGG.',
+        '.KSSPPPGG.',
+        '.KGG1GGGG.',
+        '.KGG121GG.',
+        '.KGG11GGG.',
+        '.KGG12SGG.',
+        '.KSG11GGG.',
+        '.KSGVGGGG.',
+        '.KGG121GG.',
+        '.KGG11GGG.',
+        '.KGGGGGGG.',
+        '.KGBGGGGG.',
+        '..GGGGGG..'
       ]
     },
     {
-      // Hoyo 18 real: Salida sobre cañada, ligera curva a la derecha hacia green rodeado por enorme bunker en herradura atrás
+      // Hoyo 18 (Par 4 · 397 yds · Cierre sobre cañada con piedras y gran bunker en herradura)
       num: 18, par: 4, yards: 397, si: 10, zone: 'Cierre · Bunker Herradura',
       grid: [
-        'KKSSSSSKK',
-        'KSSPPPSSK',
-        'KKGPPPGKK',
-        'KKGGGGGGK',
-        'KKGGGGGGK',
-        'KGGGGGGKK',
-        'KGGGGGGKK',
-        'KGGGGGGKK',
-        'KKKKKKKKK',
-        'KKRRRRRKK',
-        'KKGBGGGKK',
-        'KKGGGGGKK',
-        'KKKGGGKKK'
+        '..KSSSSSK..',
+        '.KSSPPPSSK.',
+        '..GGPPPGG..',
+        '..GGG1GGG..',
+        '.KGG121GG..',
+        '.GGG11GGG..',
+        '.GG121GGK..',
+        '.GG11GGGK..',
+        '.GGVGGGGK..',
+        '.KKKKKKKK..',
+        '..RRRRRR...',
+        '..GG1GGG...',
+        '..GBGGGG...',
+        '...GGGG....'
       ]
     }
   ];
@@ -519,11 +520,9 @@
     });
   }
 
-  // ==================== TEXTURA DE BOLA MATE CON HOYITOS Y PINUS TORREYANA ====================
+  // ==================== TEXTURA DE BOLA MATE CON HOYITOS Y PINUS TORREYANA 2X ====================
   function createGolfBallTextures() {
     const W = 512, H = 256;
-
-    // 1. Color map (blanco mate + hoyitos suaves + marca pequeña Pinus torreyana)
     const colorCanvas = document.createElement('canvas');
     colorCanvas.width = W;
     colorCanvas.height = H;
@@ -532,18 +531,14 @@
     cctx.fillStyle = '#f3f4f1';
     cctx.fillRect(0, 0, W, H);
 
-    // 2. Bump map (hoyitos 3D reales en relieve)
     const bumpCanvas = document.createElement('canvas');
     bumpCanvas.width = W;
     bumpCanvas.height = H;
     const bctx = bumpCanvas.getContext('2d');
-
     bctx.fillStyle = '#ffffff';
     bctx.fillRect(0, 0, W, H);
 
-    // Dibujar patrón de hoyitos (dimples) en cuadrícula hexagonal
-    const rows = 14;
-    const cols = 28;
+    const rows = 14, cols = 28;
     for (let r = 1; r < rows; r++) {
       const y = (r / rows) * H;
       const offset = (r % 2) * (W / cols / 2);
@@ -554,7 +549,6 @@
       for (let c = 0; c < cols; c++) {
         const x = (c / cols) * W + offset;
 
-        // Sombreado sutil del hoyito en mapa de color
         const cg = cctx.createRadialGradient(x - 1, y - 1, 0.5, x, y, rx);
         cg.addColorStop(0, '#d9ddd8');
         cg.addColorStop(0.75, '#e8ebe6');
@@ -564,7 +558,6 @@
         cctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
         cctx.fill();
 
-        // Profundidad en bump map
         const bg = bctx.createRadialGradient(x, y, 0.5, x, y, rx);
         bg.addColorStop(0, '#444444');
         bg.addColorStop(0.72, '#999999');
@@ -576,13 +569,11 @@
       }
     }
 
-    // Marca pequeña de arbolito tipo Pinus torreyana (en ambos hemisferios de la bola)
     function drawTorreyPineMark(cx, cy, s) {
       cctx.save();
       cctx.translate(cx, cy);
       cctx.scale(s, s);
 
-      // Tronco curvado icónico del Pinus torreyana (inclinado por el viento)
       cctx.strokeStyle = '#3f2e1e';
       cctx.lineWidth = 3.2;
       cctx.lineCap = 'round';
@@ -591,7 +582,6 @@
       cctx.quadraticCurveTo(-5, 5, 2, -6);
       cctx.stroke();
 
-      // Ramas laterales
       cctx.lineWidth = 2.0;
       cctx.beginPath();
       cctx.moveTo(-1, 3);
@@ -600,7 +590,6 @@
       cctx.lineTo(11, -5);
       cctx.stroke();
 
-      // Copa amplia en capas tipo pino torreyana (verde bosque oscuro)
       cctx.fillStyle = '#0f5132';
       cctx.beginPath();
       cctx.ellipse(0, -10, 15, 6.5, -0.1, 0, Math.PI * 2);
@@ -612,7 +601,6 @@
       cctx.ellipse(10, -6, 10, 4.8, 0.1, 0, Math.PI * 2);
       cctx.fill();
 
-      // Línea base de pasto
       cctx.strokeStyle = '#157347';
       cctx.lineWidth = 2;
       cctx.beginPath();
@@ -633,7 +621,7 @@
   }
 
   // ==================== THREE.JS 3D ENGINE ====================
-  const TILE_SIZE = 1.45;
+  const TILE_SIZE = 1.48;
   let renderer = null;
   let scene = null;
   let camera = null;
@@ -645,23 +633,23 @@
   let aimRing = null;
   let particles3D = [];
 
-  // Cámara orbital 3D (izq/der + arriba/abajo + zoom)
   let camAzimuth = Math.PI * 0.26;
   let camPolar = 0.88;
-  let camRadius = 19.5;
+  let camRadius = 21.0;
   let camTarget = { x: 0, y: 0.3, z: 0 };
+  let desiredTarget = { x: 0, y: 0.3, z: 0 };
 
   let currentHoleIdx = 0;
   let currentRoundScores = new Array(18).fill(null);
   let holeStrokes = 0;
   let interactMode = 'shoot';
-  let wind = { angle: 0, speedKmh: 10, vx: 0, vz: 0 };
+  let wind = { angle: 0, speedKmh: 8, vx: 0, vz: 0 };
   let animId = null;
   let clockTime = 0;
   let calloutTimer = null;
 
-  let gridRows = 13;
-  let gridCols = 9;
+  let gridRows = 15;
+  let gridCols = 11;
   let holeGrid = [];
   let cupPos = { x: 0, y: 0, z: 0 };
   let teePos = { x: 0, y: 0, z: 0 };
@@ -686,50 +674,47 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(37, 1, 0.1, 120);
+    camera = new THREE.PerspectiveCamera(37, 1, 0.1, 140);
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0x7c8ea0, 0.92);
     scene.add(hemi);
 
     const sun = new THREE.DirectionalLight(0xfffaf0, 1.05);
-    sun.position.set(12, 22, 14);
+    sun.position.set(14, 26, 16);
     sun.castShadow = true;
     sun.shadow.mapSize.width = 1024;
     sun.shadow.mapSize.height = 1024;
     sun.shadow.camera.near = 2;
-    sun.shadow.camera.far = 60;
-    sun.shadow.camera.left = -15;
-    sun.shadow.camera.right = 15;
-    sun.shadow.camera.top = 15;
-    sun.shadow.camera.bottom = -15;
+    sun.shadow.camera.far = 75;
+    sun.shadow.camera.left = -20;
+    sun.shadow.camera.right = 20;
+    sun.shadow.camera.top = 20;
+    sun.shadow.camera.bottom = -20;
     scene.add(sun);
 
     const fill = new THREE.DirectionalLight(0xdbeafe, 0.35);
-    fill.position.set(-12, 10, -10);
+    fill.position.set(-14, 12, -12);
     scene.add(fill);
 
-    // Bola de golf 3D mate con hoyitos y marca Pinus torreyana
     const { colorTex, bumpTex } = createGolfBallTextures();
     const ballGeo = new THREE.SphereGeometry(0.19, 28, 24);
     const ballMat = new THREE.MeshStandardMaterial({
       map: colorTex,
       bumpMap: bumpTex,
       bumpScale: 0.035,
-      roughness: 0.82,   // Acabado mate (menos brillosa)
+      roughness: 0.82,
       metalness: 0.0
     });
     ballMesh = new THREE.Mesh(ballGeo, ballMat);
     ballMesh.castShadow = true;
     scene.add(ballMesh);
 
-    // Sombra bajo la pelota
     const shGeo = new THREE.CircleGeometry(0.21, 16);
     const shMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false });
     shadowMesh = new THREE.Mesh(shGeo, shMat);
     shadowMesh.rotation.x = -Math.PI / 2;
     scene.add(shadowMesh);
 
-    // Guía 3D de tiro
     const lineGeo = new THREE.BufferGeometry();
     const lineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.24, gapSize: 0.14 });
     aimLine = new THREE.Line(lineGeo, lineMat);
@@ -758,7 +743,7 @@
   function updateCameraTransform() {
     if (!camera) return;
     camPolar = Math.max(0.28, Math.min(1.24, camPolar));
-    camRadius = Math.max(6.5, Math.min(32.0, camRadius));
+    camRadius = Math.max(6.5, Math.min(36.0, camRadius));
 
     const sinP = Math.sin(camPolar);
     camera.position.set(
@@ -775,16 +760,34 @@
     return { x, z };
   }
 
+  function tileHeightForChar(ch) {
+    if (ch === '1') return 0.28;
+    if (ch === '2') return 0.58;
+    if (ch === '3') return 0.88;
+    if (ch === 'V') return -0.20;
+    if (ch === 'S') return -0.06;
+    if (ch === 'W') return -0.24;
+    // Green 'P' siempre plano (h = 0) alrededor de la bandera
+    return 0;
+  }
+
   function worldToTile(x, z) {
     const c = Math.round(x / TILE_SIZE + (gridCols - 1) / 2);
     const r = Math.round(z / TILE_SIZE + (gridRows - 1) / 2);
     if (r < 0 || r >= gridRows || c < 0 || c >= gridCols) return { type: 'O', h: 0 };
     const ch = holeGrid[r][c];
-    const h = ch === 'H' ? 0.40 : ch === 'S' ? -0.05 : ch === 'W' ? -0.22 : 0;
-    return { type: ch, h, r, c };
+    if (!ch || ch === '.') return { type: 'O', h: 0 };
+    return { type: ch, h: tileHeightForChar(ch), r, c };
   }
 
-  // ==================== CONSTRUIR DIORAMA 3D ====================
+  // Altura suavizada para física realista de pendientes (desniveles en fairway)
+  function getSmoothHeight(x, z) {
+    const t = worldToTile(x, z);
+    if (t.type === 'P') return 0; // Green plano
+    return t.h;
+  }
+
+  // ==================== CONSTRUIR DIORAMA 3D (CON HOYOS EN L Y DESNIVELES) ====================
   function build3DHole(idx) {
     if (!scene) return;
     if (courseGroup) {
@@ -810,7 +813,6 @@
 
     const matDirtSide = new THREE.MeshStandardMaterial({ color: 0x7a4b2a, roughness: 0.92 });
     const matWaterBed = new THREE.MeshStandardMaterial({ color: 0x0a3b6e, roughness: 0.95 });
-    // Azul mucho más intenso y profundo para lagos/aguas
     const matWater = new THREE.MeshStandardMaterial({
       color: 0x0e63c2,
       roughness: 0.16,
@@ -824,12 +826,10 @@
     const matLeaves1 = new THREE.MeshStandardMaterial({ color: 0x77b832, roughness: 0.72, flatShading: true });
     const matLeaves2 = new THREE.MeshStandardMaterial({ color: 0x5ea328, roughness: 0.72, flatShading: true });
     const matRoughTuft = new THREE.MeshStandardMaterial({ color: 0x3d8b27, roughness: 0.85, flatShading: true });
-    // Materiales de piedra 3D natural (arenisca, cantera y basalto cálido de León, sin aspecto caricatura)
     const matRockMain = new THREE.MeshStandardMaterial({ color: 0x7b523b, roughness: 0.94, metalness: 0.02, flatShading: true });
     const matRockDark = new THREE.MeshStandardMaterial({ color: 0x5c3d2e, roughness: 0.96, metalness: 0.02, flatShading: true });
     const matRockLight = new THREE.MeshStandardMaterial({ color: 0x947058, roughness: 0.92, metalness: 0.02, flatShading: true });
 
-    // Calcular centro del green (promedio de tiles 'P') para colocar la bandera bien centrada
     let pSumX = 0, pSumZ = 0, pCount = 0;
     for (let r = 0; r < gridRows; r++) {
       for (let c = 0; c < gridCols; c++) {
@@ -849,6 +849,9 @@
     for (let r = 0; r < gridRows; r++) {
       for (let c = 0; c < gridCols; c++) {
         const ch = holeGrid[r][c];
+        // '.' = vacío fuera de la cuadrícula (forma real de L -> Out of Bounds!)
+        if (!ch || ch === '.') continue;
+
         const { x, z } = gridToWorld(r, c);
         const checker = (r + c) % 2 === 0;
 
@@ -866,11 +869,16 @@
           continue;
         }
 
-        const extraH = ch === 'H' ? 0.40 : 0;
-        const slabH = 1.05 + extraH;
+        const extraH = tileHeightForChar(ch);
+        const slabBottom = -1.05;
+        const slabH = Math.max(0.45, extraH - slabBottom);
 
         let topColor = checker ? 0x87d446 : 0x72c23c;
-        if (ch === 'P') topColor = checker ? 0xa5ea5c : 0x93de4d;
+        // Los 6 cuadros del green ('P') del MISMO color uniforme (sin tablero)
+        if (ch === 'P') topColor = 0x9ce755;
+        else if (ch === '1') topColor = checker ? 0x91db4e : 0x7cc942;
+        else if (ch === '2' || ch === '3') topColor = checker ? 0x9ae257 : 0x83cf48;
+        else if (ch === 'V') topColor = checker ? 0x74be3e : 0x64ae33;
         else if (ch === 'R') topColor = checker ? 0x5ea432 : 0x51942a;
         else if (ch === 'S') topColor = 0xf4df8c;
         else if (ch === 'T' || ch === 'K') topColor = 0x6f4d2d;
@@ -879,7 +887,7 @@
 
         const dirtGeo = new THREE.BoxGeometry(TILE_SIZE, slabH - 0.14, TILE_SIZE);
         const dirt = new THREE.Mesh(dirtGeo, matDirtSide);
-        dirt.position.set(x, (extraH - 1.05) / 2 - 0.07, z);
+        dirt.position.set(x, slabBottom + (slabH - 0.14) / 2, z);
         dirt.receiveShadow = true;
         dirt.castShadow = true;
         courseGroup.add(dirt);
@@ -893,53 +901,58 @@
         courseGroup.add(cap);
 
         if (ch === 'T') {
-          // Árbol 3D frondoso con copa amplia en múltiples capas
-          const trunkGeo = new THREE.CylinderGeometry(0.10, 0.16, 0.65, 7);
+          // Árboles variados (altos que estorban el vuelo, medianos frondosos y bajos)
+          const variant = (r * 7 + c * 13 + idx) % 3;
+          const heightScale = variant === 0 ? 1.55 : variant === 1 ? 1.15 : 0.85;
+          const trunkH = 0.72 * heightScale;
+
+          const trunkGeo = new THREE.CylinderGeometry(0.09, 0.16, trunkH, 7);
           const trunk = new THREE.Mesh(trunkGeo, matTrunk);
-          trunk.position.set(x, extraH + 0.32, z);
+          trunk.position.set(x, extraH + trunkH / 2, z);
           trunk.castShadow = true;
           courseGroup.add(trunk);
 
           const crownGroup = new THREE.Group();
-          const mainCrownGeo = new THREE.DodecahedronGeometry(0.68, 0);
+          const mainCrownGeo = new THREE.DodecahedronGeometry(0.64, 0);
           const mainCrown = new THREE.Mesh(mainCrownGeo, checker ? matLeaves1 : matLeaves2);
-          mainCrown.position.set(0, 1.15, 0);
-          mainCrown.scale.set(1.12, 1.08, 1.12);
+          mainCrown.position.set(0, trunkH + 0.55, 0);
+          mainCrown.scale.set(1.08, heightScale * 0.95, 1.08);
           mainCrown.castShadow = true;
           mainCrown.receiveShadow = true;
           crownGroup.add(mainCrown);
 
-          const side1Geo = new THREE.DodecahedronGeometry(0.46, 0);
+          const side1Geo = new THREE.DodecahedronGeometry(0.45, 0);
           const side1 = new THREE.Mesh(side1Geo, matLeaves2);
-          side1.position.set(0.34, 0.96, 0.24);
+          side1.position.set(0.35, trunkH + 0.36, 0.24);
           side1.castShadow = true;
           crownGroup.add(side1);
 
-          const side2Geo = new THREE.DodecahedronGeometry(0.44, 0);
+          const side2Geo = new THREE.DodecahedronGeometry(0.42, 0);
           const side2 = new THREE.Mesh(side2Geo, matLeaves1);
-          side2.position.set(-0.32, 1.02, -0.22);
+          side2.position.set(-0.32, trunkH + 0.42, -0.22);
           side2.castShadow = true;
           crownGroup.add(side2);
 
-          const topCrownGeo = new THREE.DodecahedronGeometry(0.42, 0);
-          const topCrown = new THREE.Mesh(topCrownGeo, matLeaves1);
-          topCrown.position.set(0.05, 1.62, -0.04);
-          topCrown.castShadow = true;
-          crownGroup.add(topCrown);
+          if (variant === 0) {
+            // Copa extra superior para árboles altos que estorban el tiro
+            const topGeo = new THREE.DodecahedronGeometry(0.46, 0);
+            const topM = new THREE.Mesh(topGeo, matLeaves1);
+            topM.position.set(0.06, trunkH + 1.25, -0.05);
+            topM.castShadow = true;
+            crownGroup.add(topM);
+          }
 
           crownGroup.position.set(x, extraH, z);
           crownGroup.rotation.y = (r * 0.7 + c * 1.1) % Math.PI;
           courseGroup.add(crownGroup);
 
-          treeObstacles.push({ x, z, r: 0.42 });
+          treeObstacles.push({ x, z, r: 0.46, h: extraH + trunkH + 1.35 * heightScale });
         }
 
         if (ch === 'K') {
-          // Formación de piedras 3D facetadas estilo realista (peñasco principal + rocas secundarias encajadas)
           const rockGroup = new THREE.Group();
           const seed = (r * 31 + c * 17) % 10;
 
-          // Peñasco principal angular (poliedro irregular facetado)
           const mainGeo = new THREE.DodecahedronGeometry(0.56, 0);
           const posAttr = mainGeo.attributes.position;
           for (let vi = 0; vi < posAttr.count; vi++) {
@@ -959,7 +972,6 @@
           mainRock.receiveShadow = true;
           rockGroup.add(mainRock);
 
-          // Roca secundaria apoyada en la base
           const subGeo = new THREE.DodecahedronGeometry(0.32, 0);
           const subRock = new THREE.Mesh(subGeo, matRockLight);
           subRock.position.set(0.32 * (seed % 2 === 0 ? 1 : -1), 0.18, 0.26);
@@ -969,7 +981,6 @@
           subRock.receiveShadow = true;
           rockGroup.add(subRock);
 
-          // Piedra pequeña complementaria
           const smGeo = new THREE.DodecahedronGeometry(0.20, 0);
           const smRock = new THREE.Mesh(smGeo, matRockDark);
           smRock.position.set(-0.34, 0.11, -0.22);
@@ -1002,13 +1013,35 @@
       }
     }
 
-    // Colocar el hoyo y bandera centrados en el green
     cupPos = { x: avgPX, y: 0.03, z: avgPZ };
+
+    // Green orgánico ovalado (ligeramente chueco/arriñonado, del mismo color uniforme) alrededor de la bandera
+    const greenShape = new THREE.Shape();
+    const gPts = 22;
+    const gSeed = (idx + 1) * 2.3;
+    const rxBase = TILE_SIZE * 1.55;
+    const rzBase = TILE_SIZE * 1.18;
+    for (let i = 0; i <= gPts; i++) {
+      const a = (i / gPts) * Math.PI * 2;
+      // Deformación suave asimétrica (óvalo chueco natural tipo green de golf)
+      const wobble = 1 + 0.14 * Math.sin(2 * a + gSeed) + 0.09 * Math.cos(3 * a - gSeed * 0.7);
+      const px = Math.cos(a) * rxBase * wobble;
+      const py = Math.sin(a) * rzBase * wobble;
+      if (i === 0) greenShape.moveTo(px, py);
+      else greenShape.lineTo(px, py);
+    }
+    const greenOvalGeo = new THREE.ShapeGeometry(greenShape);
+    const greenOvalMat = new THREE.MeshStandardMaterial({ color: 0x9ce755, roughness: 0.76 });
+    const greenOval = new THREE.Mesh(greenOvalGeo, greenOvalMat);
+    greenOval.rotation.x = -Math.PI / 2;
+    greenOval.position.set(cupPos.x, 0.032, cupPos.z);
+    greenOval.receiveShadow = true;
+    courseGroup.add(greenOval);
 
     const cupGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.04, 20);
     const cupMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
     const cup = new THREE.Mesh(cupGeo, cupMat);
-    cup.position.set(cupPos.x, 0.015, cupPos.z);
+    cup.position.set(cupPos.x, 0.028, cupPos.z);
     courseGroup.add(cup);
 
     const poleGeo = new THREE.CylinderGeometry(0.032, 0.032, 1.95, 8);
@@ -1032,7 +1065,6 @@
   // ==================== CARGAR HOYO ====================
   function generateWind(meta) {
     const angle = Math.random() * Math.PI * 2;
-    // Viento moderado y jugable (3 a 14 km/h)
     const speedKmh = Math.round((meta.num >= 10 ? 5 : 3) + Math.random() * 9);
     const force = speedKmh * 0.000075;
     wind = {
@@ -1067,8 +1099,10 @@
       inAir: false
     };
 
-    camTarget = { x: 0, y: 0.3, z: 0 };
-    camRadius = meta.par === 5 ? 23.0 : meta.par === 3 ? 17.5 : 20.5;
+    // Centrar cámara inicialmente entre la pelota y el centro del hoyo
+    desiredTarget = { x: teePos.x * 0.45, y: 0.3, z: teePos.z * 0.45 };
+    camTarget = { ...desiredTarget };
+    camRadius = meta.par === 5 ? 24.5 : meta.par === 3 ? 17.5 : 21.5;
     updateBallVisuals();
     updateCameraTransform();
     renderHoleUI();
@@ -1138,7 +1172,7 @@
     }
   }
 
-  // ==================== DISPARO Y FÍSICA 3D ====================
+  // ==================== DISPARO Y FÍSICA 3D CON PENDIENTES ====================
   function getShotDirectionFromDrag(dxScreen, dyScreen) {
     const forward = new THREE.Vector3();
     camera.getWorldDirection(forward);
@@ -1161,27 +1195,28 @@
     const meta = EL_MOLINO_3D_HOLES[currentHoleIdx];
     const tile = worldToTile(ball.x, ball.z);
 
-    // 1) Si cae en trampa de arena ('S'): pierde ~60% de potencia (queda al 40% con vuelo alto de sand)
+    // 1) En trampa de arena: -60% de potencia
     if (tile.type === 'S') {
-      return { speed: 0.115, loft: 0.17, isPutt: false, inSand: true };
+      return { speed: 0.11, loft: 0.17, isPutt: false, inSand: true };
     }
 
-    // 2) A menos de 3 cuadros de la bandera (o en green): golpe raso por debajo tipo Putter
+    // 2) A menos de 3 cuadros de la bandera (o en green): putt raso por debajo
     if (isWithinPuttRange()) {
       return { speed: 0.19, loft: 0.0, isPutt: true, inSand: false };
     }
 
-    // 3) Par 3: permite llegar directo a la bandera desde la salida
+    // 3) Par 3: permite atacar directo a la bandera desde el tee
     if (meta.par === 3) {
       return { speed: 0.255, loft: 0.20, isPutt: false, inSand: false };
     }
 
-    // 4) Par 4 y Par 5: potencia calibrada para que NO se pueda llegar en 1 tiro directo a la bandera desde la salida
-    //    (exige jugar a fairway y luego atacar el green en 2 o 3 tiros reales)
+    // 4) Par 4 y Par 5 largos (en L):
+    //    En Par 5 (ej. Hoyo 2), es muy complicado llegar cerca de la bandera en 2 golpes:
+    //    obliga a colocar en la esquina de la L y atacar en el 3er tiro.
     if (meta.par === 5) {
-      return { speed: 0.245, loft: 0.20, isPutt: false, inSand: false };
+      return { speed: 0.215, loft: 0.19, isPutt: false, inSand: false };
     }
-    return { speed: 0.23, loft: 0.19, isPutt: false, inSand: false };
+    return { speed: 0.22, loft: 0.19, isPutt: false, inSand: false };
   }
 
   function shoot3D(dirX, dirZ, power) {
@@ -1256,6 +1291,11 @@
       flagMesh.rotation.y = -wind.angle + Math.sin(clockTime * 3) * 0.14;
     }
 
+    // Seguimiento suave de cámara hacia el objetivo (útil en hoyos largos en L)
+    camTarget.x += (desiredTarget.x - camTarget.x) * 0.06;
+    camTarget.z += (desiredTarget.z - camTarget.z) * 0.06;
+    updateCameraTransform();
+
     for (let i = particles3D.length - 1; i >= 0; i--) {
       const p = particles3D[i];
       p.mesh.position.x += p.vx;
@@ -1280,7 +1320,6 @@
     ball.x += ball.vx;
     ball.z += ball.vz;
 
-    // Rotación realista de la bola para que se noten los hoyitos y el arbolito Pinus torreyana rodando
     if (ballMesh) {
       ballMesh.rotation.x += ball.vz * 4.2;
       ballMesh.rotation.z -= ball.vx * 4.2;
@@ -1292,6 +1331,26 @@
     if (ball.inAir) {
       ball.y += ball.vy;
       ball.vy -= 0.012;
+      // Colisión aérea con árboles altos que estorban el paso
+      for (const obs of treeObstacles) {
+        const treeTop = obs.h || 2.1;
+        if (ball.y < treeTop) {
+          const dx = ball.x - obs.x;
+          const dz = ball.z - obs.z;
+          const d = Math.hypot(dx, dz);
+          const minD = obs.r + 0.19;
+          if (d < minD && d > 0.001) {
+            const nx = dx / d;
+            const nz = dz / d;
+            ball.x = obs.x + nx * minD;
+            ball.z = obs.z + nz * minD;
+            ball.vx = -ball.vx * 0.35 + nx * 0.04;
+            ball.vz = -ball.vz * 0.35 + nz * 0.04;
+            ball.vy = Math.min(ball.vy, 0.02);
+            spawn3DParticles(ball.x, ball.y, ball.z, 0x77b832, 10);
+          }
+        }
+      }
       if (ball.y <= groundY) {
         ball.y = groundY;
         if (tile.type === 'W' || tile.type === 'O') {
@@ -1316,6 +1375,20 @@
       if (tile.type === 'W' || tile.type === 'O') {
         handleHazard3D(tile.type);
         return;
+      }
+
+      // Física de desniveles / montañitas en el fairway (el green 'P' es plano sin desnivel)
+      if (tile.type !== 'P' && tile.type !== 'S') {
+        const eps = 0.45;
+        const hx1 = getSmoothHeight(ball.x + eps, ball.z);
+        const hx0 = getSmoothHeight(ball.x - eps, ball.z);
+        const hz1 = getSmoothHeight(ball.x, ball.z + eps);
+        const hz0 = getSmoothHeight(ball.x, ball.z - eps);
+        const slopeX = (hx1 - hx0) / (2 * eps);
+        const slopeZ = (hz1 - hz0) / (2 * eps);
+        // Empuja suavemente cuesta abajo y frena cuesta arriba
+        ball.vx -= slopeX * 0.0042;
+        ball.vz -= slopeZ * 0.0042;
       }
 
       ball.y += (groundY - ball.y) * 0.35;
@@ -1351,11 +1424,13 @@
       return;
     }
 
-    if (!ball.inAir && spd < 0.004) {
+    if (!ball.inAir && spd < 0.0045) {
       ball.vx = 0;
       ball.vz = 0;
       ball.moving = false;
-      renderHoleUI(); // Actualiza si ya entró a rango de Putt (< 3 cuadros)
+      // Mover suavemente el enfoque de la cámara hacia donde cayó la bola
+      desiredTarget = { x: ball.x * 0.72, y: 0.3, z: ball.z * 0.72 };
+      renderHoleUI();
     }
 
     updateBallVisuals();
@@ -1380,7 +1455,7 @@
     strokesNumEl.textContent = String(holeStrokes);
     updateBallVisuals();
     renderHoleUI();
-    showCallout(type === 'W' ? '💧 ¡Al agua! +1 golpe' : '🚩 ¡Fuera! +1 golpe', 1200);
+    showCallout(type === 'W' ? '💧 ¡Al agua! +1 golpe' : '🚩 ¡Out of Bounds! +1 golpe', 1300);
   }
 
   function completeHole3D() {
