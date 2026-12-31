@@ -27,11 +27,35 @@
     { num: 18, par: 4, yards: 397, si: 10, shape: 'doglegRight', water: 'front',  bunkers: 5, trees: 11 }
   ];
 
-  const CLUBS = {
-    driver: { name: 'Driver', maxDist: 365, flightRatio: 0.66, maxHeight: 74, friction: 0.968 },
-    wedge:  { name: 'Wedge',  maxDist: 220, flightRatio: 0.86, maxHeight: 88, friction: 0.925 },
-    putter: { name: 'Putter', maxDist: 165, flightRatio: 0.0,  maxHeight: 0,  friction: 0.974 }
-  };
+  // Potencia y vuelo automáticos según el Par del hoyo (Par 3, Par 4, Par 5) y la superficie
+  function getAutoShotProfile() {
+    if (!holeData) {
+      return { maxDist: 320, flightRatio: 0.65, maxHeight: 72, friction: 0.96, isPutt: false };
+    }
+    const surf = getSurface(ball.x, ball.y);
+    const distToGreen = dist(ball.x, ball.y, holeData.green.x, holeData.green.y);
+
+    // En el green: tiro raso preciso para embocar
+    if (surf === 'green') {
+      return { maxDist: 160, flightRatio: 0, maxHeight: 0, friction: 0.974, isPutt: true };
+    }
+
+    // Aproximación corta fuera del green: chip suave que frena rápido
+    if (distToGreen < 145) {
+      return { maxDist: 195, flightRatio: 0.82, maxHeight: 68, friction: 0.925, isPutt: false };
+    }
+
+    // Potencia calibrada según el Par del hoyo actual de El Molino
+    const par = holeData.meta.par;
+    if (par === 3) {
+      return { maxDist: 330, flightRatio: 0.80, maxHeight: 82, friction: 0.935, isPutt: false };
+    }
+    if (par === 5) {
+      return { maxDist: 370, flightRatio: 0.68, maxHeight: 76, friction: 0.966, isPutt: false };
+    }
+    // Par 4
+    return { maxDist: 345, flightRatio: 0.72, maxHeight: 76, friction: 0.956, isPutt: false };
+  }
 
   // ==================== DOM ====================
   const btnOpenCafe = document.getElementById('btn-coffee-golf');
@@ -48,7 +72,6 @@
   const ctx = canvas ? canvas.getContext('2d') : null;
   const calloutEl = document.getElementById('cafe-callout');
   const hintEl = document.getElementById('cafe-hint');
-  const clubBtns = document.querySelectorAll('.cafe-club-btn');
 
   const winSpotlight = document.getElementById('cafe-win-spotlight');
   const winGrid = document.getElementById('cafe-win-grid');
@@ -74,7 +97,7 @@
   let holeScores = new Array(18).fill(null);
   let holeStrokes = 0;
   let holeData = null;
-  let selectedClub = 'driver';
+  let currentShotProfile = null;
   let particles = [];
   let waterTime = 0;
   let animId = null;
@@ -288,37 +311,9 @@
 
     subtitleEl.textContent = `Hoyo ${meta.num}/18 · Par ${meta.par} · ${meta.yards} yds · SI ${meta.si}`;
     parLabelEl.textContent = `PAR ${meta.par}`;
-    autoSelectBestClub();
     renderHud();
     hintEl.classList.remove('hidden');
   }
-
-  function autoSelectBestClub() {
-    if (!holeData) return;
-    const surf = getSurface(ball.x, ball.y);
-    if (surf === 'green') {
-      setClub('putter');
-      return;
-    }
-    const d = dist(ball.x, ball.y, holeData.green.x, holeData.green.y);
-    if (d < 130) setClub('putter');
-    else if (d < 245) setClub('wedge');
-    else setClub('driver');
-  }
-
-  function setClub(clubId) {
-    selectedClub = clubId;
-    clubBtns.forEach((b) => {
-      b.classList.toggle('active', b.getAttribute('data-club') === clubId);
-    });
-  }
-
-  clubBtns.forEach((b) => {
-    b.addEventListener('click', () => {
-      if (ball.moving) return;
-      setClub(b.getAttribute('data-club'));
-    });
-  });
 
   function getTotalVsPar() {
     let strokes = 0;
@@ -375,7 +370,8 @@
   // ==================== FÍSICA ====================
   function shoot(dx, dy, power) {
     if (ball.moving || power < 0.08) return;
-    const club = CLUBS[selectedClub];
+    const profile = getAutoShotProfile();
+    currentShotProfile = profile;
     const len = Math.hypot(dx, dy) || 1;
     const nx = dx / len;
     const ny = dy / len;
@@ -383,18 +379,18 @@
     ball.lastSafeX = ball.x;
     ball.lastSafeY = ball.y;
 
-    const targetDist = club.maxDist * power;
-    if (club.flightRatio > 0) {
+    const targetDist = profile.maxDist * power;
+    if (profile.flightRatio > 0) {
       const airTime = 24 + power * 24;
-      const airDist = targetDist * club.flightRatio;
+      const airDist = targetDist * profile.flightRatio;
       const speed = airDist / airTime;
       ball.vx = nx * speed;
       ball.vy = ny * speed;
-      ball.vz = (club.maxHeight * (0.55 + 0.45 * power)) / (airTime * 0.25);
+      ball.vz = (profile.maxHeight * (0.55 + 0.45 * power)) / (airTime * 0.25);
       ball.z = 1;
       ball.inAir = true;
     } else {
-      const speed = targetDist * (1 - club.friction) * 1.18;
+      const speed = targetDist * (1 - profile.friction) * 1.18;
       ball.vx = nx * speed;
       ball.vy = ny * speed;
       ball.vz = 0;
@@ -423,7 +419,7 @@
 
     if (!ball.moving || !holeData) return;
 
-    const club = CLUBS[selectedClub];
+    const profile = currentShotProfile || getAutoShotProfile();
     ball.x += ball.vx;
     ball.y += ball.vy;
 
@@ -438,7 +434,7 @@
           handleHazard(surf);
           return;
         }
-        const damp = selectedClub === 'wedge' ? 0.36 : 0.66;
+        const damp = profile.flightRatio >= 0.8 ? 0.38 : 0.64;
         ball.vx *= damp;
         ball.vy *= damp;
         if (surf === 'bunker') {
@@ -471,7 +467,7 @@
         }
       }
 
-      let fric = club.friction;
+      let fric = profile.friction;
       if (surf === 'bunker') fric = 0.84;
       else if (surf === 'rough') fric = 0.915;
       else if (surf === 'green') fric = 0.972;
@@ -492,7 +488,6 @@
       ball.vx = 0;
       ball.vy = 0;
       ball.moving = false;
-      autoSelectBestClub();
     }
   }
 
@@ -507,7 +502,6 @@
     ball.inAir = false;
     renderHud();
     showCallout(surf === 'water' ? '💧 ¡Agua! +1 golpe' : '🚩 ¡OB! +1 golpe', 1200);
-    autoSelectBestClub();
   }
 
   function completeCurrentHole() {
@@ -722,8 +716,8 @@
       const pullLen = Math.hypot(pullX, pullY);
       const power = Math.min(1, pullLen / 140);
       if (power >= 0.08) {
-        const club = CLUBS[selectedClub];
-        const aimDist = club.maxDist * power;
+        const profile = getAutoShotProfile();
+        const aimDist = profile.maxDist * power;
         const nx = pullX / (pullLen || 1);
         const ny = pullY / (pullLen || 1);
         const endX = ball.x + nx * aimDist;
