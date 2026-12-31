@@ -97,26 +97,31 @@
       ]
     },
     {
-      // Hoyo 5 (Par 4 · 441 yds · Hcp 1): Tee 3 pisos arriba ('H'), lago/río a la IZQUIERDA, fairway angosto,
-      // calle con coches en sentido contrario a la DERECHA ('C' = OB), río angosto antes del green más grande 1 piso arriba
+      // Hoyo 5 (Par 4 · 441 yds · Hcp 1 · MÁS LARGO Y CALLE PEGADA AL FAIRWAY):
+      // Tee 3 pisos arriba ('H'), lago/río a la IZQUIERDA, calle con coches PEGADA directo al fairway ('C' = OB),
+      // río angosto antes del green grande 1 piso arriba
       num: 5, par: 4, yards: 441, si: 1, zone: 'Hcp 1 · 3 Pisos y Calle OB',
       teeElev: 1.5,
       greenElev: 0.55,
       grid: [
-        'WWGPPPPGGRCC',
-        'WWGPPPPGGRCC',
-        'WWGPPPPGGRCC',
-        'WWWWWWWWWWCC',
-        'WWGG1GGGRCC.',
-        'WWGG121GRCC.',
-        'WWGG1GGGRCC.',
-        'WWGGGGGGRCC.',
-        'WWGG11GGRCC.',
-        'WGG1221GRCC.',
-        'WGG2332GRCC.',
-        'WGGHHHHGRCC.',
-        'WGGHBHHGRCC.',
-        'WGGHHHHGRCC.'
+        'WWGPPPPGGCC',
+        'WWGPPPPGGCC',
+        'WWGPPPPGGCC',
+        'WWWWWWWWWCC',
+        'WWGG1GGGGCC',
+        'WWGG121GGCC',
+        'WWGG1GGGGCC',
+        'WWGGGGGGGCC',
+        'WWGG121GGCC',
+        'WWGG1GGGGCC',
+        'WWGG11GGGCC',
+        'WGG1221GGCC',
+        'WGG11GGGGCC',
+        'WGG2332GGCC',
+        'WGGHHHHGGCC',
+        'WGGHBHHGGCC',
+        'WGGHHHHGGCC',
+        'WGGGGGGGGCC'
       ]
     },
     {
@@ -1687,24 +1692,25 @@
       { bg: '#1d4ed8', band: '#1e40af', trim: '#93c5fd', fg: '#ffffff', label: 'AGAZUL', fontSize: 42 },
       { bg: '#f8fafc', band: '#ffffff', trim: '#1e293b', fg: '#0f172a', label: 'Selecta', label2: 'imprenta' }
     ];
-    // Barajar aleatoriamente y elegir 2 globos especiales al azar en este hoyo
+    // Barajar aleatoriamente y elegir globos especiales al azar en este hoyo (más chicos, volando mucho más bajo y cruzando el campo!)
     const shuffledSpecials = [...specialBalloons].sort(() => Math.random() - 0.5);
     const sp1 = shuffledSpecials[0];
     const sp2 = shuffledSpecials[1];
+    const spLand = shuffledSpecials[2];
 
     const balloonConfigs = [
-      { bg: '#facc15', band: '#14532d', trim: '#fde047', fg: '#ffffff', label: 'EL MOLINO', fontSize: 38, x: -11, y: 8.4, z: -13, vx: 0.015, vz: 0.006, scale: 1.15 },
-      { ...sp1, x: 13, y: 9.2, z: -14, vx: -0.013, vz: 0.005, scale: 1.12 },
-      { ...sp2, x: -15, y: 7.8, z: -3, vx: 0.012, vz: -0.004, scale: 1.08 },
-      { colors: ['#ef4444', '#facc15', '#22c55e', '#3b82f6'], x: 14, y: 8.9, z: 3, vx: -0.010, vz: -0.006, scale: 0.95 },
-      { colors: ['#a855f7', '#ec4899', '#14b8a6', '#fde047'], x: 2, y: 10.6, z: -18, vx: 0.009, vz: 0.003, scale: 1.02 }
+      { bg: '#facc15', band: '#14532d', trim: '#fde047', fg: '#ffffff', label: 'EL MOLINO', fontSize: 38, x: -8, y: 3.1, z: -5, vx: 0.018, vz: 0.005, scale: 0.64 },
+      { ...sp1, x: 9, y: 2.6, z: -1, vx: -0.016, vz: 0.004, scale: 0.62 },
+      { ...sp2, x: -10, y: 3.7, z: 4, vx: 0.015, vz: -0.005, scale: 0.60 },
+      { colors: ['#ef4444', '#facc15', '#22c55e', '#3b82f6'], x: 7, y: 4.3, z: -9, vx: -0.012, vz: 0.006, scale: 0.56 },
+      { colors: ['#a855f7', '#ec4899', '#14b8a6', '#fde047'], x: -3, y: 3.4, z: -11, vx: 0.011, vz: 0.007, scale: 0.58 }
     ];
 
     const matBasket = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
     const matRope = new THREE.MeshBasicMaterial({ color: 0x451a03 });
     const matFlame = new THREE.MeshBasicMaterial({ color: 0xf97316 });
 
-    balloonConfigs.forEach((cfg, bi) => {
+    function createBalloonMesh(cfg) {
       const bg = new THREE.Group();
       const bTex = createBalloonTexture(cfg);
       const envMat = new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.55 });
@@ -1733,6 +1739,11 @@
       }
 
       bg.scale.setScalar(cfg.scale);
+      return bg;
+    }
+
+    balloonConfigs.forEach((cfg, bi) => {
+      const bg = createBalloonMesh(cfg);
       bg.position.set(cfg.x, cfg.y, cfg.z);
       courseGroup.add(bg);
       skyBalloons.push({
@@ -1742,12 +1753,55 @@
         z: cfg.z,
         vx: cfg.vx,
         vz: cfg.vz,
+        scale: cfg.scale,
+        landed: false,
         phase: bi * 1.3
       });
     });
 
-    // Cada 4 hoyos (Hoyos 4, 8, 12 y 16), pasa un zepelín amarillo chiquito con letrero "tu madre castor!" a los lados
-    if (meta.num % 4 === 0) {
+    // Aleatoriamente (~75% de los hoyos), colocar 1 globo aerostático aterrizando en el agua o en una orilla lateral sin estorbar el tiro
+    if (Math.random() < 0.78) {
+      const waterSpots = [];
+      const edgeSpots = [];
+      for (let r = 1; r < gridRows - 1; r++) {
+        for (let c = 0; c < gridCols; c++) {
+          const cell = holeGrid[r][c];
+          const w = gridToWorld(r, c);
+          const nearTee = Math.hypot(w.x - teePos.x, w.z - teePos.z) < 3.6;
+          const nearCup = Math.hypot(w.x - cupPos.x, w.z - cupPos.z) < 3.6;
+          if (nearTee || nearCup) continue;
+          if (cell === 'W') waterSpots.push({ x: w.x, y: -0.10, z: w.z, isWater: true });
+          else if ((cell === 'G' || cell === 'R' || cell === 'E') && (c <= 1 || c >= gridCols - 2)) {
+            edgeSpots.push({ x: w.x, y: getContinuousHeight(w.x, w.z) + 0.25, z: w.z, isWater: false });
+          }
+        }
+      }
+      const spotPool = waterSpots.length ? waterSpots : edgeSpots;
+      if (spotPool.length) {
+        const spot = spotPool[Math.floor(Math.random() * spotPool.length)];
+        const landCfg = Math.random() < 0.6
+          ? { ...spLand, scale: 0.56 }
+          : { colors: ['#f97316', '#facc15', '#ffffff', '#0ea5e9'], scale: 0.54 };
+        const landBg = createBalloonMesh(landCfg);
+        landBg.position.set(spot.x, spot.y, spot.z);
+        landBg.rotation.z = spot.isWater ? 0.16 : 0.08;
+        courseGroup.add(landBg);
+        skyBalloons.push({
+          mesh: landBg,
+          x: spot.x,
+          baseY: spot.y,
+          z: spot.z,
+          vx: 0,
+          vz: 0,
+          scale: landCfg.scale,
+          landed: true,
+          phase: 2.5
+        });
+      }
+    }
+
+    // Cada 2 hoyos (más seguido!), pasa el zepelín amarillo chiquito con letrero "tu madre castor!" a los lados
+    if (meta.num % 2 === 0) {
       const zc = document.createElement('canvas');
       zc.width = 512;
       zc.height = 256;
@@ -1792,13 +1846,13 @@
       gondola.position.set(0.08, -0.58, 0);
       blimpGroup.add(gondola);
 
-      blimpGroup.position.set(-18, 6.2, -7.5);
+      blimpGroup.position.set(-16, 4.9, -5.5);
       courseGroup.add(blimpGroup);
-      skyBlimp = { mesh: blimpGroup, x: -18, baseY: 6.2, z: -7.5, vx: 0.038 };
+      skyBlimp = { mesh: blimpGroup, x: -16, baseY: 4.9, z: -5.5, vx: 0.042 };
     }
 
-    // Letrerito de madera "Torreón" en las trampas de arena de los Hoyos 2 (la más a la izq.), 9, 11 y 16
-    if (meta.num === 2 || meta.num === 9 || meta.num === 11 || meta.num === 16) {
+    // Letrerito de madera "Torreón" en las trampas de arena de los Hoyos 2, 3, 6, 9, 11, 14 y 16
+    if ([2, 3, 6, 9, 11, 14, 16].includes(meta.num)) {
       const sandList = [];
       for (let r = 0; r < gridRows; r++) {
         for (let c = 0; c < gridCols; c++) {
@@ -2315,16 +2369,22 @@
       flagMesh.rotation.y = -wind.angle + Math.sin(clockTime * 3) * 0.14;
     }
 
-    // Animar globos aerostáticos flotando suavemente por el cielo (sin estorbar el juego)
+    // Animar globos aerostáticos volando bajito sobre el campo (y el aterrizado meciéndose suavemente!)
     for (const bl of skyBalloons) {
-      bl.x += bl.vx;
-      bl.z += bl.vz;
-      if (bl.x > 22) bl.x = -22;
-      if (bl.x < -22) bl.x = 22;
-      if (bl.z > 16) bl.z = -22;
-      if (bl.z < -22) bl.z = 16;
-      bl.mesh.position.set(bl.x, bl.baseY + Math.sin(clockTime * 0.7 + bl.phase) * 0.45, bl.z);
-      bl.mesh.rotation.y += 0.004;
+      if (bl.landed) {
+        bl.mesh.position.y = bl.baseY + Math.sin(clockTime * 1.4 + bl.phase) * 0.06;
+        bl.mesh.rotation.z = 0.10 + Math.sin(clockTime * 0.9 + bl.phase) * 0.06;
+        bl.mesh.rotation.y += 0.002;
+      } else {
+        bl.x += bl.vx;
+        bl.z += bl.vz;
+        if (bl.x > 16) bl.x = -16;
+        if (bl.x < -16) bl.x = 16;
+        if (bl.z > 13) bl.z = -15;
+        if (bl.z < -15) bl.z = 13;
+        bl.mesh.position.set(bl.x, bl.baseY + Math.sin(clockTime * 0.8 + bl.phase) * 0.28, bl.z);
+        bl.mesh.rotation.y += 0.005;
+      }
     }
 
     // Animar zepelín amarillo cada 4 hoyos cruzando el cielo
@@ -2426,6 +2486,29 @@
             ball.vy = Math.min(ball.vy, 0.02);
             spawn3DParticles(ball.x, ball.y, ball.z, 0x77b832, 10);
           }
+        }
+      }
+      // Colisión aérea con globos aerostáticos volando bajito (de repente pueden estorbar tu tiro!)
+      for (const bl of skyBalloons) {
+        if (bl.landed) continue;
+        const bx = bl.mesh.position.x;
+        const by = bl.mesh.position.y + 1.45 * bl.scale;
+        const bz = bl.mesh.position.z;
+        const dx = ball.x - bx;
+        const dy = ball.y - by;
+        const dz = ball.z - bz;
+        const d3 = Math.hypot(dx, dy, dz);
+        const minD = 1.12 * bl.scale + 0.20;
+        if (d3 < minD && d3 > 0.001) {
+          const nx = dx / d3, ny = dy / d3, nz = dz / d3;
+          ball.x = bx + nx * minD;
+          ball.y = by + ny * minD;
+          ball.z = bz + nz * minD;
+          ball.vx = -ball.vx * 0.45 + nx * 0.06;
+          ball.vz = -ball.vz * 0.45 + nz * 0.06;
+          ball.vy = Math.min(ball.vy, 0.02);
+          spawn3DParticles(ball.x, ball.y, ball.z, 0xfacc15, 14);
+          showCallout('🎈 ¡Le pegaste a un globo aerostático!', 1400);
         }
       }
       if (ball.y <= groundY) {
