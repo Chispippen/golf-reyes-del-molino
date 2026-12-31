@@ -2196,7 +2196,7 @@
       zctx.fillRect(0, 72, 1024, 6);
       zctx.fillRect(0, 178, 1024, 6);
       zctx.fillStyle = '#ffffff';
-      zctx.font = 'bold 58px Arial, sans-serif';
+      zctx.font = 'bold 34px Arial, sans-serif';
       zctx.textAlign = 'center';
       zctx.textBaseline = 'middle';
       zctx.fillText('tu madre castor!', 256, 128);
