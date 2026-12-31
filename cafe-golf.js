@@ -749,7 +749,9 @@
   let greenSlopeDots = []; // Puntitos amarillos muy tenues en el green indicando hacia dónde cae la bola
   let roadCars = [];      // Coches animados en sentido contrario (Hoyo 5)
   let skyBalloons = [];   // Globos aerostáticos de colores en movimiento (incl. amarillo "EL MOLINO")
-  let skyBlimp = null;    // Zepelín amarillo chiquito cada 4 hoyos ("tu madre castor!")
+  let skyBlimp = null;    // Zepelín amarillo cada 2 hoyos ("tu madre castor!")
+  let courseDeers = [];   // Venados chiquitos del Molino (pasando cada 2 hoyos, corriendo cada 5 dejando marcas, y comiendo hierba)
+  let deerTrackCount = 0;
   let cupPos = { x: 0, y: 0, z: 0 };
   let teePos = { x: 0, y: 0, z: 0 };
   let treeObstacles = [];
@@ -1023,6 +1025,8 @@
     roadCars = [];
     skyBalloons = [];
     skyBlimp = null;
+    courseDeers = [];
+    deerTrackCount = 0;
     flagMesh = null;
 
     const meta = EL_MOLINO_3D_HOLES[idx];
@@ -1810,7 +1814,43 @@
       bc.width = 512;
       bc.height = 256;
       const bctx = bc.getContext('2d');
-      if (cfg.isSimiStyle) {
+      if (cfg.isCowboysDeflating) {
+        // Globo de los Cowboys desinflándose con la estrella azul marino YA CHUECA y arrugada!
+        bctx.fillStyle = '#cbd5e1'; // Plateado Cowboys
+        bctx.fillRect(0, 0, 512, 256);
+        bctx.fillStyle = '#002244'; // Franjas azul marino
+        bctx.fillRect(0, 0, 512, 34);
+        bctx.fillRect(0, 220, 512, 36);
+        bctx.strokeStyle = 'rgba(15, 23, 42, 0.28)';
+        bctx.lineWidth = 4;
+        for (let ar = 30; ar < 500; ar += 48) {
+          bctx.beginPath(); bctx.moveTo(ar, 40); bctx.quadraticCurveTo(ar + 16, 128, ar - 10, 214); bctx.stroke();
+        }
+        const drawCrookedStar = (cx, cy) => {
+          bctx.save();
+          bctx.translate(cx, cy);
+          bctx.rotate(0.42); // Bien chueca!
+          bctx.scale(1.15, 0.78); // Aplastada por desinflado
+          bctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? 58 : 24;
+            const ang = (i * Math.PI) / 5 - Math.PI / 2 + (i === 2 ? 0.18 : 0);
+            const sx = Math.cos(ang) * r;
+            const sy = Math.sin(ang) * r;
+            if (i === 0) bctx.moveTo(sx, sy);
+            else bctx.lineTo(sx, sy);
+          }
+          bctx.closePath();
+          bctx.fillStyle = '#002244';
+          bctx.fill();
+          bctx.lineWidth = 6;
+          bctx.strokeStyle = '#ffffff';
+          bctx.stroke();
+          bctx.restore();
+        };
+        drawCrookedStar(128, 130);
+        drawCrookedStar(384, 130);
+      } else if (cfg.isSimiStyle) {
         // Globo aerostático caricaturesco estilo doctor simpático (similar al Dr. Simi, SIN bigote!)
         bctx.fillStyle = '#fde0c2';
         bctx.fillRect(0, 0, 512, 256);
@@ -1990,8 +2030,11 @@
       { bg: '#f8fafc', band: '#ffffff', trim: '#15803d', fg: '#15803d', label: 'Green', label2: 'Roads' },
       { bg: '#f8fafc', band: '#ffffff', trim: '#7f1d1d', fg: '#7f1d1d', label: 'Express', label2: 'MG' },
       { bg: '#f8fafc', band: '#ffffff', trim: '#e05a5a', fg: '#d9534f', label: 'WOKI', label2: 'TOKEE' },
+      { bg: '#15803d', band: '#166534', trim: '#ffffff', fg: '#ffffff', label: 'Club', label2: 'León' },
       { isCartoonHead: true },
-      { isSimiStyle: true }
+      { isSimiStyle: true },
+      { isHouseBalloon: true },
+      { isVaderBalloon: true }
     ];
     // Barajar aleatoriamente y elegir entre 2 y máximo 4 globos aerostáticos por hoyo, volando con mucha lentitud!
     const shuffledSpecials = [...specialBalloons].sort(() => Math.random() - 0.5);
@@ -2000,11 +2043,12 @@
     const sp3 = shuffledSpecials[2];
     const spLand = shuffledSpecials[3];
 
+    const isSpecialShape = (c) => c.isCartoonHead || c.isSimiStyle || c.isHouseBalloon || c.isVaderBalloon;
     const allFlyingPool = [
       { bg: '#facc15', band: '#14532d', trim: '#fde047', fg: '#ffffff', label: 'EL MOLINO', fontSize: 38, x: -8, y: 3.1, z: -5, vx: 0.0042, vz: 0.0012, scale: 0.64 },
-      { ...sp1, x: 9, y: 2.6, z: -1, vx: -0.0038, vz: 0.0010, scale: (sp1.isCartoonHead || sp1.isSimiStyle) ? 0.72 : 0.62 },
-      { ...sp2, x: -10, y: 3.7, z: 4, vx: 0.0035, vz: -0.0012, scale: (sp2.isCartoonHead || sp2.isSimiStyle) ? 0.72 : 0.60 },
-      { ...sp3, x: 7, y: 4.3, z: -9, vx: -0.0032, vz: 0.0014, scale: (sp3.isCartoonHead || sp3.isSimiStyle) ? 0.72 : 0.60 }
+      { ...sp1, x: 9, y: 2.6, z: -1, vx: -0.0038, vz: 0.0010, scale: isSpecialShape(sp1) ? 0.72 : 0.62 },
+      { ...sp2, x: -10, y: 3.7, z: 4, vx: 0.0035, vz: -0.0012, scale: isSpecialShape(sp2) ? 0.72 : 0.60 },
+      { ...sp3, x: 7, y: 4.3, z: -9, vx: -0.0032, vz: 0.0014, scale: isSpecialShape(sp3) ? 0.72 : 0.60 }
     ];
     // Total por hoyo: 2, 3 o máximo 4 globos (incluyendo el aterrizado si aparece)
     const maxBalloonsThisHole = 2 + Math.floor(Math.random() * 3); // 2, 3 o 4
@@ -2018,135 +2062,131 @@
 
     function createBalloonMesh(cfg) {
       const bg = new THREE.Group();
-      const bTex = createBalloonTexture(cfg);
-      const envMat = new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.55 });
 
-      const envTop = new THREE.Mesh(new THREE.SphereGeometry(1.15, 20, 16), envMat);
-      envTop.scale.set(1, cfg.isCartoonHead ? 1.18 : 1.12, 1);
-      envTop.position.y = 1.65;
-      bg.add(envTop);
+      if (cfg.isHouseBalloon) {
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.65 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 });
+        const winMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        const doorMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 });
 
-      // Si es el globo estilo doctor simpático (similar al Dr. Simi sin bigote), agregar nariz bolita, orejitas y pelito blanco a los lados!
-      if (cfg.isSimiStyle) {
-        const simiSkin = new THREE.MeshStandardMaterial({ color: 0xfde0c2, roughness: 0.68 });
-        const simiHair = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 });
+        const houseBody = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.35, 1.55), wallMat);
+        houseBody.position.y = 1.35;
+        bg.add(houseBody);
 
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), simiSkin);
-        nose.position.set(0, 1.54, 1.15);
-        bg.add(nose);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(1.52, 1.05, 4), roofMat);
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = 2.52;
+        bg.add(roof);
 
-        const earL = new THREE.Mesh(new THREE.SphereGeometry(0.21, 8, 8), simiSkin);
-        earL.position.set(-1.12, 1.58, 0.04);
-        const earR = earL.clone();
-        earR.position.x = 1.12;
-        bg.add(earL, earR);
+        const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.55, 0.28), doorMat);
+        chimney.position.set(0.45, 2.65, -0.25);
+        bg.add(chimney);
 
-        // Mechoncitos blancos canosos a los lados de la cabeza
-        const tuftL = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), simiHair);
-        tuftL.scale.set(0.65, 1.1, 0.95);
-        tuftL.position.set(-1.02, 1.95, -0.15);
-        const tuftR = tuftL.clone();
-        tuftR.position.x = 1.02;
-        bg.add(tuftL, tuftR);
-      }
-
-      // Si es el globo de CABEZA CARICATURESCA, agregar nariz graciosa 3D, orejitas y pelo largo atrás en la nuca!
-      if (cfg.isSimiStyle) {
-        // Globo aerostático caricaturesco estilo doctor simpático (similar al Dr. Simi, SIN bigote!)
-        bctx.fillStyle = '#fde0c2';
-        bctx.fillRect(0, 0, 512, 256);
-
-        // Pelo blanco canoso en la parte trasera y costados (calvita simpática arriba)
-        bctx.fillStyle = '#f8fafc';
-        bctx.fillRect(230, 56, 282, 130);
-        bctx.beginPath();
-        bctx.arc(62, 118, 34, 0, Math.PI * 2);
-        bctx.arc(194, 118, 34, 0, Math.PI * 2);
-        bctx.fill();
-
-        // Cejas blancas gruesas y alegres
-        bctx.strokeStyle = '#ffffff';
-        bctx.lineWidth = 11;
-        bctx.lineCap = 'round';
-        bctx.beginPath(); bctx.moveTo(80, 94); bctx.quadraticCurveTo(98, 82, 114, 94); bctx.stroke();
-        bctx.beginPath(); bctx.moveTo(142, 94); bctx.quadraticCurveTo(158, 82, 176, 94); bctx.stroke();
-
-        // Ojos grandes alegres y brillantes
-        bctx.fillStyle = '#ffffff';
-        bctx.beginPath(); bctx.ellipse(98, 120, 15, 18, 0, 0, Math.PI * 2); bctx.fill();
-        bctx.beginPath(); bctx.ellipse(158, 120, 15, 18, 0, 0, Math.PI * 2); bctx.fill();
-        bctx.fillStyle = '#1e293b';
-        bctx.beginPath(); bctx.arc(100, 122, 8, 0, Math.PI * 2); bctx.fill();
-        bctx.beginPath(); bctx.arc(156, 122, 8, 0, Math.PI * 2); bctx.fill();
-        bctx.fillStyle = '#ffffff';
-        bctx.beginPath(); bctx.arc(97, 118, 2.8, 0, Math.PI * 2); bctx.fill();
-        bctx.beginPath(); bctx.arc(153, 118, 2.8, 0, Math.PI * 2); bctx.fill();
-
-        // Mejillas rosadas regordetas
-        bctx.fillStyle = 'rgba(244, 114, 182, 0.34)';
-        bctx.beginPath(); bctx.arc(74, 150, 16, 0, Math.PI * 2); bctx.fill();
-        bctx.beginPath(); bctx.arc(182, 150, 16, 0, Math.PI * 2); bctx.fill();
-
-        // Gran sonrisa alegre (SIN bigote!)
-        bctx.strokeStyle = '#9a3412';
-        bctx.lineWidth = 6;
-        bctx.beginPath();
-        bctx.moveTo(88, 162);
-        bctx.quadraticCurveTo(128, 202, 168, 162);
-        bctx.stroke();
-        bctx.fillStyle = '#ffffff';
-        bctx.beginPath();
-        bctx.moveTo(96, 165);
-        bctx.quadraticCurveTo(128, 192, 160, 165);
-        bctx.closePath();
-        bctx.fill();
-
-        // Cuello de bata blanca con corbata roja abajo
-        bctx.fillStyle = '#ffffff';
-        bctx.fillRect(0, 214, 512, 42);
-        bctx.fillStyle = '#dc2626';
-        bctx.beginPath();
-        bctx.moveTo(114, 216);
-        bctx.lineTo(142, 216);
-        bctx.lineTo(134, 254);
-        bctx.lineTo(122, 254);
-        bctx.closePath();
-        bctx.fill();
-      } else if (cfg.isCartoonHead) {
-        const skinMat3D = new THREE.MeshStandardMaterial({ color: 0xf6c79c, roughness: 0.7 });
-        const hairMat3D = new THREE.MeshStandardMaterial({ color: 0x2b1b12, roughness: 0.8 });
-
-        // Nariz prominente caricaturesca saliendo hacia el frente (+Z corresponde a u=0.25 -> x=128)
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), skinMat3D);
-        nose.scale.set(0.85, 1.1, 1.25);
-        nose.position.set(0, 1.48, 1.14);
-        bg.add(nose);
-
-        // Orejas graciosas a los lados
-        const earL = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), skinMat3D);
-        earL.scale.set(0.55, 1.15, 0.75);
-        earL.position.set(-1.12, 1.55, 0.05);
-        const earR = earL.clone();
-        earR.position.x = 1.12;
-        bg.add(earL, earR);
-
-        // Copete peinado hacia atrás arriba + mechones de pelo largo colgando en la nuca (-Z)
-        const slickTop = new THREE.Mesh(new THREE.SphereGeometry(0.88, 12, 10), hairMat3D);
-        slickTop.scale.set(1.05, 0.45, 1.08);
-        slickTop.position.set(0, 2.68, -0.25);
-        bg.add(slickTop);
-
-        for (let hi = -2; hi <= 2; hi++) {
-          const strand = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.15, 7), hairMat3D);
-          strand.rotation.x = Math.PI + 0.18;
-          strand.position.set(hi * 0.34, 0.92, -0.92 + Math.abs(hi) * 0.12);
-          bg.add(strand);
+        for (const sz of [0.79, -0.79]) {
+          const door = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.58, 0.04), doorMat);
+          door.position.set(0, 0.96, sz);
+          const wL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.04), winMat);
+          wL.position.set(-0.50, 1.45, sz);
+          const wR = wL.clone();
+          wR.position.x = 0.50;
+          bg.add(door, wL, wR);
         }
-      }
+      } else if (cfg.isVaderBalloon) {
+        const vaderBlack = new THREE.MeshStandardMaterial({ color: 0x0b0f19, roughness: 0.22, metalness: 0.45 });
+        const vaderSilver = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.7 });
+        const vaderEye = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.1, metalness: 0.8 });
 
-      const envNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.30, 0.85, 16), envMat);
-      envNeck.position.y = 0.62;
-      bg.add(envNeck);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(1.08, 18, 14), vaderBlack);
+        dome.scale.set(1.05, 1.05, 1.08);
+        dome.position.y = 1.92;
+        bg.add(dome);
+
+        const flare = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.42, 1.15, 16), vaderBlack);
+        flare.position.y = 1.28;
+        bg.add(flare);
+
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.18, 0.35), vaderBlack);
+        brow.position.set(0, 1.72, 0.92);
+        bg.add(brow);
+
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), vaderEye);
+        eyeL.scale.set(1.2, 0.8, 0.5);
+        eyeL.position.set(-0.34, 1.54, 1.02);
+        const eyeR = eyeL.clone();
+        eyeR.position.x = 0.34;
+        bg.add(eyeL, eyeR);
+
+        const grille = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.52, 3), vaderSilver);
+        grille.position.set(0, 1.12, 1.12);
+        grille.rotation.x = -0.18;
+        bg.add(grille);
+      } else {
+        const bTex = createBalloonTexture(cfg);
+        const envMat = new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.55 });
+
+        const envTop = new THREE.Mesh(new THREE.SphereGeometry(1.15, 20, 16), envMat);
+        if (cfg.isCowboysDeflating) {
+          envTop.scale.set(1.18, 0.72, 0.84);
+          envTop.rotation.z = 0.35;
+        } else {
+          envTop.scale.set(1, cfg.isCartoonHead ? 1.18 : 1.12, 1);
+        }
+        envTop.position.y = 1.65;
+        bg.add(envTop);
+
+        if (cfg.isSimiStyle) {
+          const simiSkin = new THREE.MeshStandardMaterial({ color: 0xfde0c2, roughness: 0.68 });
+          const simiHair = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 });
+
+          const nose = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), simiSkin);
+          nose.position.set(0, 1.54, 1.15);
+          bg.add(nose);
+
+          const earL = new THREE.Mesh(new THREE.SphereGeometry(0.21, 8, 8), simiSkin);
+          earL.position.set(-1.12, 1.58, 0.04);
+          const earR = earL.clone();
+          earR.position.x = 1.12;
+          bg.add(earL, earR);
+
+          const tuftL = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), simiHair);
+          tuftL.scale.set(0.65, 1.1, 0.95);
+          tuftL.position.set(-1.02, 1.95, -0.15);
+          const tuftR = tuftL.clone();
+          tuftR.position.x = 1.02;
+          bg.add(tuftL, tuftR);
+        } else if (cfg.isCartoonHead) {
+          const skinMat3D = new THREE.MeshStandardMaterial({ color: 0xf6c79c, roughness: 0.7 });
+          const hairMat3D = new THREE.MeshStandardMaterial({ color: 0x2b1b12, roughness: 0.8 });
+
+          const nose = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), skinMat3D);
+          nose.scale.set(0.85, 1.1, 1.25);
+          nose.position.set(0, 1.48, 1.14);
+          bg.add(nose);
+
+          const earL = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), skinMat3D);
+          earL.scale.set(0.55, 1.15, 0.75);
+          earL.position.set(-1.12, 1.55, 0.05);
+          const earR = earL.clone();
+          earR.position.x = 1.12;
+          bg.add(earL, earR);
+
+          const slickTop = new THREE.Mesh(new THREE.SphereGeometry(0.88, 12, 10), hairMat3D);
+          slickTop.scale.set(1.05, 0.45, 1.08);
+          slickTop.position.set(0, 2.68, -0.25);
+          bg.add(slickTop);
+
+          for (let hi = -2; hi <= 2; hi++) {
+            const strand = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.15, 7), hairMat3D);
+            strand.rotation.x = Math.PI + 0.18;
+            strand.position.set(hi * 0.34, 0.92, -0.92 + Math.abs(hi) * 0.12);
+            bg.add(strand);
+          }
+        }
+
+        const envNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.30, 0.85, 16), envMat);
+        envNeck.position.y = 0.62;
+        bg.add(envNeck);
+      }
 
       const flame = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), matFlame);
       flame.position.y = 0.14;
@@ -2350,6 +2390,172 @@
         signGroup.position.set(sw.x, sy, sw.z);
         signGroup.rotation.y = 0.18;
         courseGroup.add(signGroup);
+      }
+    }
+
+    // Cada 6 hoyos (Hoyos 6, 12 y 18): globo de los Cowboys desinflándose lentamente con la estrella chueca!
+    if (meta.num % 6 === 0) {
+      const cbCfg = { isCowboysDeflating: true, scale: 0.74 };
+      const cbBg = createBalloonMesh(cbCfg);
+      cbBg.position.set(6.5, 4.8, -3.5);
+      courseGroup.add(cbBg);
+      skyBalloons.push({
+        mesh: cbBg,
+        x: 6.5,
+        baseY: 4.8,
+        z: -3.5,
+        vx: -0.0045,
+        vz: 0.0015,
+        scale: cbCfg.scale,
+        deflating: true,
+        deflateT: 0,
+        landed: false,
+        phase: 1.7
+      });
+    }
+
+    // ==================== 🦌 VENADOS CHIQUITOS DE EL MOLINO ====================
+    function createDeerMesh() {
+      const dg = new THREE.Group();
+      const furMat = new THREE.MeshStandardMaterial({ color: 0x9c6644, roughness: 0.85 });
+      const bellyMat = new THREE.MeshStandardMaterial({ color: 0xe6ccb2, roughness: 0.9 });
+      const antlerMat = new THREE.MeshStandardMaterial({ color: 0x4a2c16, roughness: 0.85 });
+      const tailMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.15, 0.34), furMat);
+      body.position.set(0, 0.25, 0);
+      body.castShadow = true;
+      dg.add(body);
+
+      const belly = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.26), bellyMat);
+      belly.position.set(0, 0.18, 0);
+      dg.add(belly);
+
+      const tail = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), tailMat);
+      tail.position.set(0, 0.29, -0.18);
+      dg.add(tail);
+
+      const legs = [];
+      const legGeo = new THREE.CylinderGeometry(0.022, 0.018, 0.20, 6);
+      for (const [lx, lz] of [[-0.06, 0.11], [0.06, 0.11], [-0.06, -0.11], [0.06, -0.11]]) {
+        const leg = new THREE.Mesh(legGeo, furMat);
+        leg.position.set(lx, 0.10, lz);
+        leg.castShadow = true;
+        dg.add(leg);
+        legs.push(leg);
+      }
+
+      const neckGroup = new THREE.Group();
+      neckGroup.position.set(0, 0.30, 0.14);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.058, 0.16, 7), furMat);
+      neck.position.set(0, 0.07, 0.03);
+      neck.rotation.x = 0.28;
+      neckGroup.add(neck);
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.09, 0.16), furMat);
+      head.position.set(0, 0.16, 0.08);
+      neckGroup.add(head);
+
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.07, 5), furMat);
+      earL.position.set(-0.055, 0.21, 0.04); earL.rotation.z = 0.4;
+      const earR = earL.clone(); earR.position.x = 0.055; earR.rotation.z = -0.4;
+      neckGroup.add(earL, earR);
+
+      const antL = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.11, 5), antlerMat);
+      antL.position.set(-0.03, 0.24, 0.05); antL.rotation.z = 0.3;
+      const antR = antL.clone(); antR.position.x = 0.03; antR.rotation.z = -0.3;
+      neckGroup.add(antL, antR);
+
+      dg.add(neckGroup);
+      return { group: dg, legs, neckGroup };
+    }
+
+    const halfW = (gridCols * TILE_SIZE) * 0.46;
+    if (meta.num % 5 === 0) {
+      // Cada 5 hoyos: 5 venados CORRIENDO rápido cruzando por el green y trampas dejando huellas!
+      for (let di = 0; di < 5; di++) {
+        const dObj = createDeerMesh();
+        const sx = -halfW - 1.2 - di * 1.1;
+        const sz = cupPos.z + (di - 2) * 0.72;
+        const sy = getContinuousHeight(sx, sz);
+        dObj.group.position.set(sx, sy, sz);
+        dObj.group.rotation.y = Math.PI / 2;
+        courseGroup.add(dObj.group);
+        courseDeers.push({
+          ...dObj,
+          mode: 'run',
+          x: sx,
+          z: sz,
+          vx: 0.055 + (di % 2) * 0.012,
+          vz: (di - 2) * 0.003,
+          minX: -halfW - 3.5,
+          maxX: halfW + 3.5,
+          phase: di * 0.9,
+          stepAccum: 0
+        });
+      }
+    } else if (meta.num % 2 === 0) {
+      // Cada 2 hoyos: 2 a 5 venados pasando tranquilos caminando por el campo
+      const deerCount = 2 + Math.floor(Math.random() * 4);
+      const crossZ = (teePos.z + cupPos.z) * 0.5;
+      for (let di = 0; di < deerCount; di++) {
+        const dObj = createDeerMesh();
+        const dirSign = di % 2 === 0 ? 1 : -1;
+        const sx = (Math.random() - 0.5) * halfW * 1.4;
+        const sz = crossZ + (di - deerCount / 2) * 1.15;
+        const sy = getContinuousHeight(sx, sz);
+        dObj.group.position.set(sx, sy, sz);
+        dObj.group.rotation.y = dirSign > 0 ? Math.PI / 2 : -Math.PI / 2;
+        courseGroup.add(dObj.group);
+        courseDeers.push({
+          ...dObj,
+          mode: 'walk',
+          x: sx,
+          z: sz,
+          vx: dirSign * (0.014 + Math.random() * 0.006),
+          vz: 0,
+          minX: -halfW - 2.0,
+          maxX: halfW + 2.0,
+          phase: di * 1.2,
+          stepAccum: 0
+        });
+      }
+    }
+
+    // De repente (~68% de los hoyos), 1 o 2 venados comiendo hierba / plantas cerca de árboles o en el rough
+    if (Math.random() < 0.68) {
+      const grazeSpots = [];
+      if (treeObstacles.length) {
+        treeObstacles.forEach((t) => grazeSpots.push({ x: t.x + 0.72, z: t.z + 0.45 }));
+      }
+      for (let r = 2; r < gridRows - 2; r++) {
+        for (let c = 0; c < gridCols; c++) {
+          const cell = holeGrid[r][c];
+          if (cell === 'R' || cell === 'E') {
+            const w = gridToWorld(r, c);
+            grazeSpots.push({ x: w.x, z: w.z });
+          }
+        }
+      }
+      if (grazeSpots.length) {
+        const gCount = Math.min(2, Math.max(1, Math.floor(Math.random() * 2) + 1));
+        for (let gi = 0; gi < gCount; gi++) {
+          const sp = grazeSpots[Math.floor(Math.random() * grazeSpots.length)];
+          const dObj = createDeerMesh();
+          const sy = getContinuousHeight(sp.x, sp.z);
+          dObj.group.position.set(sp.x, sy, sp.z);
+          dObj.group.rotation.y = Math.random() * Math.PI * 2;
+          courseGroup.add(dObj.group);
+          courseDeers.push({
+            ...dObj,
+            mode: 'graze',
+            x: sp.x,
+            z: sp.z,
+            vx: 0,
+            vz: 0,
+            phase: gi * 2.1
+          });
+        }
       }
     }
 
@@ -2807,12 +3013,22 @@
       flagMesh.rotation.y = -wind.angle + Math.sin(clockTime * 3) * 0.14;
     }
 
-    // Animar globos aerostáticos volando bajito sobre el campo (y el aterrizado meciéndose suavemente!)
+    // Animar globos aerostáticos volando bajito sobre el campo (y el aterrizado + el de Cowboys desinflándose!)
     for (const bl of skyBalloons) {
       if (bl.landed) {
         bl.mesh.position.y = bl.baseY + Math.sin(clockTime * 1.4 + bl.phase) * 0.06;
         bl.mesh.rotation.z = 0.10 + Math.sin(clockTime * 0.9 + bl.phase) * 0.06;
         bl.mesh.rotation.y += 0.002;
+      } else if (bl.deflating) {
+        bl.deflateT = (bl.deflateT + 0.0022) % 1;
+        bl.x += bl.vx;
+        if (bl.x < -14) bl.x = 12;
+        const dropY = bl.baseY - bl.deflateT * 3.8;
+        const squashY = Math.max(0.45, 1.0 - bl.deflateT * 0.45);
+        bl.mesh.position.set(bl.x, Math.max(0.55, dropY), bl.z);
+        bl.mesh.scale.set(bl.scale * (1 + bl.deflateT * 0.15), bl.scale * squashY, bl.scale);
+        bl.mesh.rotation.z = 0.28 + Math.sin(clockTime * 3.2) * 0.18;
+        bl.mesh.rotation.y += 0.008;
       } else {
         bl.x += bl.vx;
         bl.z += bl.vz;
@@ -2822,6 +3038,46 @@
         if (bl.z < -15) bl.z = 13;
         bl.mesh.position.set(bl.x, bl.baseY + Math.sin(clockTime * 0.8 + bl.phase) * 0.28, bl.z);
         bl.mesh.rotation.y += 0.005;
+      }
+    }
+
+    // Animar venados del Molino (caminando, corriendo dejando huellas en green/arena, o comiendo hierba)
+    for (const d of courseDeers) {
+      if (d.mode === 'graze') {
+        d.neckGroup.rotation.x = 0.82 + Math.sin(clockTime * 2.2 + d.phase) * 0.22;
+      } else {
+        d.x += d.vx;
+        d.z += d.vz;
+        if (d.x > d.maxX) d.x = d.minX;
+        if (d.x < d.minX) d.x = d.maxX;
+        const tInfo = worldToTile(d.x, d.z);
+        const dy = tInfo.type === 'W' || tInfo.type === 'O' ? 0.02 : getContinuousHeight(d.x, d.z);
+        const bounce = d.mode === 'run' ? Math.abs(Math.sin(clockTime * 9 + d.phase)) * 0.14 : Math.abs(Math.sin(clockTime * 4 + d.phase)) * 0.03;
+        d.group.position.set(d.x, dy + bounce, d.z);
+        const legSwing = Math.sin(clockTime * (d.mode === 'run' ? 11 : 5) + d.phase) * (d.mode === 'run' ? 0.65 : 0.35);
+        d.legs[0].rotation.x = legSwing;
+        d.legs[3].rotation.x = legSwing;
+        d.legs[1].rotation.x = -legSwing;
+        d.legs[2].rotation.x = -legSwing;
+
+        if (d.mode === 'run' && (tInfo.type === 'P' || tInfo.type === 'S') && deerTrackCount < 65) {
+          d.stepAccum += Math.abs(d.vx);
+          if (d.stepAccum > 0.65) {
+            d.stepAccum = 0;
+            deerTrackCount++;
+            const trackGeo = new THREE.CircleGeometry(0.065, 6);
+            const trackMat = new THREE.MeshBasicMaterial({
+              color: tInfo.type === 'P' ? 0x3f6212 : 0xb48a4e,
+              transparent: true,
+              opacity: 0.72,
+              side: THREE.DoubleSide
+            });
+            const track = new THREE.Mesh(trackGeo, trackMat);
+            track.rotation.x = -Math.PI / 2;
+            track.position.set(d.x, dy + 0.038, d.z);
+            courseGroup.add(track);
+          }
+        }
       }
     }
 
