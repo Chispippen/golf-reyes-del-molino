@@ -230,6 +230,58 @@ html, body {
   gap: 12px;
 }
 
+.cover-register-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cover-welcome-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(226, 194, 117, 0.45);
+}
+
+.welcome-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.welcome-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold-400);
+}
+
+.welcome-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-edit-profile {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #e6efe9;
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 .cover-field {
   display: flex;
   flex-direction: column;

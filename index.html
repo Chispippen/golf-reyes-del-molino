@@ -49,30 +49,44 @@
       </div>
 
       <form id="cover-form" class="cover-card" autocomplete="on" novalidate>
-        <div class="cover-field">
-          <label for="player-name-input" class="cover-label">Nombre y apellido *</label>
-          <input
-            id="player-name-input"
-            type="text"
-            class="cover-input"
-            placeholder="Ej. Cesar Gómez"
-            maxlength="40"
-            autocomplete="name"
-            required
-          />
+        <!-- Bloque de bienvenida para usuarios ya registrados (no se vuelve a pedir nombre ni correo) -->
+        <div id="cover-welcome-box" class="cover-welcome-box hidden">
+          <div class="welcome-info">
+            <span class="welcome-kicker">Bienvenido de vuelta</span>
+            <strong id="welcome-user-name" class="welcome-name">—</strong>
+          </div>
+          <button type="button" id="btn-edit-profile" class="btn-edit-profile" title="Editar mis datos">
+            Cambiar
+          </button>
         </div>
 
-        <div class="cover-field">
-          <label for="player-email-input" class="cover-label">Correo electrónico *</label>
-          <input
-            id="player-email-input"
-            type="email"
-            class="cover-input"
-            placeholder="tucorreo@ejemplo.com"
-            maxlength="60"
-            autocomplete="email"
-            required
-          />
+        <!-- Campos de registro solo para la primera vez -->
+        <div id="cover-register-fields" class="cover-register-fields">
+          <div class="cover-field">
+            <label for="player-name-input" class="cover-label">Nombre y apellido *</label>
+            <input
+              id="player-name-input"
+              type="text"
+              class="cover-input"
+              placeholder="Ej. Cesar Gómez"
+              maxlength="40"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="cover-field">
+            <label for="player-email-input" class="cover-label">Correo electrónico *</label>
+            <input
+              id="player-email-input"
+              type="email"
+              class="cover-input"
+              placeholder="tucorreo@ejemplo.com"
+              maxlength="60"
+              autocomplete="email"
+              required
+            />
+          </div>
         </div>
 
         <p id="cover-error-msg" class="cover-error hidden" role="alert"></p>

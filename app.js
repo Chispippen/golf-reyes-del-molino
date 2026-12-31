@@ -1,14 +1,38 @@
 // Golf Reyes del Molino — Lógica principal de la App (PWA)
 
 const STORAGE_KEY = 'golf_reyes_molino_state_v1';
+const PROFILE_KEY = 'golf_reyes_molino_profile_v1';
 const MAX_PLAYERS = 6;
 const TOTAL_HOLES = 18;
 
 const state = loadState();
+const savedProfile = loadProfile();
+if (savedProfile && savedProfile.fullName && savedProfile.email) {
+  state.userName = savedProfile.fullName;
+  state.userEmail = savedProfile.email;
+}
 let activeCell = { playerId: null, hole: null };
 let editingPlayerId = null;
 let deferredInstallPrompt = null;
 let winnerAutoShownThisRound = false;
+let editingProfileOnCover = false;
+
+function loadProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveProfile(fullName, email) {
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ fullName, email, registeredAt: Date.now() }));
+  } catch {
+    // ignore
+  }
+}
 
 function createDefaultState() {
   return {
@@ -49,6 +73,10 @@ function uid() {
 const coverScreen = document.getElementById('cover-screen');
 const scorecardScreen = document.getElementById('scorecard-screen');
 const coverForm = document.getElementById('cover-form');
+const coverWelcomeBox = document.getElementById('cover-welcome-box');
+const welcomeUserName = document.getElementById('welcome-user-name');
+const btnEditProfile = document.getElementById('btn-edit-profile');
+const coverRegisterFields = document.getElementById('cover-register-fields');
 const playerNameInput = document.getElementById('player-name-input');
 const playerEmailInput = document.getElementById('player-email-input');
 const coverErrorMsg = document.getElementById('cover-error-msg');
@@ -114,12 +142,52 @@ function showScreen(name) {
   if (skinsEl) skinsEl.classList.toggle('active', name === 'skins');
   const stealEl = document.getElementById('steal-screen');
   if (stealEl) stealEl.classList.toggle('active', name === 'steal');
+  if (name === 'cover') {
+    editingProfileOnCover = false;
+    updateCoverProfileUI();
+  }
   if (name === 'scorecard') {
     renderScorecard();
   }
 }
 
+function isProfileComplete(name, email) {
+  const cleanName = (name || '').trim().replace(/\s+/g, ' ');
+  const cleanEmail = (email || '').trim();
+  const parts = cleanName.split(' ').filter((w) => w.length >= 2);
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  return parts.length >= 2 && emailRegex.test(cleanEmail);
+}
+
+function updateCoverProfileUI() {
+  const registered = isProfileComplete(state.userName, state.userEmail);
+  if (registered && !editingProfileOnCover) {
+    welcomeUserName.textContent = state.userName;
+    coverWelcomeBox.classList.remove('hidden');
+    coverRegisterFields.classList.add('hidden');
+  } else {
+    coverWelcomeBox.classList.add('hidden');
+    coverRegisterFields.classList.remove('hidden');
+    if (state.userName) playerNameInput.value = state.userName;
+    if (state.userEmail && playerEmailInput) playerEmailInput.value = state.userEmail;
+  }
+}
+
+if (btnEditProfile) {
+  btnEditProfile.addEventListener('click', () => {
+    editingProfileOnCover = true;
+    updateCoverProfileUI();
+    playerNameInput.focus();
+  });
+}
+
 function validateUserRegistration() {
+  // Si ya está registrado y no está editando su perfil, entra directo sin volver a pedir datos
+  if (!editingProfileOnCover && isProfileComplete(state.userName, state.userEmail)) {
+    hideCoverError();
+    return { fullName: state.userName, email: state.userEmail };
+  }
+
   const fullName = playerNameInput.value.trim().replace(/\s+/g, ' ');
   const email = playerEmailInput ? playerEmailInput.value.trim() : '';
 
@@ -140,7 +208,10 @@ function validateUserRegistration() {
   hideCoverError();
   state.userName = fullName;
   state.userEmail = email;
+  editingProfileOnCover = false;
+  saveProfile(fullName, email);
   saveState();
+  updateCoverProfileUI();
   return { fullName, email };
 }
 
@@ -837,10 +908,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
 // ==================== INICIO ====================
 // Siempre muestra primero la presentación / menú de juegos al abrir la app
-if (state.userName || (state.players[0] && state.players[0].name)) {
-  playerNameInput.value = state.userName || state.players[0].name;
-}
-if (state.userEmail && playerEmailInput) {
-  playerEmailInput.value = state.userEmail;
-}
+// Si ya se registró una vez, lo reconoce automáticamente sin volver a pedir nombre ni correo
+if (state.userName) playerNameInput.value = state.userName;
+if (state.userEmail && playerEmailInput) playerEmailInput.value = state.userEmail;
+updateCoverProfileUI();
 showScreen('cover');
