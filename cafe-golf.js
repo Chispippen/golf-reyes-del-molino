@@ -143,20 +143,26 @@
       ]
     },
     {
-      // Hoyo 7 (Par 4 · 415 yds · Hcp 3): Tee 1 piso arriba ('U'), fairway angosto con trampas izq. y der.,
-      // green pequeño-compacto con trampas SOLO atrás del green
-      num: 7, par: 4, yards: 415, si: 3, zone: 'Hcp 3 · Green Pequeño',
+      // Hoyo 7 (Par 4 · 415 yds · Hcp 3 · MÁS LARGO Y DIFÍCIL):
+      // Tee 1 piso arriba ('U'), trampas de arena MÁS AL CENTRO del fairway, green elevado ('greenElev: 0.65')
+      // y MUCHOS ÁRBOLES atrás del green
+      num: 7, par: 4, yards: 415, si: 3, zone: 'Hcp 3 · Largo, Trampas Centro y Green Alto',
       teeElev: 0.55,
+      greenElev: 0.65,
       grid: [
-        '..GSSSSSG..',
-        '..GSSSSSG..',
-        '...GPPPG...',
-        '...GPPPG...',
-        '..GG1GGG...',
-        '.GG121GG...',
-        '.SSG1GSS...',
-        '.AAG1GAA...',
-        '.SSG1GSS...',
+        'TTTTTTTTTTT',
+        'TTSSSSSSTTT',
+        '.TGPPPPGTT.',
+        '..GPPPPG...',
+        '..GG12GG...',
+        '..G121GG...',
+        '..GSAASG...',
+        '..GS1ASG...',
+        '..GSS1SG...',
+        '..GG12GG...',
+        '..G1SS1G...',
+        '..GAA1GG...',
+        '..G121GG...',
         '..GG1GGG...',
         '..GGGGGG...',
         '..GUUUUG...',
@@ -2822,6 +2828,81 @@
       planeGroup.position.set(-15, 6.2, -1.5);
       courseGroup.add(planeGroup);
       skyPlane = { mesh: planeGroup, prop: propGroup, x: -15, baseY: 6.2, z: -1.5, vx: 0.048 };
+    }
+
+    // ==================== ⛳ HOYO 8: CARRITO DE GOLF PARA 8 PERSONAS + LLANTA DE PIEDRA A LA IZQUIERDA DEL GREEN ====================
+    if (meta.num === 8) {
+      const lx = cupPos.x - TILE_SIZE * 3.1;
+      const lz = cupPos.z - 0.1;
+      const ly = getContinuousHeight(lx, lz);
+
+      // Carrito de golf chiquito alargado para 8 personas (4 filas de asientos)
+      const limoCart = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45, metalness: 0.15 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+      const seatMat = new THREE.MeshStandardMaterial({ color: 0xd6bfa2, roughness: 0.85 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.55, roughness: 0.2 });
+
+      // Chasis largo para 8 pasajeros
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 1.05), bodyMat);
+      base.position.set(0, 0.12, 0);
+      base.castShadow = true;
+      limoCart.add(base);
+
+      // 4 bancas/filas de asientos (2 personas x 4 filas = 8 personas!)
+      for (let si = 0; si < 4; si++) {
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.10, 0.14), seatMat);
+        seat.position.set(0, 0.21, 0.32 - si * 0.22);
+        limoCart.add(seat);
+      }
+
+      // 4 rueditas negras
+      const wg = new THREE.CylinderGeometry(0.068, 0.068, 0.05, 10);
+      wg.rotateZ(Math.PI / 2);
+      for (const [wx, wz] of [[-0.19, 0.36], [0.19, 0.36], [-0.19, -0.36], [0.19, -0.36]]) {
+        const wh = new THREE.Mesh(wg, darkMat);
+        wh.position.set(wx, 0.068, wz);
+        limoCart.add(wh);
+      }
+
+      // 6 postecitos + techo largo blanco + parabrisas
+      for (const [px, pz] of [[-0.16, 0.38], [0.16, 0.38], [-0.16, 0], [0.16, 0], [-0.16, -0.40], [0.16, -0.40]]) {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.32, 5), darkMat);
+        p.position.set(px, 0.34, pz);
+        limoCart.add(p);
+      }
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.036, 0.96), roofMat);
+      roof.position.set(0, 0.50, -0.02);
+      roof.castShadow = true;
+      limoCart.add(roof);
+
+      const shield = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.19, 0.018), glassMat);
+      shield.position.set(0, 0.36, 0.38);
+      shield.rotation.x = -0.15;
+      limoCart.add(shield);
+
+      limoCart.position.set(lx, ly, lz);
+      limoCart.rotation.y = 0.25;
+      courseGroup.add(limoCart);
+
+      // Llanta de piedra del tamaño del carrito justo a un lado!
+      const stoneWheelGroup = new THREE.Group();
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.95, flatShading: true });
+      const stoneDarkMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.96, flatShading: true });
+
+      const stoneTire = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.15, 9, 16), stoneMat);
+      stoneTire.castShadow = true;
+      stoneTire.receiveShadow = true;
+      stoneWheelGroup.add(stoneTire);
+
+      // Aro interior de piedra con centro hueco
+      const stoneHub = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.06, 7, 12), stoneDarkMat);
+      stoneWheelGroup.add(stoneHub);
+
+      stoneWheelGroup.position.set(lx - 0.62, ly + 0.52, lz + 0.18);
+      stoneWheelGroup.rotation.y = 0.55;
+      courseGroup.add(stoneWheelGroup);
     }
 
     scene.add(courseGroup);
