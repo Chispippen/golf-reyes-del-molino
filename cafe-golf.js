@@ -1767,7 +1767,68 @@
       bc.width = 512;
       bc.height = 256;
       const bctx = bc.getContext('2d');
-      if (cfg.isCartoonHead) {
+      if (cfg.isSimiStyle) {
+        // Globo aerostático caricaturesco estilo doctor simpático (similar al Dr. Simi, SIN bigote!)
+        bctx.fillStyle = '#fde0c2';
+        bctx.fillRect(0, 0, 512, 256);
+
+        // Pelo blanco canoso en la parte trasera y costados (calvita simpática arriba)
+        bctx.fillStyle = '#f8fafc';
+        bctx.fillRect(230, 56, 282, 130);
+        bctx.beginPath();
+        bctx.arc(62, 118, 34, 0, Math.PI * 2);
+        bctx.arc(194, 118, 34, 0, Math.PI * 2);
+        bctx.fill();
+
+        // Cejas blancas gruesas y alegres
+        bctx.strokeStyle = '#ffffff';
+        bctx.lineWidth = 11;
+        bctx.lineCap = 'round';
+        bctx.beginPath(); bctx.moveTo(80, 94); bctx.quadraticCurveTo(98, 82, 114, 94); bctx.stroke();
+        bctx.beginPath(); bctx.moveTo(142, 94); bctx.quadraticCurveTo(158, 82, 176, 94); bctx.stroke();
+
+        // Ojos grandes alegres y brillantes
+        bctx.fillStyle = '#ffffff';
+        bctx.beginPath(); bctx.ellipse(98, 120, 15, 18, 0, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.ellipse(158, 120, 15, 18, 0, 0, Math.PI * 2); bctx.fill();
+        bctx.fillStyle = '#1e293b';
+        bctx.beginPath(); bctx.arc(100, 122, 8, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.arc(156, 122, 8, 0, Math.PI * 2); bctx.fill();
+        bctx.fillStyle = '#ffffff';
+        bctx.beginPath(); bctx.arc(97, 118, 2.8, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.arc(153, 118, 2.8, 0, Math.PI * 2); bctx.fill();
+
+        // Mejillas rosadas regordetas
+        bctx.fillStyle = 'rgba(244, 114, 182, 0.34)';
+        bctx.beginPath(); bctx.arc(74, 150, 16, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.arc(182, 150, 16, 0, Math.PI * 2); bctx.fill();
+
+        // Gran sonrisa alegre (SIN bigote!)
+        bctx.strokeStyle = '#9a3412';
+        bctx.lineWidth = 6;
+        bctx.beginPath();
+        bctx.moveTo(88, 162);
+        bctx.quadraticCurveTo(128, 202, 168, 162);
+        bctx.stroke();
+        bctx.fillStyle = '#ffffff';
+        bctx.beginPath();
+        bctx.moveTo(96, 165);
+        bctx.quadraticCurveTo(128, 192, 160, 165);
+        bctx.closePath();
+        bctx.fill();
+
+        // Cuello de bata blanca con corbata roja abajo
+        bctx.fillStyle = '#ffffff';
+        bctx.fillRect(0, 214, 512, 42);
+        bctx.fillStyle = '#dc2626';
+        bctx.beginPath();
+        bctx.moveTo(114, 216);
+        bctx.lineTo(142, 216);
+        bctx.lineTo(134, 254);
+        bctx.lineTo(122, 254);
+        bctx.closePath();
+        bctx.fill();
+      } else if (cfg.isCartoonHead) {
         // Cabeza caricaturesca graciosa: piel cálida, frente amplia con 3 arrugas, pelo peinado hacia atrás, cejas/ojos/sonrisa
         bctx.fillStyle = '#f6c79c';
         bctx.fillRect(0, 0, 512, 256);
@@ -1886,7 +1947,8 @@
       { bg: '#f8fafc', band: '#ffffff', trim: '#15803d', fg: '#15803d', label: 'Green', label2: 'Roads' },
       { bg: '#f8fafc', band: '#ffffff', trim: '#7f1d1d', fg: '#7f1d1d', label: 'Express', label2: 'MG' },
       { bg: '#f8fafc', band: '#ffffff', trim: '#e05a5a', fg: '#d9534f', label: 'WOKI', label2: 'TOKEE' },
-      { isCartoonHead: true }
+      { isCartoonHead: true },
+      { isSimiStyle: true }
     ];
     // Barajar aleatoriamente y elegir entre 2 y máximo 4 globos aerostáticos por hoyo, volando con mucha lentitud!
     const shuffledSpecials = [...specialBalloons].sort(() => Math.random() - 0.5);
@@ -1897,9 +1959,9 @@
 
     const allFlyingPool = [
       { bg: '#facc15', band: '#14532d', trim: '#fde047', fg: '#ffffff', label: 'EL MOLINO', fontSize: 38, x: -8, y: 3.1, z: -5, vx: 0.0042, vz: 0.0012, scale: 0.64 },
-      { ...sp1, x: 9, y: 2.6, z: -1, vx: -0.0038, vz: 0.0010, scale: sp1.isCartoonHead ? 0.72 : 0.62 },
-      { ...sp2, x: -10, y: 3.7, z: 4, vx: 0.0035, vz: -0.0012, scale: sp2.isCartoonHead ? 0.72 : 0.60 },
-      { ...sp3, x: 7, y: 4.3, z: -9, vx: -0.0032, vz: 0.0014, scale: sp3.isCartoonHead ? 0.72 : 0.60 }
+      { ...sp1, x: 9, y: 2.6, z: -1, vx: -0.0038, vz: 0.0010, scale: (sp1.isCartoonHead || sp1.isSimiStyle) ? 0.72 : 0.62 },
+      { ...sp2, x: -10, y: 3.7, z: 4, vx: 0.0035, vz: -0.0012, scale: (sp2.isCartoonHead || sp2.isSimiStyle) ? 0.72 : 0.60 },
+      { ...sp3, x: 7, y: 4.3, z: -9, vx: -0.0032, vz: 0.0014, scale: (sp3.isCartoonHead || sp3.isSimiStyle) ? 0.72 : 0.60 }
     ];
     // Total por hoyo: 2, 3 o máximo 4 globos (incluyendo el aterrizado si aparece)
     const maxBalloonsThisHole = 2 + Math.floor(Math.random() * 3); // 2, 3 o 4
@@ -1921,8 +1983,93 @@
       envTop.position.y = 1.65;
       bg.add(envTop);
 
+      // Si es el globo estilo doctor simpático (similar al Dr. Simi sin bigote), agregar nariz bolita, orejitas y pelito blanco a los lados!
+      if (cfg.isSimiStyle) {
+        const simiSkin = new THREE.MeshStandardMaterial({ color: 0xfde0c2, roughness: 0.68 });
+        const simiHair = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 });
+
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), simiSkin);
+        nose.position.set(0, 1.54, 1.15);
+        bg.add(nose);
+
+        const earL = new THREE.Mesh(new THREE.SphereGeometry(0.21, 8, 8), simiSkin);
+        earL.position.set(-1.12, 1.58, 0.04);
+        const earR = earL.clone();
+        earR.position.x = 1.12;
+        bg.add(earL, earR);
+
+        // Mechoncitos blancos canosos a los lados de la cabeza
+        const tuftL = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), simiHair);
+        tuftL.scale.set(0.65, 1.1, 0.95);
+        tuftL.position.set(-1.02, 1.95, -0.15);
+        const tuftR = tuftL.clone();
+        tuftR.position.x = 1.02;
+        bg.add(tuftL, tuftR);
+      }
+
       // Si es el globo de CABEZA CARICATURESCA, agregar nariz graciosa 3D, orejitas y pelo largo atrás en la nuca!
-      if (cfg.isCartoonHead) {
+      if (cfg.isSimiStyle) {
+        // Globo aerostático caricaturesco estilo doctor simpático (similar al Dr. Simi, SIN bigote!)
+        bctx.fillStyle = '#fde0c2';
+        bctx.fillRect(0, 0, 512, 256);
+
+        // Pelo blanco canoso en la parte trasera y costados (calvita simpática arriba)
+        bctx.fillStyle = '#f8fafc';
+        bctx.fillRect(230, 56, 282, 130);
+        bctx.beginPath();
+        bctx.arc(62, 118, 34, 0, Math.PI * 2);
+        bctx.arc(194, 118, 34, 0, Math.PI * 2);
+        bctx.fill();
+
+        // Cejas blancas gruesas y alegres
+        bctx.strokeStyle = '#ffffff';
+        bctx.lineWidth = 11;
+        bctx.lineCap = 'round';
+        bctx.beginPath(); bctx.moveTo(80, 94); bctx.quadraticCurveTo(98, 82, 114, 94); bctx.stroke();
+        bctx.beginPath(); bctx.moveTo(142, 94); bctx.quadraticCurveTo(158, 82, 176, 94); bctx.stroke();
+
+        // Ojos grandes alegres y brillantes
+        bctx.fillStyle = '#ffffff';
+        bctx.beginPath(); bctx.ellipse(98, 120, 15, 18, 0, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.ellipse(158, 120, 15, 18, 0, 0, Math.PI * 2); bctx.fill();
+        bctx.fillStyle = '#1e293b';
+        bctx.beginPath(); bctx.arc(100, 122, 8, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.arc(156, 122, 8, 0, Math.PI * 2); bctx.fill();
+        bctx.fillStyle = '#ffffff';
+        bctx.beginPath(); bctx.arc(97, 118, 2.8, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.arc(153, 118, 2.8, 0, Math.PI * 2); bctx.fill();
+
+        // Mejillas rosadas regordetas
+        bctx.fillStyle = 'rgba(244, 114, 182, 0.34)';
+        bctx.beginPath(); bctx.arc(74, 150, 16, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.arc(182, 150, 16, 0, Math.PI * 2); bctx.fill();
+
+        // Gran sonrisa alegre (SIN bigote!)
+        bctx.strokeStyle = '#9a3412';
+        bctx.lineWidth = 6;
+        bctx.beginPath();
+        bctx.moveTo(88, 162);
+        bctx.quadraticCurveTo(128, 202, 168, 162);
+        bctx.stroke();
+        bctx.fillStyle = '#ffffff';
+        bctx.beginPath();
+        bctx.moveTo(96, 165);
+        bctx.quadraticCurveTo(128, 192, 160, 165);
+        bctx.closePath();
+        bctx.fill();
+
+        // Cuello de bata blanca con corbata roja abajo
+        bctx.fillStyle = '#ffffff';
+        bctx.fillRect(0, 214, 512, 42);
+        bctx.fillStyle = '#dc2626';
+        bctx.beginPath();
+        bctx.moveTo(114, 216);
+        bctx.lineTo(142, 216);
+        bctx.lineTo(134, 254);
+        bctx.lineTo(122, 254);
+        bctx.closePath();
+        bctx.fill();
+      } else if (cfg.isCartoonHead) {
         const skinMat3D = new THREE.MeshStandardMaterial({ color: 0xf6c79c, roughness: 0.7 });
         const hairMat3D = new THREE.MeshStandardMaterial({ color: 0x2b1b12, roughness: 0.8 });
 
