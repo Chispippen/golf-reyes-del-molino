@@ -735,6 +735,7 @@
   let greenSlopeDots = []; // Puntitos amarillos muy tenues en el green indicando hacia dónde cae la bola
   let roadCars = [];      // Coches animados en sentido contrario (Hoyo 5)
   let skyBalloons = [];   // Globos aerostáticos de colores en movimiento (incl. amarillo "EL MOLINO")
+  let skyBlimp = null;    // Zepelín amarillo chiquito cada 4 hoyos ("tu madre castor!")
   let cupPos = { x: 0, y: 0, z: 0 };
   let teePos = { x: 0, y: 0, z: 0 };
   let treeObstacles = [];
@@ -1006,6 +1007,7 @@
     greenSlopeDots = [];
     roadCars = [];
     skyBalloons = [];
+    skyBlimp = null;
     flagMesh = null;
 
     const meta = EL_MOLINO_3D_HOLES[idx];
@@ -1740,6 +1742,57 @@
       });
     });
 
+    // Cada 4 hoyos (Hoyos 4, 8, 12 y 16), pasa un zepelín amarillo chiquito con letrero "tu madre castor!" a los lados
+    if (meta.num % 4 === 0) {
+      const zc = document.createElement('canvas');
+      zc.width = 512;
+      zc.height = 256;
+      const zctx = zc.getContext('2d');
+      zctx.fillStyle = '#facc15';
+      zctx.fillRect(0, 0, 512, 256);
+      // Franja lateral sutil y letrero en ambos costados del zepelín
+      zctx.fillStyle = '#111827';
+      zctx.fillRect(0, 96, 512, 64);
+      zctx.fillStyle = '#fde047';
+      zctx.fillRect(0, 92, 512, 4);
+      zctx.fillRect(0, 160, 512, 4);
+      zctx.fillStyle = '#ffffff';
+      zctx.font = 'bold 26px Arial, sans-serif';
+      zctx.textAlign = 'center';
+      zctx.textBaseline = 'middle';
+      zctx.fillText('tu madre castor!', 128, 128);
+      zctx.fillText('tu madre castor!', 384, 128);
+
+      const zTex = new THREE.CanvasTexture(zc);
+      zTex.colorSpace = THREE.SRGBColorSpace;
+
+      const blimpGroup = new THREE.Group();
+      const bodyGeo = new THREE.SphereGeometry(0.62, 22, 16);
+      bodyGeo.scale(2.55, 0.85, 0.85);
+      const bodyMesh = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ map: zTex, roughness: 0.45 }));
+      blimpGroup.add(bodyMesh);
+
+      // 4 aletas de cola amarillas
+      const finMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.5 });
+      const finV = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.92, 0.05), finMat);
+      finV.position.set(-1.32, 0, 0);
+      const finH = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.92), finMat);
+      finH.position.set(-1.32, 0, 0);
+      blimpGroup.add(finV, finH);
+
+      // Góndola chiquita debajo del zepelín
+      const gondola = new THREE.Mesh(
+        new THREE.BoxGeometry(0.68, 0.24, 0.28),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
+      );
+      gondola.position.set(0.08, -0.58, 0);
+      blimpGroup.add(gondola);
+
+      blimpGroup.position.set(-18, 6.2, -7.5);
+      courseGroup.add(blimpGroup);
+      skyBlimp = { mesh: blimpGroup, x: -18, baseY: 6.2, z: -7.5, vx: 0.038 };
+    }
+
     scene.add(courseGroup);
   }
 
@@ -2196,6 +2249,13 @@
       if (bl.z < -22) bl.z = 16;
       bl.mesh.position.set(bl.x, bl.baseY + Math.sin(clockTime * 0.7 + bl.phase) * 0.45, bl.z);
       bl.mesh.rotation.y += 0.004;
+    }
+
+    // Animar zepelín amarillo cada 4 hoyos cruzando el cielo
+    if (skyBlimp) {
+      skyBlimp.x += skyBlimp.vx;
+      if (skyBlimp.x > 22) skyBlimp.x = -22;
+      skyBlimp.mesh.position.set(skyBlimp.x, skyBlimp.baseY + Math.sin(clockTime * 1.1) * 0.22, skyBlimp.z);
     }
 
     // Animar coches en sentido contrario (+Z) en la calle del Hoyo 5
