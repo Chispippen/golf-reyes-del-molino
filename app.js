@@ -773,15 +773,11 @@ document.getElementById('cover-whatsapp').addEventListener('click', shareLinkWha
 const btnCoffeeGolf = document.getElementById('btn-coffee-golf');
 if (btnCoffeeGolf) {
   const ua = navigator.userAgent || '';
-  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/i.test(ua);
-  let storeUrl = 'https://apps.apple.com/mx/app/caf%C3%A9-golf/id6449750555';
-  if (isAndroid) {
-    storeUrl = 'https://play.google.com/store/apps/details?id=com.shallotgames.coffeegolf';
-  } else if (isIOS) {
-    storeUrl = 'https://apps.apple.com/mx/app/caf%C3%A9-golf/id6449750555';
-  }
-  btnCoffeeGolf.href = storeUrl;
+  // Sin /mx/ ni /us/ para que funcione en cualquier país/región de Apple ID
+  btnCoffeeGolf.href = isAndroid
+    ? 'https://play.google.com/store/apps/details?id=com.shallotgames.coffeegolf'
+    : 'https://apps.apple.com/app/id6449750555';
 }
 
 btnHomeNav.addEventListener('click', () => {
