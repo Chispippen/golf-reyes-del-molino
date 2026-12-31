@@ -1604,6 +1604,40 @@
               tacoGroup.add(stripe);
             }
 
+            // Letrero "Meño" súper legible en el techo del carrito de tacos (arriba y al frente del toldo!)
+            const menoCanvas = document.createElement('canvas');
+            menoCanvas.width = 256;
+            menoCanvas.height = 112;
+            const mctx = menoCanvas.getContext('2d');
+            mctx.fillStyle = '#fef08a';
+            mctx.fillRect(0, 0, 256, 112);
+            mctx.strokeStyle = '#b91c1c';
+            mctx.lineWidth = 10;
+            mctx.strokeRect(5, 5, 246, 102);
+            mctx.fillStyle = '#b91c1c';
+            mctx.font = 'bold 68px Arial, sans-serif';
+            mctx.textAlign = 'center';
+            mctx.textBaseline = 'middle';
+            mctx.fillText('Meño', 128, 58);
+
+            const menoTex = new THREE.CanvasTexture(menoCanvas);
+            menoTex.colorSpace = THREE.SRGBColorSpace;
+            const menoMat = new THREE.MeshBasicMaterial({ map: menoTex });
+
+            // Placa sobre el techo (se lee perfecto desde arriba en vista isométrica)
+            const roofSignTop = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.30), menoMat);
+            roofSignTop.rotation.x = -Math.PI / 2;
+            roofSignTop.position.set(0, 0.875, 0);
+            tacoGroup.add(roofSignTop);
+
+            // Letrerito vertical encima del borde del techo para leerlo también de frente
+            const roofSignFront = new THREE.Mesh(
+              new THREE.BoxGeometry(0.62, 0.24, 0.03),
+              [matRed, matRed, matRed, matRed, menoMat, menoMat]
+            );
+            roofSignFront.position.set(0, 0.99, 0);
+            tacoGroup.add(roofSignFront);
+
             // Trompo de pastor color naranja brillante + varilla + piña amarilla arriba!
             const spit = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.38, 6), matSteel);
             spit.position.set(-0.14, 0.58, 0);
