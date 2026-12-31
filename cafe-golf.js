@@ -624,7 +624,8 @@
   }
 
   // ==================== THREE.JS 3D ENGINE ====================
-  const TILE_SIZE = 1.48;
+  // Hoyos más largos y amplios (TILE_SIZE 1.72) + terreno continuo suave sin escalones pixelados
+  const TILE_SIZE = 1.72;
   let renderer = null;
   let scene = null;
   let camera = null;
@@ -638,7 +639,7 @@
 
   let camAzimuth = Math.PI * 0.26;
   let camPolar = 0.88;
-  let camRadius = 21.0;
+  let camRadius = 25.0;
   let camTarget = { x: 0, y: 0.3, z: 0 };
   let desiredTarget = { x: 0, y: 0.3, z: 0 };
 
@@ -657,6 +658,8 @@
   let gridRows = 15;
   let gridCols = 11;
   let holeGrid = [];
+  let vertexHeights = []; // Matriz (gridRows+1) x (gridCols+1) para terreno continuo sin cuadros salidos
+  let sandCenters = [];   // Centros de trampas ampliadas
   let cupPos = { x: 0, y: 0, z: 0 };
   let teePos = { x: 0, y: 0, z: 0 };
   let treeObstacles = [];
@@ -749,7 +752,7 @@
   function updateCameraTransform() {
     if (!camera) return;
     camPolar = Math.max(0.28, Math.min(1.24, camPolar));
-    camRadius = Math.max(6.5, Math.min(36.0, camRadius));
+    camRadius = Math.max(7.5, Math.min(44.0, camRadius));
 
     const sinP = Math.sin(camPolar);
     camera.position.set(
@@ -767,15 +770,74 @@
   }
 
   function tileHeightForChar(ch) {
-    // Desniveles suaves y naturales (sin cuadros salidos exagerados)
-    if (ch === '1') return 0.10;
-    if (ch === '2') return 0.20;
-    if (ch === '3') return 0.30;
-    if (ch === 'V') return -0.09;
-    if (ch === 'S') return -0.05;
-    if (ch === 'W') return -0.24;
-    // Green 'P' siempre plano (h = 0) alrededor de la bandera
+    // Alturas suaves que se promedian con los vecinos en cada vértice (terreno continuo sin escalones!)
+    if (ch === '1') return 0.24;
+    if (ch === '2') return 0.52;
+    if (ch === '3') return 0.78;
+    if (ch === 'V') return -0.18;
+    if (ch === 'S') return -0.06;
+    if (ch === 'W') return -0.26;
     return 0;
+  }
+
+  function computeVertexHeights() {
+    vertexHeights = [];
+    for (let vr = 0; vr <= gridRows; vr++) {
+      const row = [];
+      for (let vc = 0; vc <= gridCols; vc++) {
+        // Promediar las 4 celdas adyacentes que comparten este vértice
+        let sum = 0;
+        let count = 0;
+        let touchesGreen = false;
+        const cells = [
+          [vr - 1, vc - 1],
+          [vr - 1, vc],
+          [vr, vc - 1],
+          [vr, vc]
+        ];
+        for (const [r, c] of cells) {
+          if (r >= 0 && r < gridRows && c >= 0 && c < gridCols) {
+            const ch = holeGrid[r][c];
+            if (ch && ch !== '.' && ch !== 'W') {
+              if (ch === 'P') touchesGreen = true;
+              sum += tileHeightForChar(ch);
+              count++;
+            }
+          }
+        }
+        // Si toca el green ('P'), mantenerlo completamente plano (h = 0)
+        row.push(touchesGreen || count === 0 ? 0 : sum / count);
+      }
+      vertexHeights.push(row);
+    }
+  }
+
+  // Interpolación bilineal continua de la altura del terreno en cualquier punto (x, z)
+  function getContinuousHeight(x, z) {
+    if (!vertexHeights.length) return 0;
+    const fx = x / TILE_SIZE + gridCols / 2;
+    const fz = z / TILE_SIZE + gridRows / 2;
+    const c0 = Math.floor(fx);
+    const r0 = Math.floor(fz);
+    if (r0 < 0 || r0 >= gridRows || c0 < 0 || c0 >= gridCols) return 0;
+    const tx = Math.max(0, Math.min(1, fx - c0));
+    const tz = Math.max(0, Math.min(1, fz - r0));
+
+    const h00 = vertexHeights[r0][c0];
+    const h10 = vertexHeights[r0][c0 + 1];
+    const h01 = vertexHeights[r0 + 1][c0];
+    const h11 = vertexHeights[r0 + 1][c0 + 1];
+
+    const hx0 = h00 * (1 - tx) + h10 * tx;
+    const hx1 = h01 * (1 - tx) + h11 * tx;
+    return hx0 * (1 - tz) + hx1 * tz;
+  }
+
+  function isPointInEnlargedSand(x, z) {
+    for (const sc of sandCenters) {
+      if (Math.hypot(x - sc.x, z - sc.z) < sc.r) return true;
+    }
+    return false;
   }
 
   function worldToTile(x, z) {
@@ -784,14 +846,18 @@
     if (r < 0 || r >= gridRows || c < 0 || c >= gridCols) return { type: 'O', h: 0 };
     const ch = holeGrid[r][c];
     if (!ch || ch === '.') return { type: 'O', h: 0 };
-    return { type: ch, h: tileHeightForChar(ch), r, c };
+    const h = ch === 'W' ? -0.26 : getContinuousHeight(x, z);
+    // Trampas de arena ampliadas: si cae en el borde ampliado de un bunker (y no es agua ni green), cuenta como arena
+    if (ch !== 'P' && ch !== 'W' && isPointInEnlargedSand(x, z)) {
+      return { type: 'S', h, r, c };
+    }
+    return { type: ch, h, r, c };
   }
 
-  // Altura suavizada para física realista de pendientes (desniveles en fairway)
   function getSmoothHeight(x, z) {
     const t = worldToTile(x, z);
-    if (t.type === 'P') return 0; // Green plano
-    return t.h;
+    if (t.type === 'P') return 0;
+    return getContinuousHeight(x, z);
   }
 
   // ==================== CONSTRUIR DIORAMA 3D (CON HOYOS EN L Y DESNIVELES) ====================
@@ -811,12 +877,52 @@
     courseGroup = new THREE.Group();
     treeObstacles = [];
     rockObstacles = [];
+    sandCenters = [];
     flagMesh = null;
 
     const meta = EL_MOLINO_3D_HOLES[idx];
     holeGrid = meta.grid.map((row) => row.split(''));
     gridRows = holeGrid.length;
     gridCols = holeGrid[0].length;
+    computeVertexHeights();
+
+    // Helper para construir un bloque 3D con la cara superior suavemente inclinada (conectada sin escalones con los vecinos!)
+    function createSlopedTileGeometry(x, z, hNW, hNE, hSE, hSW, bottomY) {
+      const half = TILE_SIZE * 0.502;
+      const x0 = x - half, x1 = x + half;
+      const z0 = z - half, z1 = z + half;
+
+      // 8 vértices: 4 arriba con alturas compartidas + 4 abajo en bottomY
+      const positions = new Float32Array([
+        // Top (2 triángulos: NW-SW-SE y NW-SE-NE)
+        x0, hNW, z0,  x0, hSW, z1,  x1, hSE, z1,
+        x0, hNW, z0,  x1, hSE, z1,  x1, hNE, z0
+      ]);
+      const topGeo = new THREE.BufferGeometry();
+      topGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      topGeo.computeVertexNormals();
+
+      // Paredes laterales de tierra café siguiendo exactamente las alturas de las esquinas
+      const sidePos = new Float32Array([
+        // Norte (z0)
+        x1, hNE, z0,  x0, hNW, z0,  x0, bottomY, z0,
+        x1, hNE, z0,  x0, bottomY, z0,  x1, bottomY, z0,
+        // Sur (z1)
+        x0, hSW, z1,  x1, hSE, z1,  x1, bottomY, z1,
+        x0, hSW, z1,  x1, bottomY, z1,  x0, bottomY, z1,
+        // Oeste (x0)
+        x0, hNW, z0,  x0, hSW, z1,  x0, bottomY, z1,
+        x0, hNW, z0,  x0, bottomY, z1,  x0, bottomY, z0,
+        // Este (x1)
+        x1, hSE, z1,  x1, hNE, z0,  x1, bottomY, z0,
+        x1, hSE, z1,  x1, bottomY, z0,  x1, bottomY, z1
+      ]);
+      const sideGeo = new THREE.BufferGeometry();
+      sideGeo.setAttribute('position', new THREE.BufferAttribute(sidePos, 3));
+      sideGeo.computeVertexNormals();
+
+      return { topGeo, sideGeo };
+    }
 
     const matDirtSide = new THREE.MeshStandardMaterial({ color: 0x7a4b2a, roughness: 0.92 });
     const matWaterBed = new THREE.MeshStandardMaterial({ color: 0x0a3b6e, roughness: 0.95 });
@@ -876,36 +982,47 @@
           continue;
         }
 
-        const extraH = tileHeightForChar(ch);
-        const slabBottom = -1.05;
-        const slabH = Math.max(0.45, extraH - slabBottom);
+        const hNW = vertexHeights[r][c];
+        const hNE = vertexHeights[r][c + 1];
+        const hSW = vertexHeights[r + 1][c];
+        const hSE = vertexHeights[r + 1][c + 1];
+        const extraH = (hNW + hNE + hSW + hSE) * 0.25;
+        const slabBottom = -1.15;
 
         let topColor = checker ? 0x87d446 : 0x72c23c;
         // Los 6 cuadros del green ('P') del MISMO color uniforme (sin tablero)
         if (ch === 'P') topColor = 0x9ce755;
-        else if (ch === '1') topColor = checker ? 0x91db4e : 0x7cc942;
-        else if (ch === '2' || ch === '3') topColor = checker ? 0x9ae257 : 0x83cf48;
+        else if (ch === '1') topColor = checker ? 0x8fd94c : 0x7ac740;
+        else if (ch === '2' || ch === '3') topColor = checker ? 0x97df54 : 0x82cd47;
         else if (ch === 'V') topColor = checker ? 0x74be3e : 0x64ae33;
         else if (ch === 'R') topColor = checker ? 0x5ea432 : 0x51942a;
         else if (ch === 'S') topColor = 0xf4df8c;
         else if (ch === 'T' || ch === 'K') topColor = 0x6f4d2d;
 
-        const topMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.82 });
+        const topMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.82, flatShading: false });
+        const { topGeo, sideGeo } = createSlopedTileGeometry(x, z, hNW, hNE, hSE, hSW, slabBottom);
 
-        const dirtGeo = new THREE.BoxGeometry(TILE_SIZE, slabH - 0.14, TILE_SIZE);
-        const dirt = new THREE.Mesh(dirtGeo, matDirtSide);
-        dirt.position.set(x, slabBottom + (slabH - 0.14) / 2, z);
-        dirt.receiveShadow = true;
-        dirt.castShadow = true;
-        courseGroup.add(dirt);
+        const topMesh = new THREE.Mesh(topGeo, ch === 'S' ? matSand : ch === 'T' || ch === 'K' ? matTreeDirt : topMat);
+        topMesh.receiveShadow = true;
+        courseGroup.add(topMesh);
 
-        const capH = ch === 'S' ? 0.11 : 0.16;
-        const capW = ch === 'S' ? TILE_SIZE * 1.16 : TILE_SIZE + 0.005;
-        const capGeo = new THREE.BoxGeometry(capW, capH, capW);
-        const cap = new THREE.Mesh(capGeo, ch === 'S' ? matSand : ch === 'T' || ch === 'K' ? matTreeDirt : topMat);
-        cap.position.set(x, extraH - capH / 2 + (ch === 'S' ? 0.035 : 0.02), z);
-        cap.receiveShadow = true;
-        courseGroup.add(cap);
+        const sideMesh = new THREE.Mesh(sideGeo, matDirtSide);
+        sideMesh.receiveShadow = true;
+        sideMesh.castShadow = true;
+        courseGroup.add(sideMesh);
+
+        // Trampas de arena exageradas / más grandes: óvalo orgánico amplio de arena sobre la pendiente
+        if (ch === 'S') {
+          const sandR = TILE_SIZE * 0.84;
+          sandCenters.push({ x, z, r: sandR * 0.92 });
+          const sandDiskGeo = new THREE.CylinderGeometry(sandR, sandR * 0.92, 0.06, 16);
+          const sandDisk = new THREE.Mesh(sandDiskGeo, matSand);
+          sandDisk.position.set(x, extraH + 0.015, z);
+          sandDisk.scale.set(1.12, 1, 0.95);
+          sandDisk.rotation.y = (r * 0.6 + c * 0.9);
+          sandDisk.receiveShadow = true;
+          courseGroup.add(sandDisk);
+        }
 
         if (ch === 'T') {
           // Árboles variados (altos que estorban el vuelo, medianos frondosos y bajos)
@@ -1126,12 +1243,16 @@
 
     desiredTarget = { x: teePos.x * 0.45, y: 0.3, z: teePos.z * 0.45 };
     camTarget = { ...desiredTarget };
-    camRadius = meta.par === 5 ? 24.5 : meta.par === 3 ? 17.5 : 21.5;
+    camRadius = meta.par === 5 ? 28.5 : meta.par === 3 ? 20.5 : 25.0;
     setSelectedClub(meta.par === 3 ? 'iron' : 'driver');
     showClubSelector(true);
     updateBallVisuals();
     updateCameraTransform();
     renderHoleUI();
+  }
+
+  function isOnGreen() {
+    return worldToTile(ball.x, ball.z).type === 'P';
   }
 
   const CLUB_LABELS = {
@@ -1163,25 +1284,27 @@
 
   function syncBunkerClubLock() {
     const inSand = isInBunker();
-    if (inSand && selectedClub !== 'iron') {
+    const onGreen = isOnGreen();
+    if (onGreen) {
+      selectedClub = 'putter';
+    } else if (inSand && selectedClub !== 'iron') {
       selectedClub = 'iron';
     }
     clubBtns.forEach((b) => {
       const id = b.getAttribute('data-club');
-      b.disabled = inSand && id !== 'iron';
+      b.disabled = (inSand && id !== 'iron') || (onGreen && id !== 'putter');
       b.classList.toggle('active', id === selectedClub);
     });
     if (clubTogglePill) {
-      clubTogglePill.textContent = inSand
-        ? '🏌️ Fierro (Arena)'
-        : (CLUB_LABELS[selectedClub] || '🪵 Driver ▾');
+      if (onGreen) clubTogglePill.textContent = '⛳ En el Green · Putter';
+      else if (inSand) clubTogglePill.textContent = '🏌️ Fierro (Arena)';
+      else clubTogglePill.textContent = CLUB_LABELS[selectedClub] || '🪵 Driver ▾';
     }
   }
 
   function setSelectedClub(clubId) {
-    if (isInBunker() && clubId !== 'iron') {
-      clubId = 'iron';
-    }
+    if (isOnGreen()) clubId = 'putter';
+    else if (isInBunker()) clubId = 'iron';
     selectedClub = clubId;
     syncBunkerClubLock();
   }
@@ -1204,6 +1327,11 @@
   if (clubTogglePill) {
     clubTogglePill.addEventListener('click', () => {
       if (ball.moving) return;
+      // En el green solo se utiliza Putter (no abre selector de otros palos)
+      if (isOnGreen()) {
+        window.GolfApp.showToast('En el green solo se usa Putter');
+        return;
+      }
       syncBunkerClubLock();
       showClubSelector(true);
     });
@@ -1561,16 +1689,26 @@
       ball.vz = 0;
       ball.moving = false;
       desiredTarget = { x: ball.x * 0.72, y: 0.3, z: ball.z * 0.72 };
-      // Si cayó en trampa de arena: forzar Fierro como única elección
-      if (isInBunker()) {
-        setSelectedClub('iron');
-        showCallout('🏖️ Trampa de arena · Solo Fierro (-60%)', 1300);
-      } else if (isWithinPuttRange()) {
+
+      // En el GREEN: quitar opciones y usar SOLO Putter
+      if (isOnGreen()) {
         setSelectedClub('putter');
+        hideAllClubUI();
+        if (clubTogglePill) {
+          clubTogglePill.textContent = '⛳ En el Green · Putter';
+          clubTogglePill.classList.remove('hidden');
+        }
+      } else if (isInBunker()) {
+        // En TRAMPA: abrir selector con Fierro como única opción
+        setSelectedClub('iron');
+        showClubSelector(true);
+        showCallout('🏖️ Trampa de arena · Solo Fierro (-60%)', 1300);
       } else {
-        syncBunkerClubLock();
+        // En CUALQUIER OTRO TIRO (fairway/rough): volver a mostrar las 3 opciones (Driver, Fierro, Putter)
+        if (isWithinPuttRange()) setSelectedClub('putter');
+        else syncBunkerClubLock();
+        showClubSelector(true);
       }
-      showClubSelector(false);
       renderHoleUI();
     }
 
@@ -1595,7 +1733,8 @@
     ball.inAir = false;
     strokesNumEl.textContent = String(holeStrokes);
     updateBallVisuals();
-    showClubSelector(false);
+    syncBunkerClubLock();
+    showClubSelector(!isOnGreen());
     renderHoleUI();
     showCallout(type === 'W' ? '💧 ¡Al agua! +1 golpe' : '🚩 ¡Out of Bounds! +1 golpe', 1300);
   }
