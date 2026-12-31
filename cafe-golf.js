@@ -760,7 +760,8 @@
   let skyBlimp = null;    // Zepelín amarillo cada 2 hoyos ("tu madre castor!")
   let skyPlane = null;    // Avioncito en Hoyos 8 y 16 ("Marco ✌️" + cara de castor atrás)
   let courseDeers = [];   // Venados chiquitos del Molino (pasando cada 2 hoyos, corriendo cada 5 dejando marcas, y comiendo hierba)
-  let courseTorero = null; // Torerito chiquitito con capote toreando cerca del green (Hoyos 9 y 14)
+  let courseTorero = null; // Torerito chiquitito con capote toreando cerca del green (Hoyos 7, 9, 12 y 14)
+  let partyCart = null;    // Carrito de golf fiestero (blanco o negro) pasando 1 hoyo sí, 1 hoyo no con música y 3 amigos!
   let deerTrackCount = 0;
   let cupPos = { x: 0, y: 0, z: 0 };
   let teePos = { x: 0, y: 0, z: 0 };
@@ -1038,6 +1039,7 @@
     skyPlane = null;
     courseDeers = [];
     courseTorero = null;
+    partyCart = null;
     deerTrackCount = 0;
     flagMesh = null;
 
@@ -3068,6 +3070,124 @@
       courseTorero = { group: torGroup, upper, capotePivot };
     }
 
+    // ==================== 🎉 CARRITO DE GOLF FIESTERO (UN HOYO SÍ, UN HOYO NO · BLANCO O NEGRO CON MÚSICA Y 3 AMIGOS) ====================
+    if (meta.num % 2 === 1) {
+      const isBlackCart = Math.random() < 0.5;
+      const pcGroup = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: isBlackCart ? 0x111827 : 0xf8fafc, roughness: 0.35, metalness: 0.25 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: isBlackCart ? 0x1f2937 : 0xffffff, roughness: 0.55 });
+      const seatMat = new THREE.MeshStandardMaterial({ color: 0xd6bfa2, roughness: 0.85 });
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.5, roughness: 0.2 });
+      const skinMatP = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.75 });
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 0.72), bodyMat);
+      base.position.set(0, 0.14, 0);
+      base.castShadow = true;
+      pcGroup.add(base);
+
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 0.22), seatMat);
+      seat.position.set(0, 0.24, -0.02);
+      pcGroup.add(seat);
+
+      const wgP = new THREE.CylinderGeometry(0.08, 0.08, 0.055, 10);
+      wgP.rotateZ(Math.PI / 2);
+      const pcWheels = [];
+      for (const [wx, wz] of [[-0.23, 0.22], [0.23, 0.22], [-0.23, -0.22], [0.23, -0.22]]) {
+        const wh = new THREE.Mesh(wgP, wheelMat);
+        wh.position.set(wx, 0.08, wz);
+        pcGroup.add(wh);
+        pcWheels.push(wh);
+      }
+
+      for (const [px, pz] of [[-0.19, 0.20], [0.19, 0.20], [-0.19, -0.24], [0.19, -0.24]]) {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.40, 5), wheelMat);
+        p.position.set(px, 0.41, pz);
+        pcGroup.add(p);
+      }
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.56), roofMat);
+      roof.position.set(0, 0.62, -0.02);
+      roof.castShadow = true;
+      pcGroup.add(roof);
+
+      const shield = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.018), glassMat);
+      shield.position.set(0, 0.42, 0.20);
+      shield.rotation.x = -0.14;
+      pcGroup.add(shield);
+
+      const speaker = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 0.07, 0.07),
+        new THREE.MeshBasicMaterial({ color: 0xec4899 })
+      );
+      speaker.position.set(0, 0.26, 0.20);
+      pcGroup.add(speaker);
+
+      const shirtColors = [0xef4444, 0x3b82f6, 0x22c55e];
+      const riders = [];
+      const riderPositions = [
+        [-0.09, 0.28, 0.02],
+        [0.09, 0.28, 0.02],
+        [0.0, 0.30, -0.26]
+      ];
+      riderPositions.forEach(([rx, ry, rz], ri) => {
+        const rg = new THREE.Group();
+        const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColors[ri], roughness: 0.7 });
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.055, 0.16, 8), shirtMat);
+        torso.position.y = 0.08;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), skinMatP);
+        head.position.y = 0.20;
+        const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.015, 0.13, 6), shirtMat);
+        armL.position.set(-0.075, 0.17, 0);
+        armL.rotation.z = 0.65;
+        const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.015, 0.13, 6), shirtMat);
+        armR.position.set(0.075, 0.17, 0);
+        armR.rotation.z = -0.65;
+        rg.add(torso, head, armL, armR);
+        rg.position.set(rx, ry, rz);
+        pcGroup.add(rg);
+        riders.push({ group: rg, armL, armR, baseY: ry, phase: ri * 1.4 });
+      });
+
+      const notes = [];
+      const noteChars = ['♪', '♫', '♪'];
+      const noteColors = ['#fde047', '#f472b6', '#38bdf8'];
+      for (let ni = 0; ni < 3; ni++) {
+        const nc = document.createElement('canvas');
+        nc.width = 64;
+        nc.height = 64;
+        const nctx = nc.getContext('2d');
+        nctx.font = 'bold 52px Arial, sans-serif';
+        nctx.textAlign = 'center';
+        nctx.textBaseline = 'middle';
+        nctx.fillStyle = noteColors[ni];
+        nctx.fillText(noteChars[ni], 32, 34);
+        const nTex = new THREE.CanvasTexture(nc);
+        nTex.colorSpace = THREE.SRGBColorSpace;
+        const nSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: nTex, transparent: true }));
+        nSprite.scale.set(0.32, 0.32, 1);
+        pcGroup.add(nSprite);
+        notes.push({ sprite: nSprite, phase: ni * 0.33 });
+      }
+
+      const sideX = (gridCols * TILE_SIZE) * 0.54;
+      const minZ = -(gridRows * TILE_SIZE) * 0.48;
+      const maxZ = (gridRows * TILE_SIZE) * 0.48;
+      pcGroup.position.set(sideX, 0.05, maxZ);
+      pcGroup.rotation.y = Math.PI;
+      courseGroup.add(pcGroup);
+      partyCart = {
+        mesh: pcGroup,
+        wheels: pcWheels,
+        riders,
+        notes,
+        x: sideX,
+        z: maxZ,
+        vz: -0.024,
+        minZ: minZ - 1.2,
+        maxZ: maxZ + 1.2
+      };
+    }
+
     scene.add(courseGroup);
   }
 
@@ -3623,6 +3743,31 @@
         courseTorero.upper.rotation.y *= 0.9;
         courseTorero.capotePivot.rotation.z *= 0.9;
         courseTorero.capotePivot.rotation.x += (-0.12 - courseTorero.capotePivot.rotation.x) * 0.1;
+      }
+    }
+
+    // Animar carrito de golf fiestero (1 hoyo sí, 1 hoyo no) con amigos bailando y notitas musicales flotando!
+    if (partyCart) {
+      partyCart.z += partyCart.vz;
+      if (partyCart.z < partyCart.minZ) partyCart.z = partyCart.maxZ;
+      const py = getContinuousHeight(partyCart.x - 1.0, partyCart.z);
+      const bounceP = Math.abs(Math.sin(clockTime * 7.5)) * 0.035;
+      partyCart.mesh.position.set(partyCart.x, Math.max(0.02, py) + bounceP, partyCart.z);
+      for (const w of partyCart.wheels) w.rotation.x -= 0.16;
+      for (const r of partyCart.riders) {
+        const beat = Math.sin(clockTime * 8.5 + r.phase);
+        r.group.position.y = r.baseY + Math.abs(beat) * 0.04;
+        r.armL.rotation.z = 0.65 + beat * 0.45;
+        r.armR.rotation.z = -0.65 - beat * 0.45;
+      }
+      for (const n of partyCart.notes) {
+        n.phase = (n.phase + 0.014) % 1;
+        n.sprite.position.set(
+          Math.sin(n.phase * Math.PI * 2 + clockTime) * 0.22,
+          0.74 + n.phase * 0.85,
+          -0.10 + Math.cos(n.phase * Math.PI * 2) * 0.14
+        );
+        n.sprite.material.opacity = Math.sin(n.phase * Math.PI);
       }
     }
 
