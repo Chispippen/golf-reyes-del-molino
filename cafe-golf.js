@@ -740,7 +740,7 @@
       opacity: 0.36,
       depthWrite: false
     });
-    ghostBallMesh = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), gBallMat);
+    ghostBallMesh = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 12), gBallMat);
     ghostBallMesh.visible = false;
     scene.add(ghostBallMesh);
 
@@ -1553,7 +1553,7 @@
     scene.add(fill);
 
     const { colorTex, bumpTex } = createGolfBallTextures();
-    const ballGeo = new THREE.SphereGeometry(0.19, 28, 24);
+    const ballGeo = new THREE.SphereGeometry(0.135, 28, 24);
     const ballMat = new THREE.MeshStandardMaterial({
       map: colorTex,
       bumpMap: bumpTex,
@@ -1565,7 +1565,7 @@
     ballMesh.castShadow = true;
     scene.add(ballMesh);
 
-    const shGeo = new THREE.CircleGeometry(0.21, 16);
+    const shGeo = new THREE.CircleGeometry(0.15, 16);
     const shMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false });
     shadowMesh = new THREE.Mesh(shGeo, shMat);
     shadowMesh.rotation.x = -Math.PI / 2;
@@ -2687,7 +2687,7 @@
     const cupBaseH = getContinuousHeight(avgPX, avgPZ);
     cupPos = { x: avgPX, y: cupBaseH + 0.03, z: avgPZ };
 
-    const cupGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.04, 20);
+    const cupGeo = new THREE.CylinderGeometry(0.175, 0.175, 0.04, 20);
     const cupMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
     const cup = new THREE.Mesh(cupGeo, cupMat);
     cup.position.set(cupPos.x, cupBaseH + 0.028, cupPos.z);
@@ -6450,7 +6450,7 @@
 
     const spd = Math.hypot(ball.vx, ball.vz);
     const dCup = Math.hypot(ball.x - cupPos.x, ball.z - cupPos.z);
-    if (dCup < 0.36 && Math.abs(ball.y - (cupPos.y + 0.16)) < 0.45 && spd < 0.22) {
+    if (dCup < 0.23 && Math.abs(ball.y - (cupPos.y + 0.12)) < 0.32 && spd < 0.155) {
       completeHole3D();
       return;
     }
