@@ -542,7 +542,33 @@
   let shotSampleTick = 0;
   let activeChallenge = null; // { name, phone, holes: [{h,s,t}], idx, myScores: {}, wins, losses, ties }
   let pendingChallengeFromUrl = null;
+  let cachedShortChallengeUrl = null;
+  let cachedShortResultUrl = null;
   let ghostBallMesh = null;
+
+  async function shortenUrlForWhatsApp(longUrl) {
+    if (!longUrl) return longUrl;
+    const endpoints = [
+      `https://is.gd/create.php?format=json&url=${encodeURIComponent(longUrl)}`,
+      `https://v.gd/create.php?format=json&url=${encodeURIComponent(longUrl)}`
+    ];
+    for (const ep of endpoints) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 4500);
+        const res = await fetch(ep, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (data && data.shorturl && /^https?:\/\//.test(data.shorturl)) {
+          return data.shorturl;
+        }
+      } catch {
+        // try next shortener
+      }
+    }
+    return longUrl;
+  }
   let ghostHaloMesh = null;
   let ghostTrailMeshes = [];
   let ghostReplay = { active: false, shots: [], shotIdx: 0, ptIdx: 0, ptT: 0, speed: 0.24, trailHistory: [] };
@@ -758,7 +784,7 @@
 
     const encoded = toBase64Url(JSON.stringify(payload));
     const base = window.location.href.split('?')[0].split('#')[0];
-    return `${base}?v=86&reto=${encoded}`;
+    return `${base}?v=87&reto=${encoded}`;
   }
 
   function buildChallengeInviteText(url) {
@@ -793,6 +819,14 @@
       chSummaryEl.innerHTML = `✅ <strong>${holeList.length} hoyo${holeList.length === 1 ? '' : 's'} grabado${holeList.length === 1 ? '' : 's'}</strong> · Total: <strong>${totalStrokes} golpes</strong><br/><span style="font-size:11.5px;color:#475569;">${holeNums}</span>`;
       if (btnSendChallengeWa) btnSendChallengeWa.disabled = false;
       if (btnCopyChallenge) btnCopyChallenge.disabled = false;
+      // Pre-acortar el link en segundo plano para que WhatsApp se vea súper limpio sin códigos largos
+      cachedShortChallengeUrl = null;
+      const longUrl = buildChallengePayloadUrl();
+      if (longUrl) {
+        shortenUrlForWhatsApp(longUrl).then((shortUrl) => {
+          cachedShortChallengeUrl = shortUrl;
+        });
+      }
     }
     renderSentChallengesHistory();
     window.GolfApp.openModal('cafe-challenge-modal');
@@ -834,7 +868,8 @@
       r: activeChallenge.holes.map((h) => [h.h, activeChallenge.myScores[h.h] || 0, h.s])
     };
     const base = window.location.href.split('?')[0].split('#')[0];
-    const resultLink = `${base}?v=86&reto_res=${toBase64Url(JSON.stringify(resPayload))}`;
+    const longResultLink = `${base}?v=87&reto_res=${toBase64Url(JSON.stringify(resPayload))}`;
+    const resultLink = cachedShortResultUrl || longResultLink;
 
     return [
       '⛳ *RESULTADO FINAL · RETO CAFÉ GOLF EL MOLINO*',
@@ -843,7 +878,7 @@
       '',
       ...lines,
       '',
-      '📲 Abre para ver el resultado oficial en tu app Golf Reyes del Molino:',
+      '📲 Abre el resultado oficial aquí:',
       resultLink
     ].join('\n');
   }
@@ -884,6 +919,24 @@
       <div class="winner-spotlight-stats">${window.GolfApp.escapeHtml(myName)}: ${myTotal} golpes (${activeChallenge.wins} hoyos) vs ${window.GolfApp.escapeHtml(rival)}: ${rivalTotal} golpes (${activeChallenge.losses} hoyos)</div>
     `;
     chResTable.innerHTML = rowsHtml.join('');
+    // Pre-acortar el link del resultado final para que el mensaje de WhatsApp también sea súper limpio
+    cachedShortResultUrl = null;
+    const resPayloadPre = {
+      id: activeChallenge.id || '',
+      c: rival,
+      o: myName,
+      ct: rivalTotal,
+      ot: myTotal,
+      cw: activeChallenge.losses,
+      ow: activeChallenge.wins,
+      ti: activeChallenge.ties,
+      r: activeChallenge.holes.map((h) => [h.h, activeChallenge.myScores[h.h] || 0, h.s])
+    };
+    const baseRes = window.location.href.split('?')[0].split('#')[0];
+    const longResUrl = `${baseRes}?v=87&reto_res=${toBase64Url(JSON.stringify(resPayloadPre))}`;
+    shortenUrlForWhatsApp(longResUrl).then((shortU) => {
+      cachedShortResultUrl = shortU;
+    });
     window.GolfApp.openModal('cafe-challenge-result-modal');
   }
 
@@ -5963,22 +6016,25 @@
     window.GolfApp.openModal('cafe-win-modal');
   }
 
-  function shareRecordWhatsApp() {
+  async function shareRecordWhatsApp() {
     const recs = loadRecords();
     const me = getOrCreateUserRecord(recs);
     const stats = calcBestTotalScore(me);
     const stars = calcTotalStars(me);
     const diff = stats.total - stats.parSum;
     const diffStr = stats.played === 0 ? '—' : diff === 0 ? 'E' : diff > 0 ? `+${diff}` : String(diff);
+    const cleanUrl = await shortenUrlForWhatsApp(buildShareRecordUrl());
 
     const text = [
       '⛳ *Golf Reyes del Molino — Café Golf 3D (El Molino)*',
       `🏆 Récord de *${me.name}*: *${stats.total} golpes (${diffStr})* en ${stats.played}/18 hoyos · ${stars} ★`,
       '',
       'Abre este link para cargar mi récord en tu tabla y tratar de ganarme:',
-      buildShareRecordUrl()
+      cleanUrl
     ].join('\n');
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    const w = window.open(waUrl, '_blank', 'noopener');
+    if (!w) window.location.href = waUrl;
   }
 
   // Transparencia inteligente: si un árbol o piedra tapa la bola desde la cámara (o está muy cerca), se vuelve semitransparente
@@ -6245,37 +6301,87 @@
       window.GolfApp.showToast(`👻 Repitiendo jugada de ${activeChallenge.name}...`);
     });
   }
+  if (chPhoneInput) {
+    chPhoneInput.addEventListener('change', () => {
+      cachedShortChallengeUrl = null;
+      const longUrl = buildChallengePayloadUrl();
+      if (longUrl) {
+        shortenUrlForWhatsApp(longUrl).then((shortUrl) => {
+          cachedShortChallengeUrl = shortUrl;
+        });
+      }
+    });
+  }
   if (btnSendChallengeWa) {
-    btnSendChallengeWa.addEventListener('click', () => {
-      const url = buildChallengePayloadUrl();
-      if (!url) return;
+    btnSendChallengeWa.addEventListener('click', async () => {
+      let url = cachedShortChallengeUrl;
+      if (!url) {
+        const longUrl = buildChallengePayloadUrl();
+        if (!longUrl) return;
+        btnSendChallengeWa.textContent = '⏳ Generando link limpio...';
+        url = await shortenUrlForWhatsApp(longUrl);
+        cachedShortChallengeUrl = url;
+        btnSendChallengeWa.textContent = '💬 Enviar Reto por WhatsApp (comparte app + tu jugada)';
+      }
       const text = buildChallengeInviteText(url);
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      const w = window.open(waUrl, '_blank', 'noopener');
+      if (!w) window.location.href = waUrl;
     });
   }
   if (btnCopyChallenge) {
     btnCopyChallenge.addEventListener('click', async () => {
-      const url = buildChallengePayloadUrl();
-      if (!url) return;
+      let url = cachedShortChallengeUrl;
+      if (!url) {
+        const longUrl = buildChallengePayloadUrl();
+        if (!longUrl) return;
+        url = await shortenUrlForWhatsApp(longUrl);
+        cachedShortChallengeUrl = url;
+      }
       const text = buildChallengeInviteText(url);
       try {
         await navigator.clipboard.writeText(text);
-        window.GolfApp.showToast('📋 Link del reto copiado');
+        window.GolfApp.showToast('📋 Link limpio del reto copiado');
       } catch {
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
       }
     });
   }
   if (btnChSendBoth) {
-    btnChSendBoth.addEventListener('click', () => {
+    btnChSendBoth.addEventListener('click', async () => {
       if (!activeChallenge) return;
+      if (!cachedShortResultUrl) {
+        const myName = getCurrentUserName();
+        const rival = activeChallenge.name;
+        let myTotal = 0;
+        let rivalTotal = 0;
+        for (const h of activeChallenge.holes) {
+          const ms = activeChallenge.myScores[h.h];
+          if (typeof ms === 'number') { myTotal += ms; rivalTotal += h.s; }
+        }
+        const resPayload = {
+          id: activeChallenge.id || '',
+          c: rival,
+          o: myName,
+          ct: rivalTotal,
+          ot: myTotal,
+          cw: activeChallenge.losses,
+          ow: activeChallenge.wins,
+          ti: activeChallenge.ties,
+          r: activeChallenge.holes.map((h) => [h.h, activeChallenge.myScores[h.h] || 0, h.s])
+        };
+        const base = window.location.href.split('?')[0].split('#')[0];
+        const longResUrl = `${base}?v=87&reto_res=${toBase64Url(JSON.stringify(resPayload))}`;
+        cachedShortResultUrl = await shortenUrlForWhatsApp(longResUrl);
+      }
       const text = buildFinalChallengeResultText();
       const rawPhone = activeChallenge.phone || '';
       const waPhone = rawPhone.length === 10 ? `52${rawPhone}` : rawPhone;
       const waUrl = waPhone
         ? `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`
         : `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(waUrl, '_blank', 'noopener');
+      const w = window.open(waUrl, '_blank', 'noopener');
+      if (!w) window.location.href = waUrl;
     });
   }
   if (btnChRevenge) {
