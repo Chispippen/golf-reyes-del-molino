@@ -3637,6 +3637,126 @@
       }
     }
 
+    // ==================== 🏌️ HOYO 1 LADO IZQUIERDO: ZONA DE PRÁCTICA (DRIVING RANGE) CON MARCAS DE YARDAS PEGADO AL CAMPO ====================
+    if (meta.num === 1) {
+      const rangeGroup = new THREE.Group();
+      const rangeCenterX = -5.45;
+      const rangeWidth = 3.6;
+      const rangeLenZ = (teePos.z - cupPos.z) + 1.8;
+      const rangeMidZ = (teePos.z + cupPos.z) * 0.5;
+
+      const matRangeGrass = new THREE.MeshStandardMaterial({ color: 0x4ca64c, roughness: 0.88 });
+      const matRangeStripe = new THREE.MeshStandardMaterial({ color: 0x5ab854, roughness: 0.88 });
+      const matRangeEarth = new THREE.MeshStandardMaterial({ color: 0x8b4a2b, roughness: 0.95 });
+      const matMatPad = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.78 });
+      const matWhiteBall = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const matRangePost = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+
+      // Base de tierra rojiza + pasto del campo de práctica muy pegado al borde izquierdo del Hoyo 1
+      const rangeEarth = new THREE.Mesh(new THREE.BoxGeometry(rangeWidth, 0.72, rangeLenZ), matRangeEarth);
+      rangeEarth.position.set(rangeCenterX, -0.38, rangeMidZ);
+      rangeGroup.add(rangeEarth);
+
+      const rangeGrass = new THREE.Mesh(new THREE.BoxGeometry(rangeWidth, 0.08, rangeLenZ), matRangeGrass);
+      rangeGrass.position.set(rangeCenterX, 0.0, rangeMidZ);
+      rangeGrass.receiveShadow = true;
+      rangeGroup.add(rangeGrass);
+
+      // Franjas de corte de pasto en el driving range
+      for (let si = 0; si < 6; si++) {
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(rangeWidth - 0.12, 0.015, 0.85), matRangeStripe);
+        stripe.position.set(rangeCenterX, 0.048, teePos.z - 1.2 - si * 2.1);
+        rangeGroup.add(stripe);
+      }
+
+      // 4 tapetes de práctica con cubetitas de bolas al principio del driving range (cerca de la salida del Hoyo 1)
+      const matGeo = new THREE.BoxGeometry(0.55, 0.03, 0.45);
+      const bucketMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 });
+      for (let mi = 0; mi < 4; mi++) {
+        const mx = rangeCenterX - 1.15 + mi * 0.76;
+        const mz = teePos.z + 0.15;
+        const pad = new THREE.Mesh(matGeo, matMatPad);
+        pad.position.set(mx, 0.055, mz);
+        const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.14, 8), bucketMat);
+        bucket.position.set(mx + 0.24, 0.11, mz + 0.12);
+        const pBall = new THREE.Mesh(new THREE.SphereGeometry(0.045, 7, 6), matWhiteBall);
+        pBall.position.set(mx, 0.10, mz);
+        rangeGroup.add(pad, bucket, pBall);
+      }
+
+      // 5 marcas oficiales de yardas (50, 100, 150, 200, 250 YDS) con letreros legibles + banderines de objetivo
+      const yardMarks = [
+        { yds: '50', color: '#ef4444', zFrac: 0.16 },
+        { yds: '100', color: '#f59e0b', zFrac: 0.34 },
+        { yds: '150', color: '#22c55e', zFrac: 0.52 },
+        { yds: '200', color: '#3b82f6', zFrac: 0.70 },
+        { yds: '250', color: '#111827', zFrac: 0.88 }
+      ];
+      const rangeSpan = teePos.z - cupPos.z;
+      yardMarks.forEach((ym, yi) => {
+        const yz = teePos.z - ym.zFrac * rangeSpan;
+        const yx = rangeCenterX + (yi % 2 === 0 ? 0.55 : -0.45);
+
+        // Letrero de yardas súper nítido
+        const yc = document.createElement('canvas');
+        yc.width = 256;
+        yc.height = 128;
+        const yctx = yc.getContext('2d');
+        yctx.fillStyle = '#ffffff';
+        yctx.fillRect(0, 0, 256, 128);
+        yctx.strokeStyle = ym.color;
+        yctx.lineWidth = 14;
+        yctx.strokeRect(7, 7, 242, 114);
+        yctx.fillStyle = '#0f172a';
+        yctx.font = '900 58px Arial, sans-serif';
+        yctx.textAlign = 'center';
+        yctx.textBaseline = 'middle';
+        yctx.fillText(ym.yds, 128, 52);
+        yctx.fillStyle = ym.color;
+        yctx.font = '900 28px Arial, sans-serif';
+        yctx.fillText('YDS', 128, 98);
+        const yTex = new THREE.CanvasTexture(yc);
+        yTex.colorSpace = THREE.SRGBColorSpace;
+        const yFace = new THREE.MeshBasicMaterial({ map: yTex });
+
+        const signG = new THREE.Group();
+        const board = new THREE.Mesh(
+          new THREE.BoxGeometry(0.76, 0.38, 0.04),
+          [matRangePost, matRangePost, matRangePost, matRangePost, yFace, yFace]
+        );
+        board.position.y = 0.34;
+        board.rotation.x = -0.22;
+        const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.22, 6), matRangePost);
+        postL.position.set(-0.24, 0.11, 0);
+        const postR = postL.clone();
+        postR.position.x = 0.24;
+        // Banderín chiquito de objetivo junto a la marca de yardas
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.72, 6), matRangePost);
+        pole.position.set(0.48, 0.36, 0);
+        const flag = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.14, 0.015),
+          new THREE.MeshBasicMaterial({ color: ym.color })
+        );
+        flag.position.set(0.60, 0.64, 0);
+        signG.add(board, postL, postR, pole, flag);
+        signG.position.set(yx, 0.04, yz);
+        signG.rotation.y = 0.28;
+        rangeGroup.add(signG);
+      });
+
+      // Bolitas blancas de práctica regadas en el pasto del driving range
+      const pBallGeo = new THREE.SphereGeometry(0.036, 6, 5);
+      for (let bi = 0; bi < 22; bi++) {
+        const bx = rangeCenterX + (((bi * 37) % 100) / 100 - 0.5) * (rangeWidth - 0.6);
+        const bz = teePos.z - 1.1 - (((bi * 61) % 100) / 100) * (rangeSpan - 1.5);
+        const b = new THREE.Mesh(pBallGeo, matWhiteBall);
+        b.position.set(bx, 0.075, bz);
+        rangeGroup.add(b);
+      }
+
+      courseGroup.add(rangeGroup);
+    }
+
     // ==================== 🏢🌊 HOYO 6: RÍO PASANDO A LA IZQUIERDA + EDIFICIO BLANCO ALTO ALTO Y EDIFICIO CAFÉ A LA DERECHA ====================
     if (meta.num === 6) {
       const h6Group = new THREE.Group();
