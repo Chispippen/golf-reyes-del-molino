@@ -446,6 +446,7 @@
   const holeDotsEl = document.getElementById('cafe-hole-dots');
   const btnRanking = document.getElementById('cafe-btn-ranking');
   const btnTop5 = document.getElementById('cafe-btn-top5');
+  const top5RowsEl = document.getElementById('cafe-top5-rows');
   const totalStarsEl = document.getElementById('cafe-total-stars');
   const strokesNumEl = document.getElementById('cafe-strokes-num');
   const windArrowEl = document.getElementById('cafe-wind-arrow');
@@ -5041,8 +5042,37 @@
     strokesNumEl.textContent = String(holeStrokes);
     totalStarsEl.textContent = String(calcTotalStars(me));
     if (btnTop5) {
-      // Botón "🏆 Top 5" arriba a la derecha SOLO en el Hoyo 1 antes del golpe de salida!
-      btnTop5.classList.toggle('hidden', !(currentHoleIdx === 0 && holeStrokes === 0 && !ball.moving));
+      // Tarjeta en vivo "🏆 TOP 5 SCORES" arriba a la derecha al inicio de Café Golf (Hoyo 1 antes de salir)
+      const showTop5Card = currentHoleIdx === 0 && holeStrokes === 0 && !ball.moving;
+      btnTop5.classList.toggle('hidden', !showTop5Card);
+      if (showTop5Card && top5RowsEl) {
+        const sortedTop5 = Object.values(recs)
+          .map((r) => {
+            const st = calcBestTotalScore(r);
+            return { name: r.name || 'Jugador', played: st.played, total: st.total, diff: st.total - st.parSum };
+          })
+          .sort((a, b) => {
+            if (b.played !== a.played) return b.played - a.played;
+            if (a.played === 0) return 0;
+            return a.total - b.total;
+          })
+          .slice(0, 5);
+        const rowsHtml = [];
+        for (let i = 0; i < 5; i++) {
+          const item = sortedTop5[i];
+          if (item && item.played > 0) {
+            const diffTxt = item.diff === 0 ? 'E' : item.diff > 0 ? `+${item.diff}` : String(item.diff);
+            rowsHtml.push(
+              `<div class="cafe3d-top5-row"><span class="cafe3d-top5-rank">${i + 1}°</span><span class="cafe3d-top5-name">${window.GolfApp.escapeHtml(item.name)}</span><span class="cafe3d-top5-score">${item.total} (${diffTxt})</span></div>`
+            );
+          } else {
+            rowsHtml.push(
+              `<div class="cafe3d-top5-row"><span class="cafe3d-top5-rank">${i + 1}°</span><span class="cafe3d-top5-name" style="opacity:0.55;">Disponible</span><span class="cafe3d-top5-score" style="opacity:0.55;">—</span></div>`
+            );
+          }
+        }
+        top5RowsEl.innerHTML = rowsHtml.join('');
+      }
     }
 
     const startDot = currentHoleIdx < 9 ? 0 : 9;

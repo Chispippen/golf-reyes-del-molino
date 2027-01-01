@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=7" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=7" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=7" />
-  <link rel="stylesheet" href="./styles.css?v=86" />
+  <link rel="stylesheet" href="./styles.css?v=88" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
@@ -865,9 +865,10 @@
 
       <!-- Controles de Zoom + Reiniciar + Cámara/Tiro + Retar WhatsApp + Top 5 Récords -->
       <div class="cafe3d-float-right">
-        <button type="button" id="cafe-btn-top5" class="cafe3d-top5-btn hidden" title="Récord Top 5">
-          🏆 Top 5
-        </button>
+        <div id="cafe-btn-top5" class="cafe3d-top5-card hidden" role="button" tabindex="0" title="Top 5 Mejores Scores">
+          <div class="cafe3d-top5-head">🏆 TOP 5 SCORES</div>
+          <div id="cafe-top5-rows" class="cafe3d-top5-rows"></div>
+        </div>
         <button type="button" id="cafe-btn-challenge" class="cafe3d-challenge-btn" title="Retar a un amigo por WhatsApp">
           ⚔️ Retar
         </button>
@@ -1031,10 +1032,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./chips.js?v=87"></script>
-  <script src="./app.js?v=87"></script>
-  <script src="./skins.js?v=87"></script>
-  <script src="./club-steal.js?v=87"></script>
-  <script src="./cafe-golf.js?v=87"></script>
+  <script src="./chips.js?v=88"></script>
+  <script src="./app.js?v=88"></script>
+  <script src="./skins.js?v=88"></script>
+  <script src="./club-steal.js?v=88"></script>
+  <script src="./cafe-golf.js?v=88"></script>
 </body>
 </html>

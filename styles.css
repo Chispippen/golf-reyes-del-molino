@@ -2598,3 +2598,68 @@ html, body {
   background: #fef2f2;
   border-color: #fca5a5;
 }
+
+/* ==================== 🏆 TARJETA TOP 5 EN VIVO (ARRIBA A LA DERECHA AL INICIO DE CAFÉ GOLF) ==================== */
+.cafe3d-top5-card {
+  min-width: 158px;
+  max-width: 196px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: rgba(11, 61, 40, 0.90);
+  border: 1.5px solid rgba(253, 224, 71, 0.85);
+  box-shadow: 0 6px 18px rgba(6, 36, 22, 0.42);
+  backdrop-filter: blur(6px);
+  color: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cafe3d-top5-card.hidden {
+  display: none !important;
+}
+
+.cafe3d-top5-head {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #fde047;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(253, 224, 71, 0.28);
+}
+
+.cafe3d-top5-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cafe3d-top5-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+
+.cafe3d-top5-rank {
+  color: #fde047;
+  font-weight: 900;
+  min-width: 16px;
+}
+
+.cafe3d-top5-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.cafe3d-top5-score {
+  font-weight: 900;
+  color: #86efac;
+  white-space: nowrap;
+}
