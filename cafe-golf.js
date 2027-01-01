@@ -508,8 +508,116 @@
   const chHistoryEl = document.getElementById('cafe-ch-history');
 
   // ==================== ⚔️ MODO RETO 1v1 WHATSAPP + SOMBRA DIFUMINADA + SEGUIMIENTO ====================
+  const GLOBAL_SCORES_URL = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2d2142b384e32';
   const CH_PHONE_KEY = 'golf_reyes_molino_challenge_phone_v1';
   const SENT_CHALLENGES_KEY = 'golf_reyes_molino_sent_challenges_v1';
+  let globalSyncInFlight = false;
+
+  function mergePlayerRecords(localRecs, remotePlayers) {
+    if (!remotePlayers || typeof remotePlayers !== 'object') return localRecs;
+    const merged = { ...localRecs };
+    for (const [key, rPlayer] of Object.entries(remotePlayers)) {
+      if (!rPlayer || !rPlayer.name || !rPlayer.holes) continue;
+      if (!merged[key]) {
+        merged[key] = {
+          name: String(rPlayer.name).slice(0, 40),
+          holes: { ...rPlayer.holes },
+          updatedAt: rPlayer.updatedAt || Date.now()
+        };
+      } else {
+        const curHoles = { ...(merged[key].holes || {}) };
+        for (const [hNum, sc] of Object.entries(rPlayer.holes)) {
+          if (typeof sc === 'number' && sc > 0 && (typeof curHoles[hNum] !== 'number' || sc < curHoles[hNum])) {
+            curHoles[hNum] = sc;
+          }
+        }
+        merged[key] = {
+          ...merged[key],
+          name: merged[key].name || String(rPlayer.name).slice(0, 40),
+          holes: curHoles,
+          updatedAt: Math.max(merged[key].updatedAt || 0, rPlayer.updatedAt || 0)
+        };
+      }
+    }
+    return merged;
+  }
+
+  async function fetchGlobalRecords(refreshUI = true) {
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 5000);
+      const res = await fetch(GLOBAL_SCORES_URL, { signal: ctrl.signal, cache: 'no-store' });
+      clearTimeout(tid);
+      if (!res.ok) return;
+      const json = await res.json();
+      const remotePlayers = json && json.data && json.data.players ? json.data.players : null;
+      if (!remotePlayers) return;
+      const localRecs = loadRecords();
+      const merged = mergePlayerRecords(localRecs, remotePlayers);
+      saveRecords(merged);
+      if (refreshUI) {
+        renderHoleUI();
+        const rModal = document.getElementById('cafe-ranking-modal');
+        if (rModal && rModal.classList.contains('open')) renderRankingModal();
+      }
+    } catch {
+      // offline / network fallback: keep local records seamlessly
+    }
+  }
+
+  async function pushMyScoreToGlobal(meRecord) {
+    if (!meRecord || !meRecord.name || globalSyncInFlight) return;
+    globalSyncInFlight = true;
+    try {
+      const key = getUserKey();
+      const ctrlGet = new AbortController();
+      const tidGet = setTimeout(() => ctrlGet.abort(), 4500);
+      let remotePlayers = {};
+      try {
+        const resGet = await fetch(GLOBAL_SCORES_URL, { signal: ctrlGet.signal, cache: 'no-store' });
+        clearTimeout(tidGet);
+        if (resGet.ok) {
+          const json = await resGet.json();
+          if (json && json.data && json.data.players && typeof json.data.players === 'object') {
+            remotePlayers = json.data.players;
+          }
+        }
+      } catch {
+        clearTimeout(tidGet);
+      }
+
+      const prevRemote = remotePlayers[key] || { name: meRecord.name, holes: {}, updatedAt: 0 };
+      const mergedHoles = { ...(prevRemote.holes || {}) };
+      for (const [hNum, sc] of Object.entries(meRecord.holes || {})) {
+        if (typeof sc === 'number' && sc > 0 && (typeof mergedHoles[hNum] !== 'number' || sc < mergedHoles[hNum])) {
+          mergedHoles[hNum] = sc;
+        }
+      }
+      remotePlayers[key] = {
+        name: String(meRecord.name).slice(0, 40),
+        holes: mergedHoles,
+        updatedAt: Date.now()
+      };
+
+      // También actualizar nuestro localStorage con los scores de los demás jugadores
+      const localRecs = loadRecords();
+      saveRecords(mergePlayerRecords(localRecs, remotePlayers));
+
+      const ctrlPut = new AbortController();
+      const tidPut = setTimeout(() => ctrlPut.abort(), 5000);
+      await fetch(GLOBAL_SCORES_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'golf_molino_scores', data: { players: remotePlayers } }),
+        signal: ctrlPut.signal
+      });
+      clearTimeout(tidPut);
+    } catch {
+      // ignore offline errors
+    } finally {
+      globalSyncInFlight = false;
+    }
+  }
 
   function getCurrentUserName() {
     return (window.GolfApp && window.GolfApp.getUserName ? window.GolfApp.getUserName() : '') || 'Jugador';
@@ -585,8 +693,9 @@
     return longUrl;
   }
   let ghostHaloMesh = null;
+  let ghostLandingRing = null;
   let ghostTrailMeshes = [];
-  let ghostReplay = { active: false, shots: [], shotIdx: 0, ptIdx: 0, ptT: 0, speed: 0.24, trailHistory: [] };
+  let ghostReplay = { active: false, shots: [], shotIdx: 0, ptIdx: 0, ptT: 0, speed: 0.14, trailHistory: [], onDoneMsg: '' };
 
   function toBase64Url(str) {
     const b64 = btoa(unescape(encodeURIComponent(str)));
@@ -639,6 +748,15 @@
     ghostHaloMesh.visible = false;
     scene.add(ghostHaloMesh);
 
+    const gRingGeo = new THREE.RingGeometry(0.20, 0.31, 20);
+    gRingGeo.rotateX(-Math.PI / 2);
+    ghostLandingRing = new THREE.Mesh(
+      gRingGeo,
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false })
+    );
+    ghostLandingRing.visible = false;
+    scene.add(ghostLandingRing);
+
     ghostTrailMeshes = [];
     const trailGeo = new THREE.SphereGeometry(0.13, 8, 8);
     for (let i = 0; i < 14; i++) {
@@ -659,10 +777,11 @@
     }
   }
 
-  function hideGhostMeshes() {
+  function hideGhostMeshes(keepLandingRing = false) {
     ghostReplay.active = false;
     if (ghostBallMesh) ghostBallMesh.visible = false;
     if (ghostHaloMesh) ghostHaloMesh.visible = false;
+    if (ghostLandingRing && !keepLandingRing) ghostLandingRing.visible = false;
     for (const tm of ghostTrailMeshes) tm.visible = false;
   }
 
@@ -671,34 +790,50 @@
     return activeChallenge.holes.find((h) => h.h === holeNum) || null;
   }
 
-  function startGhostReplayForHole(holeNum, onlyShotIdx = -1) {
+  function startGhostReplayForHole(holeNum, onlyShotIdx = -1, onDoneMsg = '') {
     const hData = getActiveChallengeHoleData(holeNum);
     if (!hData || !hData.t || hData.t.length === 0) {
       hideGhostMeshes();
-      return;
+      return false;
     }
     ensureGhostMeshes();
     let shotsToPlay = [];
     if (onlyShotIdx >= 0 && hData.t[onlyShotIdx]) {
       shotsToPlay = [hData.t[onlyShotIdx]];
     } else if (onlyShotIdx >= 0) {
-      return;
+      return false;
     } else {
       shotsToPlay = hData.t.filter((s) => s && s.length >= 2);
     }
     if (shotsToPlay.length === 0) {
       hideGhostMeshes();
-      return;
+      return false;
     }
+    if (ghostLandingRing) ghostLandingRing.visible = false;
     ghostReplay = {
       active: true,
       shots: shotsToPlay,
       shotIdx: 0,
       ptIdx: 0,
       ptT: 0,
-      speed: 0.22,
-      trailHistory: []
+      speed: 0.14,
+      trailHistory: [],
+      onDoneMsg
     };
+    return true;
+  }
+
+  function previewChallengerShotBeforeTurn(holeNum, shotIndexZeroBased) {
+    if (!activeChallenge) return;
+    const shotNum = shotIndexZeroBased + 1;
+    const started = startGhostReplayForHole(
+      holeNum,
+      shotIndexZeroBased,
+      `🏌️ ¡Tu turno! Golpe #${shotNum}`
+    );
+    if (started) {
+      showCallout(`👻 Mira el golpe #${shotNum} de ${activeChallenge.name}...`, 2200);
+    }
   }
 
   function updateGhostReplay3D() {
@@ -744,7 +879,15 @@
         ghostReplay.ptIdx = 0;
         ghostReplay.trailHistory = [];
         if (ghostReplay.shotIdx >= ghostReplay.shots.length) {
-          hideGhostMeshes();
+          // Dejar un arito azul difuminado en el punto donde cayó el golpe del retador
+          const lastPt = shot[shot.length - 1];
+          if (ghostLandingRing && lastPt) {
+            ghostLandingRing.position.set(lastPt[0] / 10, (lastPt[1] / 10) + 0.04, lastPt[2] / 10);
+            ghostLandingRing.visible = true;
+          }
+          const doneMsg = ghostReplay.onDoneMsg;
+          hideGhostMeshes(true);
+          if (doneMsg) showCallout(doneMsg, 1500);
         }
       }
     }
@@ -5118,8 +5261,13 @@
     if (activeChallenge) {
       const hData = getActiveChallengeHoleData(meta.num);
       if (hData) {
-        showCallout(`⚔️ Reto vs ${activeChallenge.name} · Hoyo ${meta.num} (Rival: ${hData.s})`, 2200);
-        setTimeout(() => startGhostReplayForHole(meta.num, 0), 900);
+        showCallout(`⚔️ Reto vs ${activeChallenge.name} · Hoyo ${meta.num} (Rival: ${hData.s})`, 1900);
+        // Mostrar el golpe #1 del retador ANTES de que tú pegues tu primer golpe!
+        setTimeout(() => {
+          if (activeChallenge && holeStrokes === 0 && !ball.moving) {
+            previewChallengerShotBeforeTurn(meta.num, 0);
+          }
+        }, 1250);
       }
     }
     if (fireDriveReady) {
@@ -5458,12 +5606,7 @@
     strokesNumEl.textContent = String(holeStrokes);
     if (btnTop5) btnTop5.classList.add('hidden');
     hintEl.classList.add('hidden');
-
-    // En Modo Reto, reproducir en sombra difuminada el golpe correspondiente del retador
-    if (activeChallenge) {
-      const metaNow = EL_MOLINO_3D_HOLES[currentHoleIdx];
-      startGhostReplayForHole(metaNow.num, holeStrokes - 1);
-    }
+    hideGhostMeshes(false);
   }
 
   function hideAimPreview() {
@@ -6063,6 +6206,12 @@
         ballOnFire = false;
         finishCurrentShotSample();
         startShotCameraPan(false);
+        if (activeChallenge) {
+          const metaNext = EL_MOLINO_3D_HOLES[currentHoleIdx];
+          setTimeout(() => {
+            if (activeChallenge && !ball.moving) previewChallengerShotBeforeTurn(metaNext.num, holeStrokes);
+          }, 950);
+        }
 
         if (isOnGreen()) {
           setSelectedClub('putter');
@@ -6156,6 +6305,8 @@
       me.updatedAt = Date.now();
       saveRecords(recs);
     }
+    // Guardar y sincronizar el score en la nube global para que todos los usuarios vean quién ha jugado y su score!
+    pushMyScoreToGlobal(me);
 
     spawn3DParticles(cupPos.x, cupPos.y + 0.2, cupPos.z, 0xfde047, 22);
     renderHoleUI();
@@ -6507,6 +6658,7 @@
         renderChallengeBanner();
       }
       startLoop();
+      fetchGlobalRecords(true);
     }, 40);
   }
 
@@ -6669,12 +6821,14 @@
   btnRanking.addEventListener('click', () => {
     renderRankingModal();
     window.GolfApp.openModal('cafe-ranking-modal');
+    fetchGlobalRecords(true);
   });
 
   if (btnTop5) {
     btnTop5.addEventListener('click', () => {
       renderRankingModal();
       window.GolfApp.openModal('cafe-ranking-modal');
+      fetchGlobalRecords(true);
     });
   }
 
