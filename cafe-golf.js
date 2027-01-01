@@ -6814,9 +6814,10 @@
         }
         if (Math.abs(ball.vy) > 0.045 && tile.type !== 'S') {
           const isBosqueFirm = currentCourseId === 'bosque';
-          ball.vy = -ball.vy * (tile.type === 'P' ? (isBosqueFirm ? 0.36 : 0.28) : (isBosqueFirm ? 0.56 : 0.40));
+          // En El Bosque: bota mucho en fairway, pero en los GREENS ('P') es suave y NO bota tanto!
+          ball.vy = -ball.vy * (tile.type === 'P' ? (isBosqueFirm ? 0.16 : 0.28) : (isBosqueFirm ? 0.56 : 0.40));
           const bounceDrag = tile.type === 'P'
-            ? (isBosqueFirm ? 0.76 : 0.60)
+            ? (isBosqueFirm ? 0.48 : 0.60)
             : (isBosqueFirm ? 0.93 : 0.78);
           ball.vx *= bounceDrag;
           ball.vz *= bounceDrag;
@@ -6828,9 +6829,10 @@
             ball.vz *= 0.25;
             spawn3DParticles(ball.x, ball.y, ball.z, 0xf4df8c, 8);
           } else if (tile.type === 'P') {
-            // Al caer en el green frena suavemente (backspin / mordida en el green)
-            ball.vx *= 0.65;
-            ball.vz *= 0.65;
+            // Al caer en el green frena suavemente (más receptivo en El Bosque para que no se pase del green!)
+            const greenBite = currentCourseId === 'bosque' ? 0.50 : 0.65;
+            ball.vx *= greenBite;
+            ball.vz *= greenBite;
           }
         }
       }
@@ -6883,7 +6885,7 @@
       else if (onEdgeRough) fric = 0.79; // Pasto largo de la orilla detiene la bola antes de salirse del campo!
       else if (tile.type === 'R') fric = isBosqueFast ? 0.925 : 0.89;
       else if (tile.type === 'E') fric = isBosqueFast ? 0.962 : 0.945;
-      else if (tile.type === 'P') fric = isBosqueFast ? 0.936 : 0.922;
+      else if (tile.type === 'P') fric = isBosqueFast ? 0.916 : 0.922;
       const fricDt = Math.pow(fric, dt);
       ball.vx *= fricDt;
       ball.vz *= fricDt;
@@ -7372,8 +7374,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v105';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v105';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v106';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v106';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7403,12 +7405,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=105',
-      './chips.js?v=105',
-      './skins.js?v=105',
-      './club-steal.js?v=105',
-      './el-bosque-holes.js?v=105',
-      './cafe-golf.js?v=105',
+      './app.js?v=106',
+      './chips.js?v=106',
+      './skins.js?v=106',
+      './club-steal.js?v=106',
+      './el-bosque-holes.js?v=106',
+      './cafe-golf.js?v=106',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
