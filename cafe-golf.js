@@ -472,9 +472,489 @@
   const winSpotlight = document.getElementById('cafe-win-spotlight');
   const winGrid = document.getElementById('cafe-win-grid');
   const btnWa = document.getElementById('cafe-btn-wa');
+  const btnWinChallenge = document.getElementById('cafe-btn-win-challenge');
   const btnReplay = document.getElementById('cafe-btn-replay');
   const btnNewCourse = document.getElementById('cafe-btn-new-course');
   const btnBackMenu = document.getElementById('cafe-btn-back-menu');
+
+  const btnChallenge = document.getElementById('cafe-btn-challenge');
+  const challengeBanner = document.getElementById('cafe-challenge-banner');
+  const chVsEl = document.getElementById('cafe-ch-vs');
+  const chScoreEl = document.getElementById('cafe-ch-score');
+  const btnGhostReplay = document.getElementById('cafe-btn-ghost-replay');
+  const chSummaryEl = document.getElementById('cafe-ch-summary');
+  const chPhoneInput = document.getElementById('cafe-ch-phone');
+  const btnSendChallengeWa = document.getElementById('cafe-btn-send-challenge-wa');
+  const btnCopyChallenge = document.getElementById('cafe-btn-copy-challenge');
+  const chResSpotlight = document.getElementById('cafe-ch-res-spotlight');
+  const chResTable = document.getElementById('cafe-ch-res-table');
+  const btnChSendBoth = document.getElementById('cafe-btn-ch-send-both');
+  const btnChRevenge = document.getElementById('cafe-btn-ch-revenge');
+  const chHistoryEl = document.getElementById('cafe-ch-history');
+
+  // ==================== ⚔️ MODO RETO 1v1 WHATSAPP + SOMBRA DIFUMINADA + SEGUIMIENTO ====================
+  const CH_PHONE_KEY = 'golf_reyes_molino_challenge_phone_v1';
+  const SENT_CHALLENGES_KEY = 'golf_reyes_molino_sent_challenges_v1';
+
+  function getCurrentUserName() {
+    return (window.GolfApp && window.GolfApp.getUserName ? window.GolfApp.getUserName() : '') || 'Jugador';
+  }
+
+  function loadSentChallenges() {
+    try {
+      const raw = localStorage.getItem(SENT_CHALLENGES_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveSentChallenges(list) {
+    try {
+      localStorage.setItem(SENT_CHALLENGES_KEY, JSON.stringify(list.slice(0, 15)));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function renderSentChallengesHistory() {
+    if (!chHistoryEl) return;
+    const list = loadSentChallenges();
+    if (list.length === 0) {
+      chHistoryEl.innerHTML = '';
+      return;
+    }
+    const items = list.slice(0, 5).map((item) => {
+      const statusBadge = item.done
+        ? `<span style="color:#059669;font-weight:800;">${window.GolfApp.escapeHtml(item.resultSummary || '✅ Completado')}</span>`
+        : '<span style="color:#d97706;font-weight:800;">⏳ Esperando rival</span>';
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:11.5px;margin-top:4px;">
+        <span><strong>${item.holesCount} hoyo${item.holesCount === 1 ? '' : 's'}</strong> (${item.myTotal} golpes)</span>
+        ${statusBadge}
+      </div>`;
+    }).join('');
+    chHistoryEl.innerHTML = `<div style="font-size:11.5px;font-weight:800;color:#0f172a;margin-bottom:2px;">📊 Seguimiento de tus retos enviados:</div>${items}`;
+  }
+  const recordedHoles = {}; // { [holeNum]: { h, s, t: [ [ [x10,y10,z10], ... ] ] } }
+  let currentHoleShotLog = [];
+  let currentShotSamples = null;
+  let shotSampleTick = 0;
+  let activeChallenge = null; // { name, phone, holes: [{h,s,t}], idx, myScores: {}, wins, losses, ties }
+  let pendingChallengeFromUrl = null;
+  let ghostBallMesh = null;
+  let ghostHaloMesh = null;
+  let ghostTrailMeshes = [];
+  let ghostReplay = { active: false, shots: [], shotIdx: 0, ptIdx: 0, ptT: 0, speed: 0.24, trailHistory: [] };
+
+  function toBase64Url(str) {
+    const b64 = btoa(unescape(encodeURIComponent(str)));
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function fromBase64Url(str) {
+    let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    return decodeURIComponent(escape(atob(b64)));
+  }
+
+  function decimateShotPoints(pts, maxPts) {
+    if (!pts || pts.length === 0) return [];
+    if (pts.length <= maxPts) return pts;
+    const out = [];
+    for (let i = 0; i < maxPts; i++) {
+      const idx = Math.round((i / (maxPts - 1)) * (pts.length - 1));
+      out.push(pts[idx]);
+    }
+    return out;
+  }
+
+  function finishCurrentShotSample() {
+    if (!currentShotSamples) return;
+    currentShotSamples.push([Math.round(ball.x * 10), Math.round(ball.y * 10), Math.round(ball.z * 10)]);
+    currentHoleShotLog.push(decimateShotPoints(currentShotSamples, 9));
+    currentShotSamples = null;
+  }
+
+  function ensureGhostMeshes() {
+    if (!scene || ghostBallMesh) return;
+    const gBallMat = new THREE.MeshBasicMaterial({
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: 0.36,
+      depthWrite: false
+    });
+    ghostBallMesh = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), gBallMat);
+    ghostBallMesh.visible = false;
+    scene.add(ghostBallMesh);
+
+    const gHaloMat = new THREE.MeshBasicMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false
+    });
+    ghostHaloMesh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), gHaloMat);
+    ghostHaloMesh.visible = false;
+    scene.add(ghostHaloMesh);
+
+    ghostTrailMeshes = [];
+    const trailGeo = new THREE.SphereGeometry(0.13, 8, 8);
+    for (let i = 0; i < 14; i++) {
+      const frac = 1 - i / 14;
+      const tm = new THREE.Mesh(
+        trailGeo,
+        new THREE.MeshBasicMaterial({
+          color: 0xbae6fd,
+          transparent: true,
+          opacity: 0.22 * frac,
+          depthWrite: false
+        })
+      );
+      tm.scale.setScalar(0.45 + 0.55 * frac);
+      tm.visible = false;
+      scene.add(tm);
+      ghostTrailMeshes.push(tm);
+    }
+  }
+
+  function hideGhostMeshes() {
+    ghostReplay.active = false;
+    if (ghostBallMesh) ghostBallMesh.visible = false;
+    if (ghostHaloMesh) ghostHaloMesh.visible = false;
+    for (const tm of ghostTrailMeshes) tm.visible = false;
+  }
+
+  function getActiveChallengeHoleData(holeNum) {
+    if (!activeChallenge || !activeChallenge.holes) return null;
+    return activeChallenge.holes.find((h) => h.h === holeNum) || null;
+  }
+
+  function startGhostReplayForHole(holeNum, onlyShotIdx = -1) {
+    const hData = getActiveChallengeHoleData(holeNum);
+    if (!hData || !hData.t || hData.t.length === 0) {
+      hideGhostMeshes();
+      return;
+    }
+    ensureGhostMeshes();
+    let shotsToPlay = [];
+    if (onlyShotIdx >= 0 && hData.t[onlyShotIdx]) {
+      shotsToPlay = [hData.t[onlyShotIdx]];
+    } else if (onlyShotIdx >= 0) {
+      return;
+    } else {
+      shotsToPlay = hData.t.filter((s) => s && s.length >= 2);
+    }
+    if (shotsToPlay.length === 0) {
+      hideGhostMeshes();
+      return;
+    }
+    ghostReplay = {
+      active: true,
+      shots: shotsToPlay,
+      shotIdx: 0,
+      ptIdx: 0,
+      ptT: 0,
+      speed: 0.22,
+      trailHistory: []
+    };
+  }
+
+  function updateGhostReplay3D() {
+    if (!ghostReplay.active || !ghostBallMesh) return;
+    const shot = ghostReplay.shots[ghostReplay.shotIdx];
+    if (!shot || shot.length < 2) {
+      hideGhostMeshes();
+      return;
+    }
+    const pA = shot[ghostReplay.ptIdx];
+    const pB = shot[Math.min(shot.length - 1, ghostReplay.ptIdx + 1)];
+    const t = ghostReplay.ptT;
+    const gx = (pA[0] + (pB[0] - pA[0]) * t) / 10;
+    const gy = (pA[1] + (pB[1] - pA[1]) * t) / 10;
+    const gz = (pA[2] + (pB[2] - pA[2]) * t) / 10;
+
+    ghostBallMesh.visible = true;
+    ghostHaloMesh.visible = true;
+    ghostBallMesh.position.set(gx, gy, gz);
+    ghostHaloMesh.position.set(gx, gy, gz);
+    ghostHaloMesh.scale.setScalar(1 + Math.sin(clockTime * 7) * 0.12);
+
+    ghostReplay.trailHistory.unshift({ x: gx, y: gy, z: gz });
+    if (ghostReplay.trailHistory.length > ghostTrailMeshes.length * 2) {
+      ghostReplay.trailHistory.pop();
+    }
+    for (let i = 0; i < ghostTrailMeshes.length; i++) {
+      const hist = ghostReplay.trailHistory[i * 2];
+      if (hist) {
+        ghostTrailMeshes[i].visible = true;
+        ghostTrailMeshes[i].position.set(hist.x, hist.y, hist.z);
+      } else {
+        ghostTrailMeshes[i].visible = false;
+      }
+    }
+
+    ghostReplay.ptT += ghostReplay.speed;
+    if (ghostReplay.ptT >= 1) {
+      ghostReplay.ptT = 0;
+      ghostReplay.ptIdx++;
+      if (ghostReplay.ptIdx >= shot.length - 1) {
+        ghostReplay.shotIdx++;
+        ghostReplay.ptIdx = 0;
+        ghostReplay.trailHistory = [];
+        if (ghostReplay.shotIdx >= ghostReplay.shots.length) {
+          hideGhostMeshes();
+        }
+      }
+    }
+  }
+
+  function renderChallengeBanner() {
+    if (!challengeBanner) return;
+    if (!activeChallenge) {
+      challengeBanner.classList.add('hidden');
+      return;
+    }
+    const meta = EL_MOLINO_3D_HOLES[currentHoleIdx];
+    const hData = getActiveChallengeHoleData(meta.num);
+    challengeBanner.classList.remove('hidden');
+    chVsEl.textContent = `⚔️ RETO vs ${activeChallenge.name}`;
+    const rivalHoleStr = hData ? `Rival en H${meta.num}: ${hData.s} golpe${hData.s === 1 ? '' : 's'}` : `Hoyo ${meta.num}`;
+    chScoreEl.textContent = `Tú ${activeChallenge.wins} - ${activeChallenge.losses} ${activeChallenge.name} · ${rivalHoleStr}`;
+  }
+
+  function buildChallengePayloadUrl() {
+    const holeList = Object.values(recordedHoles).sort((a, b) => a.h - b.h);
+    if (holeList.length === 0) return null;
+    const maxPtsPerShot = holeList.length > 9 ? 6 : 9;
+    const compactHoles = holeList.map((hd) => ({
+      h: hd.h,
+      s: hd.s,
+      t: (hd.t || []).slice(0, 8).map((shot) => decimateShotPoints(shot, maxPtsPerShot))
+    }));
+    const rawPhone = (chPhoneInput && chPhoneInput.value ? chPhoneInput.value : localStorage.getItem(CH_PHONE_KEY) || '').replace(/\D/g, '');
+    if (rawPhone) {
+      try { localStorage.setItem(CH_PHONE_KEY, rawPhone); } catch {}
+    }
+    const cid = 'c' + Date.now().toString(36);
+    const payload = {
+      id: cid,
+      n: getCurrentUserName(),
+      p: rawPhone.slice(-12),
+      h: compactHoles
+    };
+    const totalStrokes = holeList.reduce((acc, item) => acc + item.s, 0);
+    const sent = loadSentChallenges();
+    sent.unshift({
+      id: cid,
+      createdAt: Date.now(),
+      holesCount: holeList.length,
+      myTotal: totalStrokes,
+      done: false,
+      resultSummary: ''
+    });
+    saveSentChallenges(sent);
+    renderSentChallengesHistory();
+
+    const encoded = toBase64Url(JSON.stringify(payload));
+    const base = window.location.href.split('?')[0].split('#')[0];
+    return `${base}?v=86&reto=${encoded}`;
+  }
+
+  function buildChallengeInviteText(url) {
+    const holeList = Object.values(recordedHoles).sort((a, b) => a.h - b.h);
+    const totalStrokes = holeList.reduce((acc, item) => acc + item.s, 0);
+    const holeNums = holeList.map((item) => item.h).join(', ');
+    return [
+      `⚔️ *¡TE RETO EN GOLF REYES DEL MOLINO · CAFÉ GOLF 3D!* ⛳`,
+      `*${getCurrentUserName()}* te comparte la app y te reta 1 vs 1:`,
+      `🏌️ Hoyos: *${holeNums}* (${holeList.length} hoyo${holeList.length === 1 ? '' : 's'})`,
+      `🎯 Mi score: *${totalStrokes} golpes*`,
+      `👻 Verás la repetición en sombra difuminada de mis golpes mientras juegas. ¡Al final nos llega el ganador oficial a los dos!`,
+      '',
+      '📲 Abre la app y acepta mi reto aquí:',
+      url
+    ].join('\n');
+  }
+
+  function openChallengeShareModal() {
+    if (!chSummaryEl) return;
+    const holeList = Object.values(recordedHoles).sort((a, b) => a.h - b.h);
+    if (chPhoneInput) {
+      try { chPhoneInput.value = localStorage.getItem(CH_PHONE_KEY) || ''; } catch {}
+    }
+    if (holeList.length === 0) {
+      chSummaryEl.innerHTML = '⚠️ <strong>Aún no completas ningún hoyo.</strong><br/>Termina al menos 1 hoyo en Café Golf para grabar tus golpes y poder retar a un amigo por WhatsApp.';
+      if (btnSendChallengeWa) btnSendChallengeWa.disabled = true;
+      if (btnCopyChallenge) btnCopyChallenge.disabled = true;
+    } else {
+      const totalStrokes = holeList.reduce((acc, item) => acc + item.s, 0);
+      const holeNums = holeList.map((item) => `H${item.h} (${item.s})`).join(' · ');
+      chSummaryEl.innerHTML = `✅ <strong>${holeList.length} hoyo${holeList.length === 1 ? '' : 's'} grabado${holeList.length === 1 ? '' : 's'}</strong> · Total: <strong>${totalStrokes} golpes</strong><br/><span style="font-size:11.5px;color:#475569;">${holeNums}</span>`;
+      if (btnSendChallengeWa) btnSendChallengeWa.disabled = false;
+      if (btnCopyChallenge) btnCopyChallenge.disabled = false;
+    }
+    renderSentChallengesHistory();
+    window.GolfApp.openModal('cafe-challenge-modal');
+  }
+
+  function buildFinalChallengeResultText() {
+    if (!activeChallenge) return '';
+    const myName = getCurrentUserName();
+    const rival = activeChallenge.name;
+    let myTotal = 0;
+    let rivalTotal = 0;
+    const lines = [];
+    for (const h of activeChallenge.holes) {
+      const ms = activeChallenge.myScores[h.h];
+      const rs = h.s;
+      if (typeof ms === 'number') {
+        myTotal += ms;
+        rivalTotal += rs;
+        const badge = ms < rs ? `✅ Ganó ${myName}` : ms > rs ? `❌ Ganó ${rival}` : '🤝 Empate';
+        lines.push(`• Hoyo ${h.h}: ${myName} *${ms}* vs ${rival} *${rs}* (${badge})`);
+      }
+    }
+    const winnerLine =
+      myTotal < rivalTotal
+        ? `🏆 *GANADOR DEL RETO: ${myName.toUpperCase()}!* (${myTotal} vs ${rivalTotal})`
+        : myTotal > rivalTotal
+          ? `🏆 *GANADOR DEL RETO: ${rival.toUpperCase()}!* (${rivalTotal} vs ${myTotal})`
+          : `🤝 *¡EMPATE OFICIAL!* (${myTotal} vs ${rivalTotal})`;
+
+    const resPayload = {
+      id: activeChallenge.id || '',
+      c: rival,
+      o: myName,
+      ct: rivalTotal,
+      ot: myTotal,
+      cw: activeChallenge.losses,
+      ow: activeChallenge.wins,
+      ti: activeChallenge.ties,
+      r: activeChallenge.holes.map((h) => [h.h, activeChallenge.myScores[h.h] || 0, h.s])
+    };
+    const base = window.location.href.split('?')[0].split('#')[0];
+    const resultLink = `${base}?v=86&reto_res=${toBase64Url(JSON.stringify(resPayload))}`;
+
+    return [
+      '⛳ *RESULTADO FINAL · RETO CAFÉ GOLF EL MOLINO*',
+      winnerLine,
+      `📊 Hoyos ganados: ${myName} *${activeChallenge.wins}* · ${rival} *${activeChallenge.losses}* · Empates *${activeChallenge.ties}*`,
+      '',
+      ...lines,
+      '',
+      '📲 Abre para ver el resultado oficial en tu app Golf Reyes del Molino:',
+      resultLink
+    ].join('\n');
+  }
+
+  function openChallengeResultModal() {
+    if (!activeChallenge || !chResSpotlight || !chResTable) return;
+    const myName = getCurrentUserName();
+    const rival = activeChallenge.name;
+    let myTotal = 0;
+    let rivalTotal = 0;
+
+    const rowsHtml = [
+      `<div class="cafe-ch-res-row header"><span>Hoyo</span><span>${window.GolfApp.escapeHtml(myName)}</span><span>${window.GolfApp.escapeHtml(rival)}</span><span>Resultado</span></div>`
+    ];
+
+    for (const h of activeChallenge.holes) {
+      const ms = activeChallenge.myScores[h.h];
+      const rs = h.s;
+      if (typeof ms === 'number') {
+        myTotal += ms;
+        rivalTotal += rs;
+        const cls = ms < rs ? 'win' : ms > rs ? 'loss' : '';
+        const resLabel = ms < rs ? '🏆 Ganaste' : ms > rs ? '😤 Perdiste' : '🤝 Empate';
+        rowsHtml.push(`<div class="cafe-ch-res-row ${cls}"><span>Hoyo ${h.h}</span><span>${ms} golpes</span><span>${rs} golpes</span><span>${resLabel}</span></div>`);
+      }
+    }
+
+    const titleBadge =
+      myTotal < rivalTotal
+        ? '🏆 ¡GANASTE EL RETO!'
+        : myTotal > rivalTotal
+          ? `😤 GANÓ ${rival.toUpperCase()}`
+          : '🤝 ¡EMPATE EN EL RETO!';
+
+    chResSpotlight.innerHTML = `
+      <span class="winner-spotlight-badge">⚔️ RETO 1 VS 1 · EL MOLINO</span>
+      <div class="winner-spotlight-name">${window.GolfApp.escapeHtml(titleBadge)}</div>
+      <div class="winner-spotlight-stats">${window.GolfApp.escapeHtml(myName)}: ${myTotal} golpes (${activeChallenge.wins} hoyos) vs ${window.GolfApp.escapeHtml(rival)}: ${rivalTotal} golpes (${activeChallenge.losses} hoyos)</div>
+    `;
+    chResTable.innerHTML = rowsHtml.join('');
+    window.GolfApp.openModal('cafe-challenge-result-modal');
+  }
+
+  function parseIncomingChallengeFromUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const resParam = params.get('reto_res');
+      if (resParam) {
+        const res = JSON.parse(fromBase64Url(resParam));
+        if (res && res.c && res.o && Array.isArray(res.r)) {
+          // Actualizar el seguimiento del reto en localStorage del retador
+          const sent = loadSentChallenges();
+          const idx = sent.findIndex((s) => s.id === res.id);
+          const summary = res.ct < res.ot
+            ? `🏆 Ganaste (${res.ct} vs ${res.ot})`
+            : res.ct > res.ot
+              ? `😤 Ganó ${res.o} (${res.ot} vs ${res.ct})`
+              : `🤝 Empate (${res.ct} vs ${res.ot})`;
+          if (idx >= 0) {
+            sent[idx].done = true;
+            sent[idx].resultSummary = summary;
+            saveSentChallenges(sent);
+          }
+          // Mostrar modal oficial con el resultado final que regresó el rival
+          setTimeout(() => {
+            if (!chResSpotlight || !chResTable) return;
+            const winnerTitle = res.ct < res.ot
+              ? `🏆 ¡GANÓ ${res.c.toUpperCase()}!`
+              : res.ct > res.ot
+                ? `🏆 ¡GANÓ ${res.o.toUpperCase()}!`
+                : '🤝 ¡EMPATE OFICIAL!';
+            chResSpotlight.innerHTML = `
+              <span class="winner-spotlight-badge">⚔️ SEGUIMIENTO DE RETO · RESULTADO FINAL</span>
+              <div class="winner-spotlight-name">${window.GolfApp.escapeHtml(winnerTitle)}</div>
+              <div class="winner-spotlight-stats">${window.GolfApp.escapeHtml(res.c)}: ${res.ct} golpes vs ${window.GolfApp.escapeHtml(res.o)}: ${res.ot} golpes</div>
+            `;
+            const rows = [
+              `<div class="cafe-ch-res-row header"><span>Hoyo</span><span>${window.GolfApp.escapeHtml(res.o)}</span><span>${window.GolfApp.escapeHtml(res.c)}</span><span>Resultado</span></div>`
+            ];
+            for (const [hNum, oSc, cSc] of res.r) {
+              const cls = cSc < oSc ? 'win' : cSc > oSc ? 'loss' : '';
+              const badge = cSc < oSc ? `✅ ${res.c}` : cSc > oSc ? `✅ ${res.o}` : '🤝 Empate';
+              rows.push(`<div class="cafe-ch-res-row ${cls}"><span>Hoyo ${hNum}</span><span>${oSc}</span><span>${cSc}</span><span>${window.GolfApp.escapeHtml(badge)}</span></div>`);
+            }
+            chResTable.innerHTML = rows.join('');
+            window.GolfApp.openModal('cafe-challenge-result-modal');
+          }, 450);
+          return;
+        }
+      }
+
+      const retoParam = params.get('reto');
+      if (!retoParam) return;
+      const decoded = JSON.parse(fromBase64Url(retoParam));
+      if (!decoded || !decoded.n || !Array.isArray(decoded.h) || decoded.h.length === 0) return;
+      pendingChallengeFromUrl = {
+        id: String(decoded.id || ''),
+        name: String(decoded.n).slice(0, 32),
+        phone: String(decoded.p || '').replace(/\D/g, ''),
+        holes: decoded.h,
+        idx: 0,
+        myScores: {},
+        wins: 0,
+        losses: 0,
+        ties: 0
+      };
+    } catch {
+      // ignore invalid challenge param
+    }
+  }
+  parseIncomingChallengeFromUrl();
 
   // ==================== RÉCORDS Y RANKING ====================
   function loadRecords() {
@@ -4360,6 +4840,10 @@
     generateWind(meta);
     holeStrokes = 0;
     ballOnFire = false;
+    currentHoleShotLog = [];
+    currentShotSamples = null;
+    shotSampleTick = 0;
+    hideGhostMeshes();
 
     ball = {
       x: teePos.x,
@@ -4379,6 +4863,14 @@
     startShotCameraPan(true);
     updateCameraTransform();
     renderHoleUI();
+    renderChallengeBanner();
+    if (activeChallenge) {
+      const hData = getActiveChallengeHoleData(meta.num);
+      if (hData) {
+        showCallout(`⚔️ Reto vs ${activeChallenge.name} · Hoyo ${meta.num} (Rival: ${hData.s})`, 2200);
+        setTimeout(() => startGhostReplayForHole(meta.num, 0), 900);
+      }
+    }
     if (fireDriveReady) {
       showCallout('🔥 ¡RACHA ACTIVA! +10% potencia en tu salida con Driver', 2100);
     }
@@ -4678,10 +5170,20 @@
     ball.moving = true;
     spectatorsClapUntil = clockTime + 4.8;
 
+    // Grabar trayectoria real de este golpe para poder retar por WhatsApp
+    currentShotSamples = [[Math.round(ball.x * 10), Math.round(ball.y * 10), Math.round(ball.z * 10)]];
+    shotSampleTick = 0;
+
     holeStrokes++;
     strokesNumEl.textContent = String(holeStrokes);
     if (btnTop5) btnTop5.classList.add('hidden');
     hintEl.classList.add('hidden');
+
+    // En Modo Reto, reproducir en sombra difuminada el golpe correspondiente del retador
+    if (activeChallenge) {
+      const metaNow = EL_MOLINO_3D_HOLES[currentHoleIdx];
+      startGhostReplayForHole(metaNow.num, holeStrokes - 1);
+    }
   }
 
   function hideAimPreview() {
@@ -5009,7 +5511,18 @@
       }
     }
 
+    // Actualizar repetición en sombra difuminada del retador (no interfiere con la bola real)
+    updateGhostReplay3D();
+
     if (!ball.moving) return;
+
+    // Muestrear la trayectoria del tiro actual cada 5 cuadros para el reto por WhatsApp
+    if (currentShotSamples) {
+      shotSampleTick++;
+      if (shotSampleTick % 5 === 0) {
+        currentShotSamples.push([Math.round(ball.x * 10), Math.round(ball.y * 10), Math.round(ball.z * 10)]);
+      }
+    }
 
     // Cámara ligeramente lenta y fluida (dt = 0.65) para disfrutar vuelo y rodado sin sentirse demasiado lento
     const dt = 0.65;
@@ -5090,6 +5603,7 @@
         ball.inAir = false;
         ball.moving = false;
         ballOnFire = false;
+        finishCurrentShotSample();
         startShotCameraPan(false);
         spawn3DParticles(ball.x, ball.y + 0.12, ball.z, 0xe6ccb2, 10);
         if (isOnGreen()) {
@@ -5248,6 +5762,7 @@
         ball.vz = 0;
         ball.moving = false;
         ballOnFire = false;
+        finishCurrentShotSample();
         startShotCameraPan(false);
 
         if (isOnGreen()) {
@@ -5297,6 +5812,7 @@
     ball.moving = false;
     ball.inAir = false;
     ballOnFire = false;
+    finishCurrentShotSample();
     strokesNumEl.textContent = String(holeStrokes);
     updateBallVisuals();
     startShotCameraPan(false);
@@ -5321,7 +5837,15 @@
     ball.vx = 0; ball.vy = 0; ball.vz = 0;
     ball.moving = false;
     ball.inAir = false;
+    finishCurrentShotSample();
     updateBallVisuals();
+
+    // Guardar jugada grabada de este hoyo para poder retar por WhatsApp
+    recordedHoles[meta.num] = {
+      h: meta.num,
+      s: holeStrokes,
+      t: currentHoleShotLog.slice()
+    };
 
     currentRoundScores[currentHoleIdx] = holeStrokes;
     const recs = loadRecords();
@@ -5369,6 +5893,37 @@
     else if (diff === 1) label = 'Bogey (+1)';
     if (isNewRecord) label += ' · ¡RÉCORD!';
     if (streakMsg) label += streakMsg;
+
+    if (activeChallenge) {
+      const hData = getActiveChallengeHoleData(meta.num);
+      if (hData) {
+        activeChallenge.myScores[meta.num] = holeStrokes;
+        let chResultMsg = '';
+        if (holeStrokes < hData.s) {
+          activeChallenge.wins++;
+          chResultMsg = `🏆 ¡GANASTE EL HOYO! (Tú ${holeStrokes} vs ${activeChallenge.name} ${hData.s})`;
+        } else if (holeStrokes > hData.s) {
+          activeChallenge.losses++;
+          chResultMsg = `😤 ${activeChallenge.name} te ganó el hoyo (Tú ${holeStrokes} vs ${hData.s})`;
+        } else {
+          activeChallenge.ties++;
+          chResultMsg = `🤝 ¡HOYO EMPATADO! (Ambos: ${holeStrokes})`;
+        }
+        renderChallengeBanner();
+        showCallout(chResultMsg, 2400);
+
+        setTimeout(() => {
+          activeChallenge.idx++;
+          if (activeChallenge.idx < activeChallenge.holes.length) {
+            const nextH = activeChallenge.holes[activeChallenge.idx].h;
+            loadHole(nextH - 1);
+          } else {
+            openChallengeResultModal();
+          }
+        }, 2100);
+        return;
+      }
+    }
 
     showCallout(label, streakMsg ? 2000 : 1500);
 
@@ -5633,18 +6188,100 @@
   window.addEventListener('resize', resize3D);
 
   // ==================== BOTONES UI ====================
+  function launchCafeScreen(startHoleIdx = 0) {
+    window.GolfApp.showScreen('cafe');
+    setTimeout(() => {
+      initThree();
+      resize3D();
+      if (pendingChallengeFromUrl) {
+        activeChallenge = pendingChallengeFromUrl;
+        pendingChallengeFromUrl = null;
+        const firstHole = activeChallenge.holes[0].h;
+        loadHole(firstHole - 1);
+      } else if (!courseGroup) {
+        loadHole(startHoleIdx);
+      } else {
+        renderHoleUI();
+        renderChallengeBanner();
+      }
+      startLoop();
+    }, 40);
+  }
+
   if (btnOpenCafe) {
     btnOpenCafe.addEventListener('click', () => {
       const reg = window.GolfApp.validateUserRegistration();
       if (!reg) return;
-      window.GolfApp.showScreen('cafe');
-      setTimeout(() => {
-        initThree();
-        resize3D();
-        if (!courseGroup) loadHole(0);
-        else renderHoleUI();
-        startLoop();
-      }, 40);
+      launchCafeScreen(0);
+    });
+  }
+
+  // Si alguien abre un link de RETO (?reto=...) y ya está registrado, abrir directo el reto en Café Golf!
+  if (pendingChallengeFromUrl) {
+    setTimeout(() => {
+      const nameNow = window.GolfApp && window.GolfApp.getUserName ? window.GolfApp.getUserName() : '';
+      if (nameNow && nameNow.trim()) {
+        launchCafeScreen(pendingChallengeFromUrl.holes[0].h - 1);
+      } else if (window.GolfApp && window.GolfApp.showToast) {
+        window.GolfApp.showToast(`⚔️ ¡${pendingChallengeFromUrl.name} te retó! Regístrate y toca Café Golf para aceptar.`);
+      }
+    }, 350);
+  }
+
+  if (btnChallenge) {
+    btnChallenge.addEventListener('click', openChallengeShareModal);
+  }
+  if (btnWinChallenge) {
+    btnWinChallenge.addEventListener('click', () => {
+      window.GolfApp.closeModal('cafe-win-modal');
+      openChallengeShareModal();
+    });
+  }
+  if (btnGhostReplay) {
+    btnGhostReplay.addEventListener('click', () => {
+      if (!activeChallenge) return;
+      const metaNow = EL_MOLINO_3D_HOLES[currentHoleIdx];
+      startGhostReplayForHole(metaNow.num, -1);
+      window.GolfApp.showToast(`👻 Repitiendo jugada de ${activeChallenge.name}...`);
+    });
+  }
+  if (btnSendChallengeWa) {
+    btnSendChallengeWa.addEventListener('click', () => {
+      const url = buildChallengePayloadUrl();
+      if (!url) return;
+      const text = buildChallengeInviteText(url);
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    });
+  }
+  if (btnCopyChallenge) {
+    btnCopyChallenge.addEventListener('click', async () => {
+      const url = buildChallengePayloadUrl();
+      if (!url) return;
+      const text = buildChallengeInviteText(url);
+      try {
+        await navigator.clipboard.writeText(text);
+        window.GolfApp.showToast('📋 Link del reto copiado');
+      } catch {
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      }
+    });
+  }
+  if (btnChSendBoth) {
+    btnChSendBoth.addEventListener('click', () => {
+      if (!activeChallenge) return;
+      const text = buildFinalChallengeResultText();
+      const rawPhone = activeChallenge.phone || '';
+      const waPhone = rawPhone.length === 10 ? `52${rawPhone}` : rawPhone;
+      const waUrl = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, '_blank', 'noopener');
+    });
+  }
+  if (btnChRevenge) {
+    btnChRevenge.addEventListener('click', () => {
+      window.GolfApp.closeModal('cafe-challenge-result-modal');
+      openChallengeShareModal();
     });
   }
 

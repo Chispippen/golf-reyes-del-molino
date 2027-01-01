@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=7" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=7" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=7" />
-  <link rel="stylesheet" href="./styles.css?v=84" />
+  <link rel="stylesheet" href="./styles.css?v=86" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
@@ -852,10 +852,24 @@
         </div>
       </div>
 
-      <!-- Controles de Zoom + Reiniciar + Cámara/Tiro + Top 5 Récords (Hoyo 1 antes de salir) -->
+      <!-- Banner activo en Modo Reto 1v1 -->
+      <div id="cafe-challenge-banner" class="cafe3d-challenge-banner hidden">
+        <div class="cafe3d-ch-info">
+          <strong id="cafe-ch-vs">⚔️ RETO vs —</strong>
+          <small id="cafe-ch-score">Tú 0 - 0 Rival · Hoyo: —</small>
+        </div>
+        <button type="button" id="cafe-btn-ghost-replay" class="cafe3d-ghost-btn" title="Ver repetición sombra del retador">
+          👻 Ver jugada
+        </button>
+      </div>
+
+      <!-- Controles de Zoom + Reiniciar + Cámara/Tiro + Retar WhatsApp + Top 5 Récords -->
       <div class="cafe3d-float-right">
         <button type="button" id="cafe-btn-top5" class="cafe3d-top5-btn hidden" title="Récord Top 5">
           🏆 Top 5
+        </button>
+        <button type="button" id="cafe-btn-challenge" class="cafe3d-challenge-btn" title="Retar a un amigo por WhatsApp">
+          ⚔️ Retar
         </button>
         <button type="button" id="cafe-zoom-in" class="cafe3d-mini-btn" title="Acercar zoom">＋</button>
         <button type="button" id="cafe-zoom-out" class="cafe3d-mini-btn" title="Alejar zoom">－</button>
@@ -930,6 +944,9 @@
           <button type="button" id="cafe-btn-wa" class="btn btn-whatsapp">
             💬 Compartir resultado por WhatsApp
           </button>
+          <button type="button" id="cafe-btn-win-challenge" class="btn btn-primary">
+            ⚔️ Retar a un amigo con esta ronda
+          </button>
           <button type="button" id="cafe-btn-replay" class="btn btn-primary">
             🔄 Reintentar este campo
           </button>
@@ -938,6 +955,58 @@
           </button>
           <button type="button" id="cafe-btn-back-menu" class="btn-text-muted">
             ← Volver al menú principal
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CAFÉ GOLF: ENVIAR RETO 1v1 POR WHATSAPP -->
+  <div id="cafe-challenge-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">⚔️ Retar por WhatsApp</h3>
+        <button type="button" class="btn-close-x" data-close="cafe-challenge-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <p class="helper-text">Tu amigo verá la <strong>repetición en sombra difuminada</strong> de tus golpes y al terminar les llegará el score final a los dos.</p>
+        <div id="cafe-ch-summary" class="cafe-ch-summary-box"></div>
+        <div class="form-field" style="margin-top:10px;">
+          <label for="cafe-ch-phone" style="font-size:12px;font-weight:700;color:#0f172a;display:block;margin-bottom:4px;">Tu WhatsApp (opcional, 10 dígitos, para que te llegue el resultado final):</label>
+          <input type="tel" id="cafe-ch-phone" class="input-field" placeholder="Ej. 4771234567" maxlength="15" inputmode="tel" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:14px;" />
+        </div>
+        <div class="summary-footer-actions" style="margin-top:12px;">
+          <button type="button" id="cafe-btn-send-challenge-wa" class="btn btn-whatsapp">
+            💬 Enviar Reto por WhatsApp (comparte app + tu jugada)
+          </button>
+          <button type="button" id="cafe-btn-copy-challenge" class="btn btn-secondary">
+            📋 Copiar link del reto
+          </button>
+        </div>
+        <div id="cafe-ch-history" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CAFÉ GOLF: RESULTADO FINAL DEL RETO 1v1 -->
+  <div id="cafe-challenge-result-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">🏆 Resultado Final del Reto</h3>
+        <button type="button" class="btn-close-x" data-close="cafe-challenge-result-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <div id="cafe-ch-res-spotlight" class="winner-spotlight"></div>
+        <div id="cafe-ch-res-table" class="cafe-ch-res-table"></div>
+        <div class="summary-footer-actions" style="margin-top:12px;">
+          <button type="button" id="cafe-btn-ch-send-both" class="btn btn-whatsapp">
+            📲 Enviar resultado final por WhatsApp (a los dos)
+          </button>
+          <button type="button" id="cafe-btn-ch-revenge" class="btn btn-primary">
+            ⚔️ Mandar revancha con mis golpes
+          </button>
+          <button type="button" class="btn btn-secondary" data-close="cafe-challenge-result-modal">
+            Seguir jugando
           </button>
         </div>
       </div>
@@ -962,10 +1031,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./chips.js?v=85"></script>
-  <script src="./app.js?v=85"></script>
-  <script src="./skins.js?v=85"></script>
-  <script src="./club-steal.js?v=85"></script>
-  <script src="./cafe-golf.js?v=85"></script>
+  <script src="./chips.js?v=86"></script>
+  <script src="./app.js?v=86"></script>
+  <script src="./skins.js?v=86"></script>
+  <script src="./club-steal.js?v=86"></script>
+  <script src="./cafe-golf.js?v=86"></script>
 </body>
 </html>

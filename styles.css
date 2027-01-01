@@ -2474,3 +2474,127 @@ html, body {
 .cafe3d-top5-btn.hidden {
   display: none !important;
 }
+
+/* ==================== ⚔️ MODO RETO 1v1 WHATSAPP + SOMBRA DIFUMINADA ==================== */
+.cafe3d-challenge-btn {
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(253, 224, 71, 0.9);
+  background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.42);
+  white-space: nowrap;
+}
+
+.cafe3d-challenge-btn:active {
+  transform: scale(0.95);
+}
+
+.cafe3d-challenge-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid rgba(56, 189, 248, 0.72);
+  color: #f8fafc;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(6px);
+  max-width: calc(100% - 24px);
+}
+
+.cafe3d-challenge-banner.hidden {
+  display: none !important;
+}
+
+.cafe3d-ch-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.cafe3d-ch-info strong {
+  font-size: 12px;
+  color: #fde047;
+}
+
+.cafe3d-ch-info small {
+  font-size: 10.5px;
+  color: #bae6fd;
+  font-weight: 600;
+}
+
+.cafe3d-ghost-btn {
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 230, 253, 0.65);
+  background: rgba(14, 165, 233, 0.28);
+  color: #e0f2fe;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cafe3d-ghost-btn:active {
+  transform: scale(0.94);
+}
+
+.cafe-ch-summary-box {
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #0f172a;
+  line-height: 1.45;
+}
+
+.cafe-ch-res-table {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+
+.cafe-ch-res-row {
+  display: grid;
+  grid-template-columns: 58px 1fr 1fr 86px;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.cafe-ch-res-row.header {
+  background: #0b3d28;
+  color: #fef08a;
+  font-size: 11px;
+  border: none;
+}
+
+.cafe-ch-res-row.win {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+}
+
+.cafe-ch-res-row.loss {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
