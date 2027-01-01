@@ -1336,6 +1336,45 @@
     });
   }
 
+  let molinoBallTex = null;
+  let bosqueBallTex = null;
+
+  function createBosqueBallColorTex() {
+    const W = 512, H = 256;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    // Hoyitos sutiles de bola de golf blanca
+    for (let row = 1; row < 12; row++) {
+      const y = (row / 12) * H;
+      const count = Math.max(8, Math.round(28 * Math.sin((row / 12) * Math.PI)));
+      const off = (row % 2) * 0.5;
+      for (let i = 0; i < count; i++) {
+        const x = ((i + off) / count) * W;
+        ctx.fillStyle = 'rgba(100,116,139,0.22)';
+        ctx.beginPath();
+        ctx.arc(x, y, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // Logo "EL BOSQUE" súper nítido en ambos costados de la bola blanca
+    for (const cx of [W * 0.25, W * 0.75]) {
+      ctx.fillStyle = '#14532d';
+      ctx.font = '900 32px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('EL BOSQUE', cx, H * 0.50);
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(cx - 56, H * 0.50 + 20, 112, 4);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
   // ==================== TEXTURA DE BOLA MATE CON HOYITOS Y PINUS TORREYANA 2X ====================
   function createGolfBallTextures() {
     const W = 512, H = 256;
@@ -1587,9 +1626,11 @@
     scene.add(fill);
 
     const { colorTex, bumpTex } = createGolfBallTextures();
+    molinoBallTex = colorTex;
+    bosqueBallTex = createBosqueBallColorTex();
     const ballGeo = new THREE.SphereGeometry(0.135, 28, 24);
     const ballMat = new THREE.MeshStandardMaterial({
-      map: colorTex,
+      map: currentCourseId === 'bosque' ? bosqueBallTex : molinoBallTex,
       bumpMap: bumpTex,
       bumpScale: 0.035,
       roughness: 0.82,
@@ -1853,6 +1894,10 @@
     flagMesh = null;
 
     const isBosque = currentCourseId === 'bosque';
+    if (ballMesh && ballMesh.material && molinoBallTex && bosqueBallTex) {
+      ballMesh.material.map = isBosque ? bosqueBallTex : molinoBallTex;
+      ballMesh.material.needsUpdate = true;
+    }
     const meta = getActiveHoles()[idx];
     currentGreenElev = typeof meta.greenElev === 'number' ? meta.greenElev : 0;
     currentTeeElev = typeof meta.teeElev === 'number' ? meta.teeElev : 0;
@@ -1979,7 +2024,7 @@
     const matTrunk = new THREE.MeshStandardMaterial({ color: 0x4a2c16, roughness: 0.9 });
     const matLeaves1 = new THREE.MeshStandardMaterial({ color: 0x77b832, roughness: 0.72, flatShading: true });
     const matLeaves2 = new THREE.MeshStandardMaterial({ color: 0x5ea328, roughness: 0.72, flatShading: true });
-    const matRoughTuft = new THREE.MeshStandardMaterial({ color: 0x3d8b27, roughness: 0.85, flatShading: true });
+    const matRoughTuft = new THREE.MeshStandardMaterial({ color: isBosque ? 0x8ea832 : 0x3d8b27, roughness: 0.85, flatShading: true });
     const matRockMain = new THREE.MeshStandardMaterial({ color: 0x7b523b, roughness: 0.94, metalness: 0.02, flatShading: true });
     const matRockDark = new THREE.MeshStandardMaterial({ color: 0x5c3d2e, roughness: 0.96, metalness: 0.02, flatShading: true });
     const matRockLight = new THREE.MeshStandardMaterial({ color: 0x947058, roughness: 0.92, metalness: 0.02, flatShading: true });
@@ -2053,19 +2098,22 @@
         const extraH = (hNW + hNE + hSW + hSE) * 0.25;
         const slabBottom = -1.15;
 
-        let topColor = checker ? 0x87d446 : 0x72c23c;
+        let topColor = isBosque
+          ? (checker ? 0xb4d147 : 0xa1be3b)
+          : (checker ? 0x87d446 : 0x72c23c);
         const isSandTile = ch === 'S' || ch === 'A' || ch === 's';
         if (ch === 'P') topColor = 0x9af282;
         else if (ch === 'Q') topColor = 0xa8f792;
         else if (ch === 'Z') topColor = 0xb7fca4;
-        else if (ch === 'B') topColor = 0x96ef7d; // Punto de salida en verde claro parecido al green!
-        else if (ch === 'H' || ch === 'U' || ch === 'D' || ch === 'F' || ch === 'X') topColor = checker ? 0x9ee258 : 0x89d14a;
-        else if (ch === 'M') topColor = checker ? 0x5d6e3f : 0x4f5f35;
-        else if (ch === '1') topColor = checker ? 0x8fd94c : 0x7ac740;
-        else if (ch === '2' || ch === '3') topColor = checker ? 0x97df54 : 0x82cd47;
-        else if (ch === 'L') topColor = checker ? 0x6fb83b : 0x5ea831;
-        else if (ch === 'V') topColor = checker ? 0x74be3e : 0x64ae33;
-        else if (ch === 'R' || ch === 'E') topColor = checker ? 0x5ea432 : 0x51942a;
+        else if (ch === 'B') topColor = isBosque ? 0xc2dc59 : 0x96ef7d;
+        else if (ch === 'H' || ch === 'U' || ch === 'D' || ch === 'F' || ch === 'X') {
+          topColor = isBosque ? (checker ? 0xc4de5a : 0xb1cc4a) : (checker ? 0x9ee258 : 0x89d14a);
+        } else if (ch === 'M') topColor = checker ? 0x5d6e3f : 0x4f5f35;
+        else if (ch === '1') topColor = isBosque ? (checker ? 0xbcd74f : 0xa9c542) : (checker ? 0x8fd94c : 0x7ac740);
+        else if (ch === '2' || ch === '3') topColor = isBosque ? (checker ? 0xc5df58 : 0xb2cd49) : (checker ? 0x97df54 : 0x82cd47);
+        else if (ch === 'L') topColor = isBosque ? (checker ? 0x9cb838 : 0x8ca82e) : (checker ? 0x6fb83b : 0x5ea831);
+        else if (ch === 'V') topColor = isBosque ? (checker ? 0xa3bf3d : 0x92ae33) : (checker ? 0x74be3e : 0x64ae33);
+        else if (ch === 'R' || ch === 'E') topColor = isBosque ? (checker ? 0x95ad30 : 0x849c26) : (checker ? 0x5ea432 : 0x51942a);
         else if (isSandTile) topColor = 0xf4df8c;
         else if (ch === 'C') topColor = 0x334155;
         else if (ch === 'T' || ch === 'K') topColor = 0x6f4d2d;
@@ -2328,8 +2376,9 @@
           teePad.receiveShadow = true;
           courseGroup.add(teePad);
 
-          const markerGeo = new THREE.SphereGeometry(0.065, 8, 8);
-          const markerMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+          const markerGeo = new THREE.SphereGeometry(0.068, 8, 8);
+          // Marcas de salida NEGRAS en El Bosque (salidas de campeonato), blancas en El Molino
+          const markerMat = new THREE.MeshStandardMaterial({ color: isBosque ? 0x111827 : 0xf8fafc, roughness: 0.35 });
           const mL = new THREE.Mesh(markerGeo, markerMat);
           mL.position.set(x - 0.56, extraH + 0.07, z);
           const mR = mL.clone();
@@ -2598,58 +2647,72 @@
             : sponsorEntries[Math.floor(Math.random() * sponsorEntries.length)];
 
           const spCanvas = document.createElement('canvas');
-          spCanvas.width = 512;
-          spCanvas.height = 256;
+          spCanvas.width = isBosque ? 320 : 512;
+          spCanvas.height = isBosque ? 420 : 256;
           const spCtx = spCanvas.getContext('2d');
+          const cw = spCanvas.width;
+          const chS = spCanvas.height;
           spCtx.fillStyle = pickedSponsor.bg;
-          spCtx.fillRect(0, 0, 512, 256);
+          spCtx.fillRect(0, 0, cw, chS);
 
           // Franja superior con Hoyo, Par y Yardas del hoyo actual
-          spCtx.fillStyle = '#0b3d28';
-          spCtx.fillRect(0, 0, 512, 74);
+          spCtx.fillStyle = isBosque ? '#111827' : '#0b3d28';
+          const headH = isBosque ? 112 : 74;
+          spCtx.fillRect(0, 0, cw, headH);
           spCtx.fillStyle = '#fef08a';
           spCtx.textAlign = 'center';
           spCtx.textBaseline = 'middle';
-          spCtx.font = '900 32px Arial, sans-serif';
-          spCtx.fillText(`HOYO ${meta.num} · PAR ${meta.par} · ${meta.yards} YDS`, 256, 39, 480);
+          if (isBosque) {
+            spCtx.font = '900 34px Arial, sans-serif';
+            spCtx.fillText(`HOYO ${meta.num}`, cw / 2, 38, cw - 28);
+            spCtx.font = '800 24px Arial, sans-serif';
+            spCtx.fillStyle = '#ffffff';
+            spCtx.fillText(`PAR ${meta.par} · ${meta.yards} YDS`, cw / 2, 82, cw - 28);
+          } else {
+            spCtx.font = '900 32px Arial, sans-serif';
+            spCtx.fillText(`HOYO ${meta.num} · PAR ${meta.par} · ${meta.yards} YDS`, cw / 2, 39, cw - 32);
+          }
 
           spCtx.strokeStyle = pickedSponsor.border;
           spCtx.lineWidth = 12;
-          spCtx.strokeRect(6, 6, 500, 244);
+          spCtx.strokeRect(6, 6, cw - 12, chS - 12);
 
           if (pickedSponsor.whiteBox) {
             spCtx.fillStyle = '#ffffff';
-            spCtx.fillRect(36, 90, 440, 134);
+            spCtx.fillRect(24, headH + 18, cw - 48, chS - headH - 38);
           }
 
           spCtx.fillStyle = pickedSponsor.color;
           spCtx.textAlign = 'center';
           spCtx.textBaseline = 'middle';
-          const spFontSize = pickedSponsor.text.length > 15 ? 46 : pickedSponsor.text.length > 10 ? 58 : 76;
+          const spFontSize = isBosque
+            ? (pickedSponsor.text.length > 12 ? 36 : 48)
+            : (pickedSponsor.text.length > 15 ? 46 : pickedSponsor.text.length > 10 ? 58 : 76);
           spCtx.font = `900 ${spFontSize}px Arial, sans-serif`;
-          spCtx.fillText(pickedSponsor.text, 256, 162, 440);
+          spCtx.fillText(pickedSponsor.text, cw / 2, headH + (chS - headH) * 0.5, cw - 44);
 
           const spTex = new THREE.CanvasTexture(spCanvas);
           spTex.colorSpace = THREE.SRGBColorSpace;
           spTex.anisotropy = 4;
           const spFaceMat = new THREE.MeshBasicMaterial({ map: spTex });
-          const spEdgeMat = new THREE.MeshStandardMaterial({ color: 0x0b3d28, roughness: 0.7 });
+          const spEdgeMat = new THREE.MeshStandardMaterial({ color: isBosque ? 0x111827 : 0x0b3d28, roughness: 0.7 });
           const spLegMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.3 });
 
           const spBoardGroup = new THREE.Group();
+          // En El Bosque el letrero de salida es MÁS DELGADO pero MÁS ALTO (formato tótem vertical)
           const spBoard = new THREE.Mesh(
-            new THREE.BoxGeometry(0.92, 0.46, 0.045),
+            new THREE.BoxGeometry(isBosque ? 0.58 : 0.92, isBosque ? 0.78 : 0.46, 0.045),
             [spEdgeMat, spEdgeMat, spEdgeMat, spEdgeMat, spFaceMat, spFaceMat]
           );
-          spBoard.position.y = 0.42;
-          spBoard.rotation.x = -0.22; // Inclinación tipo placa de campo para lectura cómoda
+          spBoard.position.y = isBosque ? 0.62 : 0.42;
+          spBoard.rotation.x = isBosque ? -0.14 : -0.22;
           spBoard.castShadow = true;
           spBoardGroup.add(spBoard);
 
-          const spLeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.26, 6), spLegMat);
-          spLeg1.position.set(-0.32, 0.13, 0);
+          const spLeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, isBosque ? 0.34 : 0.26, 6), spLegMat);
+          spLeg1.position.set(isBosque ? -0.18 : -0.32, isBosque ? 0.17 : 0.13, 0);
           const spLeg2 = spLeg1.clone();
-          spLeg2.position.x = 0.32;
+          spLeg2.position.x = isBosque ? 0.18 : 0.32;
           spBoardGroup.add(spLeg1, spLeg2);
 
           spBoardGroup.position.set(spx, spy, spz);
@@ -6610,8 +6673,11 @@
           return;
         }
         if (Math.abs(ball.vy) > 0.045 && tile.type !== 'S') {
-          ball.vy = -ball.vy * (tile.type === 'P' ? 0.28 : 0.40);
-          const bounceDrag = tile.type === 'P' ? 0.60 : 0.78;
+          const isBosqueFirm = currentCourseId === 'bosque';
+          ball.vy = -ball.vy * (tile.type === 'P' ? (isBosqueFirm ? 0.36 : 0.28) : (isBosqueFirm ? 0.56 : 0.40));
+          const bounceDrag = tile.type === 'P'
+            ? (isBosqueFirm ? 0.76 : 0.60)
+            : (isBosqueFirm ? 0.93 : 0.78);
           ball.vx *= bounceDrag;
           ball.vz *= bounceDrag;
         } else {
@@ -6671,12 +6737,13 @@
         }
       }
 
-      let fric = 0.960;
+      const isBosqueFast = currentCourseId === 'bosque';
+      let fric = isBosqueFast ? 0.976 : 0.960;
       if (tile.type === 'S') fric = 0.85;
       else if (onEdgeRough) fric = 0.79; // Pasto largo de la orilla detiene la bola antes de salirse del campo!
-      else if (tile.type === 'R') fric = 0.89;
-      else if (tile.type === 'E') fric = 0.945;
-      else if (tile.type === 'P') fric = 0.922;
+      else if (tile.type === 'R') fric = isBosqueFast ? 0.925 : 0.89;
+      else if (tile.type === 'E') fric = isBosqueFast ? 0.962 : 0.945;
+      else if (tile.type === 'P') fric = isBosqueFast ? 0.936 : 0.922;
       const fricDt = Math.pow(fric, dt);
       ball.vx *= fricDt;
       ball.vz *= fricDt;
@@ -7165,8 +7232,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v102';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v102';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v103';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v103';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7196,12 +7263,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=102',
-      './chips.js?v=102',
-      './skins.js?v=102',
-      './club-steal.js?v=102',
-      './el-bosque-holes.js?v=102',
-      './cafe-golf.js?v=102',
+      './app.js?v=103',
+      './chips.js?v=103',
+      './skins.js?v=103',
+      './club-steal.js?v=103',
+      './el-bosque-holes.js?v=103',
+      './cafe-golf.js?v=103',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',

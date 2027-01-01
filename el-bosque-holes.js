@@ -1,11 +1,12 @@
-// El Bosque Country Club (Gran Jardín, León, Guanajuato) — 18 Hoyos 3D LARGOS DE CAMPEONATO (Par 72 · 7,035 yds Azules)
+// El Bosque Country Club (Gran Jardín, León, Guanajuato) — 18 Hoyos 3D LARGOS (Par 72 · 7,035 yds Azules)
+// Par 3s sobre agua alcanzables de 1 golpe con greens MÁS CHIQUITOS y difíciles; Par 4s y Par 5s largos de campeonato
 window.EL_BOSQUE_3D_HOLES = [
   {
     num: 1, par: 5, yards: 511, si: 7, zone: 'Par 5 Largo · Lago Izq. y Bosque',
     grid: [
-      '.TGGPPPPGT..',
+      '.TGGPPPGGT..',
       '.TSGPPPPST..',
-      '.TGGPPPPGT..',
+      '.TGGPPPGGT..',
       '..WG121GG...',
       '..WGGS1GG...',
       '..WG121GGT..',
@@ -19,6 +20,8 @@ window.EL_BOSQUE_3D_HOLES = [
       '...WGG1GGT..',
       '...WG11GGT..',
       '...WGGS1GT..',
+      '...WG121GT..',
+      '...WGG1GGT..',
       '...WG121GT..',
       '...WGG1GGT..',
       '...WGG1GGT..',
@@ -45,6 +48,8 @@ window.EL_BOSQUE_3D_HOLES = [
       '..GGS11GT..',
       '..GG121GT..',
       '..GG11GGT..',
+      '..GG12GGT..',
+      '..GG11GGT..',
       '..GG1GGGT..',
       '..GGGGGG...',
       '..GGGGGG...',
@@ -53,18 +58,17 @@ window.EL_BOSQUE_3D_HOLES = [
     ]
   },
   {
-    num: 3, par: 3, yards: 207, si: 9, zone: 'Par 3 Largo · Lago con Patos',
+    // Par 3 alcanzable de 1 golpe sobre agua, pero con green CHIQUITO (2x3) y ondulado rodeado de trampas
+    num: 3, par: 3, yards: 207, si: 9, zone: 'Par 3 · Lago con Patos y Green Chiquito',
+    wavyGreen: true,
     grid: [
-      '.TTPPPPTT.',
-      '.TSPPPPST.',
-      '.TGPPPPGT.',
-      '.WWWWWWWW.',
-      '.WWWWWWWW.',
+      '.TTSSSSSTT',
+      '.TSAPPPST.',
+      '.TSAPPPST.',
       '.WWWWWWWW.',
       '.WWWWWWWW.',
       '.WWWWWWWW.',
       '..GG11GG..',
-      '..GGGGGG..',
       '..GGBGGG..',
       '...GGGG...'
     ]
@@ -84,9 +88,11 @@ window.EL_BOSQUE_3D_HOLES = [
       '....TGG1SGT.',
       '....TGG12GT.',
       '....TGG11GT.',
+      '.....GG12GT.',
       '.....GG1GGT.',
       '.....GG1SGT.',
       '.....GG12GT.',
+      '.....GG11GT.',
       '.....GGGGGT.',
       '.....GGGGGT.',
       '.....GGBGGT.',
@@ -107,6 +113,8 @@ window.EL_BOSQUE_3D_HOLES = [
       '.TGG121GWW.',
       '.TGG11GGWW.',
       '.TGGS1GGWW.',
+      '.TGG12GGWW.',
+      '.TGG11GGWW.',
       '.TGG12GGWW.',
       '.TGG11GGWW.',
       '..GG22GGWW.',
@@ -136,6 +144,8 @@ window.EL_BOSQUE_3D_HOLES = [
       'WWGG11GGE..',
       'WWGG12GGE..',
       'WWGG11GGE..',
+      'WWGG12GGE..',
+      'WWGG11GGE..',
       'WWGG1GGEE..',
       '.WGG1GGEE..',
       '.WGGGGGEE..',
@@ -145,18 +155,18 @@ window.EL_BOSQUE_3D_HOLES = [
     ]
   },
   {
-    num: 7, par: 3, yards: 188, si: 15, zone: 'Par 3 · Laguna y Green Ondulado',
+    // Par 3 alcanzable de 1 golpe sobre laguna, con green CHIQUITO (2x3) ondulado y elevado
+    num: 7, par: 3, yards: 188, si: 15, zone: 'Par 3 · Laguna y Green Chiquito Difícil',
+    greenElev: 0.48,
     wavyGreen: true,
     grid: [
-      '.TSPPPPST.',
-      '.TSPPPPST.',
-      '.TGPPPPGT.',
-      'WWWWWWWWWW',
+      '.TSSSSSST.',
+      '.TSPPPAST.',
+      '.TSPPPST..',
       'WWWWWWWWWW',
       'WWWWWWWWWW',
       'WWWWWWWWWW',
       '.GG1111GG.',
-      '.GGGGGGGG.',
       '.GGGBGGGG.',
       '..GGGGGG..'
     ]
@@ -181,8 +191,10 @@ window.EL_BOSQUE_3D_HOLES = [
       '......GGS121GT.',
       '......GG11S1GT.',
       '......GG1211GT.',
+      '......GG1111GT.',
       '.......GG121GT.',
       '.......GG111GT.',
+      '.......GG121GT.',
       '.......GG1GGGT.',
       '........GGGGGT.',
       '........GGBGG..',
@@ -207,6 +219,8 @@ window.EL_BOSQUE_3D_HOLES = [
       '.TGG12GGT..',
       '..GG12GGT..',
       '..GG11GGT..',
+      '..GG12GGT..',
+      '..GG11GG...',
       '..GG11GG...',
       '..GG1GGG...',
       '..GGGGGG...',
@@ -236,6 +250,8 @@ window.EL_BOSQUE_3D_HOLES = [
       '.TGG11GGT..',
       '.TGG12GGT..',
       '.TGG11GGT..',
+      '.TGG12GGT..',
+      '.TGG11GGT..',
       '.TGGGGGGT..',
       '.TGGGGGGT..',
       '..GGBGGG...',
@@ -257,6 +273,8 @@ window.EL_BOSQUE_3D_HOLES = [
       '.TGG12GGWW..',
       '.TGG1SGGW...',
       '.TGG12GGW...',
+      '.TGG11GGW...',
+      '.TGG12GG....',
       '.TGG11GG....',
       '.TGG12GG....',
       '.TGG1GGG....',
@@ -266,18 +284,16 @@ window.EL_BOSQUE_3D_HOLES = [
     ]
   },
   {
-    num: 12, par: 3, yards: 164, si: 18, zone: 'Par 3 · Green Península con Patos',
+    // Par 3 península alcanzable de 1 golpe, con green CHIQUITO (2x2) rodeado de agua y arena!
+    num: 12, par: 3, yards: 164, si: 18, zone: 'Par 3 · Green Península Chiquito',
+    wavyGreen: true,
     grid: [
       'WWWWWWWWWW',
-      'WWSPPPPSWW',
-      'WWSPPPPSWW',
-      'WWGPPPPGWW',
-      'WWWWWWWWWW',
-      'WWWWWWWWWW',
+      'WWWSAPSWWW',
+      'WWWSPPSWWW',
       'WWWWWWWWWW',
       'WWWWWWWWWW',
       '..GG11GG..',
-      '..GGGGGG..',
       '..GGBGGG..',
       '...GGGG...'
     ]
@@ -298,6 +314,8 @@ window.EL_BOSQUE_3D_HOLES = [
       '.TGG111GT..',
       '.TGG1S1GT..',
       '.TGG121GT..',
+      '.TGG11GGT..',
+      '.TGG12GGT..',
       '.TGG11GGT..',
       '.TGG12GGT..',
       '.TGG11GGT..',
@@ -323,6 +341,8 @@ window.EL_BOSQUE_3D_HOLES = [
       '.GG121GWW..',
       '.GG111GWW..',
       '.GG121GWW..',
+      '.GG111GWW..',
+      '.GG121GWW..',
       '.GG22GGWW..',
       '.GG23GGW...',
       '.GG33GGW...',
@@ -333,20 +353,18 @@ window.EL_BOSQUE_3D_HOLES = [
     ]
   },
   {
-    num: 15, par: 3, yards: 188, si: 16, zone: 'Par 3 · Tee Alto y Green 2 Pisos',
+    // Par 3 alcanzable de 1 golpe desde tee alto sobre agua, con green CHIQUITO (2x3) de 2 pisos!
+    num: 15, par: 3, yards: 188, si: 16, zone: 'Par 3 · Tee Alto y Green Chiquito 2 Pisos',
     teeElev: 1.15,
     twoTierGreen: true,
     grid: [
-      '.TSQQQQST.',
-      '.TSPPPPST.',
-      '.TGPPPPGT.',
-      'WWWWWWWWWW',
+      '.TSSSSSST.',
+      '.TSQQQAST.',
+      '.TSPPPST..',
       'WWWWWWWWWW',
       'WWWWWWWWWW',
       'WWWWWWWWWW',
       '.GG3333GG.',
-      '.GHHHHHHG.',
-      '.GHHHHHHG.',
       '.GHHBHHHG.',
       '..GHHHHG..'
     ]
@@ -368,6 +386,8 @@ window.EL_BOSQUE_3D_HOLES = [
       '...WWGG11GT.',
       '....WGG12GT.',
       '....WGG11GT.',
+      '.....GG12GT.',
+      '.....GG11GT.',
       '.....GG1GGT.',
       '.....GGGGGT.',
       '.....GGBGGT.',
@@ -388,6 +408,8 @@ window.EL_BOSQUE_3D_HOLES = [
       'WWGG12GGE..',
       'WWGG11GGE..',
       'WWGG1SGGE..',
+      'WWGG12GGE..',
+      'WWGG11GGE..',
       'WWGG12GGE..',
       'WWGG11GGE..',
       'WWGG1GGEE..',
@@ -417,6 +439,8 @@ window.EL_BOSQUE_3D_HOLES = [
       '.TGG12GGWWW.',
       '.TGG11GGWW..',
       '.TGGS1GGWW..',
+      '.TGG12GGWW..',
+      '.TGG11GGWW..',
       '.TGG12GGWW..',
       '.TGG11GGW...',
       '.TGG12GGW...',
