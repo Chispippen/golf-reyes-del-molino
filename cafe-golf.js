@@ -290,26 +290,30 @@
       ]
     },
     {
-      // Hoyo 13 (Par 5 · 575 yds · VIENTO EN CONTRA MODERADO):
-      // Viento en contra manejable (~11-13 km/h) para que sí se pueda avanzar bien, trampas izq., green grande
-      num: 13, par: 5, yards: 575, si: 14, zone: 'Par 5 · Viento en Contra',
+      // Hoyo 13 (Par 5 · 575 yds · MÁS LARGO, TRAMPAS AL CENTRO Y 2 ÁGUILAS VOLANDO BAJO):
+      // Salida más atrás (22 filas), trampas de arena metidas al centro del fairway para estorbar tus tiros, viento en contra moderado
+      num: 13, par: 5, yards: 575, si: 14, zone: 'Par 5 Largo · Trampas al Centro',
       headwindKmh: 11,
       grid: [
         '...GPPPPGG..',
         '...GPPPPGG..',
         '...GPPPPGG..',
-        '..SSG121G...',
-        '..SSG11GG...',
-        '..ASG121G...',
-        '..SSG11GG...',
+        '..GG121GG...',
+        '..GGSSA1G...',
+        '..GG1ASGG...',
+        '..GGSSA1G...',
         '..GGG121G...',
         '..GGG11GG...',
-        '..GGG1GGG...',
-        '..SSG121G...',
-        '..ASG11GG...',
-        '..SSG121G...',
+        '..GG1SS1G...',
+        '..GGAS1GG...',
+        '..GG1SS1G...',
+        '..GGG121G...',
+        '..GGG11GG...',
+        '..GGSSA1G...',
+        '..GG1ASGG...',
         '..GGG11GG...',
         '..GGG1GGG...',
+        '..GGGGGGG...',
         '..GGGGGGG...',
         '..GGGBGGG...',
         '...GGGGG....'
@@ -341,9 +345,9 @@
       ]
     },
     {
-      // Hoyo 15 (Par 4 · 420 yds · Hcp 4 · VIENTO 10 KM/H DERECHA Y AL FRENTE):
+      // Hoyo 15 (Par 4 · 420 yds · Hcp 4 · SALIDA MÁS ATRÁS + VIENTO 10 KM/H DERECHA Y AL FRENTE):
       // Río angosto ('W') toda la izq. hasta lago más grande junto al green angosto-alargado 1 piso arriba,
-      // fairway muy angosto con desniveles + rough inclinado ('E') a la derecha, viento ~10 km/h derecha-frente
+      // fairway muy angosto con desniveles + rough inclinado ('E') a la derecha, salida más atrás
       num: 15, par: 4, yards: 420, si: 4, zone: 'Hcp 4 · Río, Lago y Green Alto',
       greenElev: 0.55,
       fixedWind: { angle: -Math.PI / 4, speedKmh: 10 },
@@ -357,8 +361,12 @@
         '.WG121GEEE..',
         '.WG212GEEE..',
         '.WG121GEEE..',
+        '.WG212GEEE..',
+        '.WG121GEEE..',
         '.WGG1GGEE...',
         '.WGG1GGEE...',
+        '.WGG1GGEE...',
+        '.WGGGGGEE...',
         '.WGGGGGEE...',
         '.WGGBGGG....',
         '.WGGGGG.....'
@@ -411,8 +419,8 @@
       ]
     },
     {
-      // Hoyo 18 (Par 4 · 397 yds · CIERRE ESPECTACULAR):
-      // Tee ~7 pisos arriba ('X' = 4.15), primer río angosto, acantilado con piedras ('K') a la izq.,
+      // Hoyo 18 (Par 4 · 397 yds · CIERRE ESPECTACULAR MÁS LARGO — IMPOSIBLE LLEGAR DE 1 TIRO):
+      // Tee ~7 pisos arriba ('X' = 4.15) mucho más atrás, primer río angosto, fairway largo con acantilado/cañón a la izq.,
       // segundo río angosto enfrente del green grande rodeado en U por enorme trampa de arena + bosque de árboles atrás
       num: 18, par: 4, yards: 397, si: 10, zone: 'Cierre · 7 Pisos y Bunker en U',
       teeElev: 4.15,
@@ -428,9 +436,15 @@
         '..KG1GG.....',
         '..KG12G.....',
         '..KG11G.....',
+        '..KG12G.....',
+        '..KG11G.....',
         '..KG1GG.....',
+        '..KG12G.....',
+        '..KG11G.....',
         '..KGGGG.....',
         '.WWWWWWWWWW.',
+        '..GGXXXXGG..',
+        '...GXXXXG...',
         '...GXXXXG...',
         '...GXBXXG...',
         '...GXXXXG...'
@@ -1331,7 +1345,8 @@
   let roadCars = [];      // Coches animados en sentido contrario (Hoyo 5)
   let skyBalloons = [];   // Globos aerostáticos de colores en movimiento (incl. amarillo "EL MOLINO")
   let skyBlimp = null;    // Zepelín amarillo cada 2 hoyos ("tu madre castor!")
-  let skyPlane = null;    // Avioncito en Hoyos 8 y 16 ("Marco ✌️" + cara de castor atrás)
+  let skyPlane = null;    // Avioncito en Hoyos 1, 9 y 11 (solo castorcito atrás)
+  let courseEagles = [];  // Dos águilas volando bajo de repente en el Hoyo 13
   let courseDeers = [];   // Venados chiquitos del Molino (pasando cada 2 hoyos, corriendo cada 5 dejando marcas, y comiendo hierba)
   let courseTorero = null; // Torerito chiquitito con capote toreando cerca del green (Hoyos 7, 9, 12 y 14)
   let partyCarts = [];     // Carritos de golf fiesteros (1 o 2 juntos, blanco/negro) pasando por el rough con música y amigos!
@@ -1638,6 +1653,7 @@
     skyBalloons = [];
     skyBlimp = null;
     skyPlane = null;
+    courseEagles = [];
     courseDeers = [];
     courseTorero = null;
     partyCarts = [];
@@ -3560,6 +3576,67 @@
       skyPlane = { mesh: planeGroup, prop: propGroup, x: -10, baseY: 2.05, z: -1.6, vx: 0.075, done: false };
     }
 
+    // ==================== 🦅 HOYO 13: DOS ÁGUILAS VOLANDO BAJO DE REPENTE ====================
+    if (meta.num === 13) {
+      const matEagleBody = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.85 });
+      const matEagleWing = new THREE.MeshStandardMaterial({ color: 0x29180d, roughness: 0.85, side: THREE.DoubleSide });
+      const matEagleWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 });
+      const matEagleBeak = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 });
+
+      for (let ei = 0; ei < 2; ei++) {
+        const eg = new THREE.Group();
+        // Cuerpo aerodinámico café oscuro
+        const bodyE = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), matEagleBody);
+        bodyE.scale.set(1.65, 0.75, 0.85);
+        eg.add(bodyE);
+
+        // Cabeza blanca de águila + pico amarillo curvo
+        const headE = new THREE.Mesh(new THREE.SphereGeometry(0.10, 9, 7), matEagleWhite);
+        headE.position.set(0.28, 0.04, 0);
+        const beakE = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.12, 6), matEagleBeak);
+        beakE.rotation.z = -Math.PI / 2;
+        beakE.position.set(0.39, 0.02, 0);
+        eg.add(headE, beakE);
+
+        // Cola blanca en abanico
+        const tailE = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.025, 0.22), matEagleWhite);
+        tailE.position.set(-0.30, 0.01, 0);
+        eg.add(tailE);
+
+        // Alas anchas articuladas (izquierda y derecha) para aleteo real
+        const wingLPivot = new THREE.Group();
+        wingLPivot.position.set(0.02, 0.03, -0.10);
+        const wLInner = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.028, 0.56), matEagleWing);
+        wLInner.position.set(0, 0, -0.28);
+        const wLTip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.022, 0.34), matEagleWing);
+        wLTip.position.set(-0.04, 0.01, -0.68);
+        wingLPivot.add(wLInner, wLTip);
+
+        const wingRPivot = new THREE.Group();
+        wingRPivot.position.set(0.02, 0.03, 0.10);
+        const wRInner = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.028, 0.56), matEagleWing);
+        wRInner.position.set(0, 0, 0.28);
+        const wRTip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.022, 0.34), matEagleWing);
+        wRTip.position.set(-0.04, 0.01, 0.68);
+        wingRPivot.add(wRInner, wRTip);
+
+        eg.add(wingLPivot, wingRPivot);
+        eg.scale.setScalar(1.08);
+        eg.visible = false;
+        courseGroup.add(eg);
+
+        courseEagles.push({
+          mesh: eg,
+          wingL: wingLPivot,
+          wingR: wingRPivot,
+          offsetX: ei === 0 ? 0 : -1.55,
+          offsetZ: ei === 0 ? -1.2 : 1.15,
+          baseY: ei === 0 ? 2.15 : 2.55,
+          phase: ei * 1.1
+        });
+      }
+    }
+
     // ==================== 🏢🌊 HOYO 6: RÍO PASANDO A LA IZQUIERDA + EDIFICIO BLANCO ALTO ALTO Y EDIFICIO CAFÉ A LA DERECHA ====================
     if (meta.num === 6) {
       const h6Group = new THREE.Group();
@@ -5449,6 +5526,25 @@
       } else {
         skyPlane.mesh.position.set(skyPlane.x, skyPlane.baseY + Math.sin(clockTime * 1.6) * 0.16, skyPlane.z);
         skyPlane.prop.rotation.x += 0.55;
+      }
+    }
+
+    // Animar las 2 águilas volando bajo de repente en el Hoyo 13 (pasan en pareja cada ~14 segundos!)
+    if (courseEagles.length > 0) {
+      const eagleCycle = clockTime % 15.0;
+      const inPass = eagleCycle >= 2.0 && eagleCycle <= 9.5;
+      const passFrac = inPass ? (eagleCycle - 2.0) / 7.5 : 0; // 0..1 cruzando el hoyo
+      for (const eg of courseEagles) {
+        eg.mesh.visible = inPass;
+        if (!inPass) continue;
+        const ex = -14 + passFrac * 28 + eg.offsetX;
+        const ez = eg.offsetZ + Math.sin(passFrac * Math.PI * 2 + eg.phase) * 1.6;
+        const ey = eg.baseY + Math.sin(clockTime * 2.2 + eg.phase) * 0.22;
+        eg.mesh.position.set(ex, ey, ez);
+        const flap = Math.sin(clockTime * 8.5 + eg.phase) * 0.58;
+        eg.wingL.rotation.x = flap;
+        eg.wingR.rotation.x = -flap;
+        eg.mesh.rotation.y = Math.cos(passFrac * Math.PI * 2 + eg.phase) * -0.18;
       }
     }
 
