@@ -3280,8 +3280,8 @@
       skyBlimp = { mesh: blimpGroup, x: -12, baseY: 5.4, z: -5.2, vx: 0.011 };
     }
 
-    // Letreritos de madera "Torreón" en las trampas de arena de casi todo el campo (1 o 2 por hoyo con trampas!)
-    if ([1, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 16, 17, 18].includes(meta.num)) {
+    // Letreritos de madera "Torreón" en las trampas de arena (solo en El Molino, NO en El Bosque)
+    if (!isBosque && [1, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 16, 17, 18].includes(meta.num)) {
       const sandList = [];
       for (let r = 0; r < gridRows; r++) {
         for (let c = 0; c < gridCols; c++) {
