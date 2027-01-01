@@ -5621,6 +5621,99 @@
       }
     }
 
+    // ==================== 🏙️ PAISAJE A LO LEJOS: 5 TORRES DE DEPARTAMENTOS (1 CON TRIÁNGULO ARRIBA) DE REPENTE ====================
+    if (meta.num % 3 === 1 || Math.random() < 0.45) {
+      const skylineGroup = new THREE.Group();
+      const skyZ = -(gridRows * TILE_SIZE) * 0.5 - 10.5;
+      const skyXCenter = (meta.num % 2 === 0 ? 1.8 : -1.8);
+
+      // Silueta suave de lomas/cerros lejanos donde descansan las 5 torres en el horizonte
+      const matHillFar = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.95, transparent: true, opacity: 0.65, flatShading: true });
+      for (let hi = 0; hi < 4; hi++) {
+        const hill = new THREE.Mesh(new THREE.ConeGeometry(4.8 + (hi % 2) * 1.4, 2.8 + (hi % 3) * 0.6, 6), matHillFar);
+        hill.scale.set(1.6, 0.7, 0.65);
+        hill.position.set(skyXCenter - 6.5 + hi * 4.4, -0.35, skyZ - 1.4);
+        skylineGroup.add(hill);
+      }
+
+      const makeSkylineTowerTex = (wallHex, winHex, floors) => {
+        const tc = document.createElement('canvas');
+        tc.width = 128;
+        tc.height = 256;
+        const tctx = tc.getContext('2d');
+        tctx.fillStyle = wallHex;
+        tctx.fillRect(0, 0, 128, 256);
+        const rowH = 232 / floors;
+        for (let f = 0; f < floors; f++) {
+          const wy = 14 + f * rowH;
+          for (let col = 0; col < 4; col++) {
+            tctx.fillStyle = (f + col) % 5 === 0 ? '#fef08a' : winHex;
+            tctx.fillRect(12 + col * 28, wy, 18, Math.max(5, rowH * 0.55));
+          }
+        }
+        const tex = new THREE.CanvasTexture(tc);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      };
+
+      // 5 torres de departamentos a lo lejos (la torre #3 al centro lleva el TRIÁNGULO peculiar arriba!)
+      const towerSpecs = [
+        { dx: -5.4, dz: -0.8, w: 1.55, d: 1.35, h: 5.6, wall: '#e2e8f0', win: '#64748b', floors: 12, triangleTop: false },
+        { dx: -2.9, dz: -0.3, w: 1.75, d: 1.45, h: 6.9, wall: '#d6d3d1', win: '#475569', floors: 15, triangleTop: false },
+        { dx: 0.0,  dz:  0.0, w: 2.05, d: 1.55, h: 8.2, wall: '#f1f5f9', win: '#38bdf8', floors: 18, triangleTop: true  },
+        { dx: 2.9,  dz: -0.4, w: 1.65, d: 1.40, h: 6.3, wall: '#cbd5e1', win: '#475569', floors: 14, triangleTop: false },
+        { dx: 5.3,  dz: -0.9, w: 1.50, d: 1.30, h: 5.1, wall: '#e5e7eb', win: '#64748b', floors: 11, triangleTop: false }
+      ];
+
+      towerSpecs.forEach((ts) => {
+        const tg = new THREE.Group();
+        const tTex = makeSkylineTowerTex(ts.wall, ts.win, ts.floors);
+        const sideMat = new THREE.MeshStandardMaterial({ map: tTex, roughness: 0.72, transparent: true, opacity: 0.88 });
+        const topMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8, transparent: true, opacity: 0.88 });
+
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(ts.w, ts.h, ts.d),
+          [sideMat, sideMat, topMat, topMat, sideMat, sideMat]
+        );
+        body.position.y = ts.h * 0.5;
+        tg.add(body);
+
+        if (ts.triangleTop) {
+          // Corona arquitectónica en forma de TRIÁNGULO muy peculiar en la parte superior de la torre central!
+          const triShape = new THREE.Shape();
+          triShape.moveTo(-ts.w * 0.56, 0);
+          triShape.lineTo(ts.w * 0.56, 0);
+          triShape.lineTo(0, 2.35);
+          triShape.closePath();
+          const triGeo = new THREE.ExtrudeGeometry(triShape, { depth: ts.d * 0.92, bevelEnabled: false });
+          triGeo.translate(0, 0, -ts.d * 0.46);
+          const triMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55, transparent: true, opacity: 0.92 });
+          const triMesh = new THREE.Mesh(triGeo, triMat);
+          triMesh.position.y = ts.h;
+          tg.add(triMesh);
+
+          // Marco de cristal triangular interno para que se distinga el triángulo clarísimo desde lejos
+          const innerShape = new THREE.Shape();
+          innerShape.moveTo(-ts.w * 0.36, 0.25);
+          innerShape.lineTo(ts.w * 0.36, 0.25);
+          innerShape.lineTo(0, 1.82);
+          innerShape.closePath();
+          const innerGeo = new THREE.ShapeGeometry(innerShape);
+          const innerMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78, side: THREE.DoubleSide });
+          const innerF = new THREE.Mesh(innerGeo, innerMat);
+          innerF.position.set(0, ts.h, ts.d * 0.47);
+          const innerB = innerF.clone();
+          innerB.position.z = -ts.d * 0.47;
+          tg.add(innerF, innerB);
+        }
+
+        tg.position.set(skyXCenter + ts.dx, -0.6, skyZ + ts.dz);
+        skylineGroup.add(tg);
+      });
+
+      courseGroup.add(skylineGroup);
+    }
+
     scene.add(courseGroup);
   }
 
@@ -7232,8 +7325,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v103';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v103';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v104';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v104';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7263,12 +7356,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=103',
-      './chips.js?v=103',
-      './skins.js?v=103',
-      './club-steal.js?v=103',
-      './el-bosque-holes.js?v=103',
-      './cafe-golf.js?v=103',
+      './app.js?v=104',
+      './chips.js?v=104',
+      './skins.js?v=104',
+      './club-steal.js?v=104',
+      './el-bosque-holes.js?v=104',
+      './cafe-golf.js?v=104',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
