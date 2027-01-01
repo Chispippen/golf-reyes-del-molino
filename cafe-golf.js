@@ -3349,6 +3349,53 @@
       skyBlimp = { mesh: blimpGroup, x: -12, baseY: 5.4, z: -5.2, vx: 0.011 };
     }
 
+    // Letrero TODO NEGRO con letras BLANCAS "Doble o Nada" en todos los Par 3 (estilo Torreón)
+    if (meta.par === 3) {
+      const dnCanvas = document.createElement('canvas');
+      dnCanvas.width = 512;
+      dnCanvas.height = 192;
+      const dctx = dnCanvas.getContext('2d');
+      dctx.fillStyle = '#09090b';
+      dctx.fillRect(0, 0, 512, 192);
+      dctx.strokeStyle = '#27272a';
+      dctx.lineWidth = 10;
+      dctx.strokeRect(5, 5, 502, 182);
+      dctx.fillStyle = '#ffffff';
+      dctx.font = '900 68px Arial, sans-serif';
+      dctx.textAlign = 'center';
+      dctx.textBaseline = 'middle';
+      dctx.fillText('Doble o Nada', 256, 98, 468);
+
+      const dnTex = new THREE.CanvasTexture(dnCanvas);
+      dnTex.colorSpace = THREE.SRGBColorSpace;
+      dnTex.anisotropy = 4;
+      const dnBlackMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.75 });
+      const dnFaceMat = new THREE.MeshBasicMaterial({ map: dnTex });
+
+      const dnGroup = new THREE.Group();
+      const dnPost = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.74, 8), dnBlackMat);
+      dnPost.position.y = 0.37;
+      dnPost.castShadow = true;
+      dnGroup.add(dnPost);
+
+      const dnBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(1.12, 0.42, 0.06),
+        [dnBlackMat, dnBlackMat, dnBlackMat, dnBlackMat, dnFaceMat, dnFaceMat]
+      );
+      dnBoard.position.y = 0.74;
+      dnBoard.castShadow = true;
+      dnGroup.add(dnBoard);
+
+      // Colocar a un costado visible de la salida del Par 3 (lado opuesto al letrero de salida)
+      const dnSide = idx % 2 === 0 ? -1 : 1;
+      const dnx = teePos.x + dnSide * 1.15;
+      const dnz = teePos.z - 0.52;
+      const dny = getContinuousHeight(dnx, dnz);
+      dnGroup.position.set(dnx, Math.max(0.02, dny), dnz);
+      dnGroup.rotation.y = dnSide > 0 ? -0.35 : 0.35;
+      courseGroup.add(dnGroup);
+    }
+
     // Letreritos de madera "Torreón" en las trampas de arena (solo en El Molino, NO en El Bosque)
     if (!isBosque && [1, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 16, 17, 18].includes(meta.num)) {
       const sandList = [];
@@ -7325,8 +7372,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v104';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v104';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v105';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v105';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7356,12 +7403,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=104',
-      './chips.js?v=104',
-      './skins.js?v=104',
-      './club-steal.js?v=104',
-      './el-bosque-holes.js?v=104',
-      './cafe-golf.js?v=104',
+      './app.js?v=105',
+      './chips.js?v=105',
+      './skins.js?v=105',
+      './club-steal.js?v=105',
+      './el-bosque-holes.js?v=105',
+      './cafe-golf.js?v=105',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
