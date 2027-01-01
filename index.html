@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png?v=7" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=7" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=7" />
-  <link rel="stylesheet" href="./styles.css?v=88" />
+  <link rel="stylesheet" href="./styles.css?v=96" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
@@ -145,10 +145,10 @@
             </span>
             <span class="game-btn-text">
               <span class="cafe-btn-title-row">
-                <strong>Café Golf · El Molino</strong>
+                <strong>Café Golf · 2 Campos 3D</strong>
                 <span class="cafe-btn-badge">3D LIVE</span>
               </span>
-              <small>18 hoyos reales de El Molino · ¡Toca para jugar!</small>
+              <small>El Molino &amp; El Bosque · 18 hoyos c/u · ¡Elige campo!</small>
             </span>
             <span class="game-btn-arrow cafe-btn-arrow">→</span>
           </button>
@@ -962,28 +962,62 @@
     </div>
   </div>
 
+  <!-- MODAL CAFÉ GOLF: ELEGIR CAMPO (EL MOLINO / EL BOSQUE) -->
+  <div id="cafe-course-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">⛳ Elige tu Campo de Golf 3D</h3>
+        <button type="button" class="btn-close-x" data-close="cafe-course-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <p class="helper-text">Selecciona el campo de 18 hoyos en León, Guanajuato que quieres jugar:</p>
+        <div class="cafe-course-picker">
+          <button type="button" id="cafe-pick-molino" class="cafe-course-card molino">
+            <span class="cafe-course-icon">⛳</span>
+            <span class="cafe-course-meta">
+              <strong>Club de Golf El Molino</strong>
+              <small>18 hoyos · Par 72 · Cañón, Driving Range, Globos y Retos</small>
+            </span>
+            <span class="cafe-course-go">Jugar →</span>
+          </button>
+
+          <button type="button" id="cafe-pick-bosque" class="cafe-course-card bosque">
+            <span class="cafe-course-icon">🌲</span>
+            <span class="cafe-course-meta">
+              <strong>El Bosque Country Club <span class="cafe-new-pill">NUEVO</span></strong>
+              <small>18 hoyos · Par 72 · 7,035 yds · Lagos con patos, águilas y pericos</small>
+            </span>
+            <span class="cafe-course-go">Jugar →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL CAFÉ GOLF: ENVIAR RETO 1v1 POR WHATSAPP -->
   <div id="cafe-challenge-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet compact-sheet">
       <div class="modal-header">
-        <h3 class="modal-title">⚔️ Retar por WhatsApp</h3>
+        <h3 class="modal-title">⚔️ Retar en 1 Clic · WhatsApp</h3>
         <button type="button" class="btn-close-x" data-close="cafe-challenge-modal">✕</button>
       </div>
       <div class="compact-body">
-        <p class="helper-text">Tu amigo verá la <strong>repetición en sombra difuminada</strong> de tus golpes y al terminar les llegará el score final a los dos.</p>
+        <p class="helper-text">Comparte tu jugada para competir 1 vs 1: tu rival verá cada golpe tuyo en <strong>sombra difuminada antes de tirar</strong> y al final les llega el ganador a los dos.</p>
         <div id="cafe-ch-summary" class="cafe-ch-summary-box"></div>
-        <div class="form-field" style="margin-top:10px;">
-          <label for="cafe-ch-phone" style="font-size:12px;font-weight:700;color:#0f172a;display:block;margin-bottom:4px;">Tu WhatsApp (opcional, 10 dígitos, para que te llegue el resultado final):</label>
-          <input type="tel" id="cafe-ch-phone" class="input-field" placeholder="Ej. 4771234567" maxlength="15" inputmode="tel" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:14px;" />
-        </div>
         <div class="summary-footer-actions" style="margin-top:12px;">
-          <button type="button" id="cafe-btn-send-challenge-wa" class="btn btn-whatsapp">
-            💬 Enviar Reto por WhatsApp (comparte app + tu jugada)
+          <button type="button" id="cafe-btn-send-challenge-wa" class="btn btn-whatsapp" style="font-size:15px;padding:13px 16px;">
+            ⚔️ Enviar Reto por WhatsApp
           </button>
           <button type="button" id="cafe-btn-copy-challenge" class="btn btn-secondary">
             📋 Copiar link del reto
           </button>
         </div>
+        <details style="margin-top:10px;">
+          <summary style="font-size:12px;font-weight:700;color:#475569;cursor:pointer;">📱 Opcional: agregar tu WhatsApp para recibir el resultado directo</summary>
+          <div class="form-field" style="margin-top:6px;">
+            <input type="tel" id="cafe-ch-phone" class="input-field" placeholder="Tu WhatsApp (10 dígitos, ej. 4771234567)" maxlength="15" inputmode="tel" style="width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:14px;" />
+          </div>
+        </details>
         <div id="cafe-ch-history" style="margin-top:12px;"></div>
       </div>
     </div>
@@ -1032,10 +1066,11 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./chips.js?v=95"></script>
-  <script src="./app.js?v=95"></script>
-  <script src="./skins.js?v=95"></script>
-  <script src="./club-steal.js?v=95"></script>
-  <script src="./cafe-golf.js?v=95"></script>
+  <script src="./chips.js?v=96"></script>
+  <script src="./app.js?v=96"></script>
+  <script src="./skins.js?v=96"></script>
+  <script src="./club-steal.js?v=96"></script>
+  <script src="./el-bosque-holes.js?v=96"></script>
+  <script src="./cafe-golf.js?v=96"></script>
 </body>
 </html>

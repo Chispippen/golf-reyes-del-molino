@@ -5,6 +5,19 @@
 
 (() => {
   const RECORDS_KEY = 'golf_reyes_molino_cafe_records_v1';
+  const BOSQUE_RECORDS_KEY = 'golf_reyes_molino_bosque_records_v1';
+  let currentCourseId = 'molino'; // 'molino' | 'bosque'
+  function getActiveHoles() {
+    return currentCourseId === 'bosque' && Array.isArray(window.EL_BOSQUE_3D_HOLES)
+      ? window.EL_BOSQUE_3D_HOLES
+      : EL_MOLINO_3D_HOLES;
+  }
+  function getCourseLabel() {
+    return currentCourseId === 'bosque' ? 'El Bosque' : 'El Molino';
+  }
+  function getRecordsStorageKey() {
+    return currentCourseId === 'bosque' ? BOSQUE_RECORDS_KEY : RECORDS_KEY;
+  }
 
   // 18 Hoyos 3D inspirados en Club de Golf El Molino (León, Gto.)
   // Leyenda extra: 'A' = Trampa de arena LEVANTADA | 's' = Trampa chiquita | 'L' = Fairway un piso abajo (-0.55)
@@ -460,6 +473,8 @@
 
   // ==================== DOM ====================
   const btnOpenCafe = document.getElementById('btn-coffee-golf');
+  const btnPickMolino = document.getElementById('cafe-pick-molino');
+  const btnPickBosque = document.getElementById('cafe-pick-bosque');
   const btnHome = document.getElementById('cafe-btn-home');
   const btnPrev = document.getElementById('cafe-btn-prev');
   const btnNext = document.getElementById('cafe-btn-next');
@@ -556,7 +571,8 @@
       clearTimeout(tid);
       if (!res.ok) return;
       const json = await res.json();
-      const remotePlayers = json && json.data && json.data.players ? json.data.players : null;
+      const bucketKey = currentCourseId === 'bosque' ? 'bosquePlayers' : 'players';
+      const remotePlayers = json && json.data && json.data[bucketKey] ? json.data[bucketKey] : null;
       if (!remotePlayers) return;
       const localRecs = loadRecords();
       const merged = mergePlayerRecords(localRecs, remotePlayers);
@@ -578,20 +594,25 @@
       const key = getUserKey();
       const ctrlGet = new AbortController();
       const tidGet = setTimeout(() => ctrlGet.abort(), 4500);
-      let remotePlayers = {};
+      const bucketKey = currentCourseId === 'bosque' ? 'bosquePlayers' : 'players';
+      let fullData = { players: {}, bosquePlayers: {} };
       try {
         const resGet = await fetch(GLOBAL_SCORES_URL, { signal: ctrlGet.signal, cache: 'no-store' });
         clearTimeout(tidGet);
         if (resGet.ok) {
           const json = await resGet.json();
-          if (json && json.data && json.data.players && typeof json.data.players === 'object') {
-            remotePlayers = json.data.players;
+          if (json && json.data && typeof json.data === 'object') {
+            fullData = {
+              players: json.data.players && typeof json.data.players === 'object' ? json.data.players : {},
+              bosquePlayers: json.data.bosquePlayers && typeof json.data.bosquePlayers === 'object' ? json.data.bosquePlayers : {}
+            };
           }
         }
       } catch {
         clearTimeout(tidGet);
       }
 
+      const remotePlayers = fullData[bucketKey];
       const prevRemote = remotePlayers[key] || { name: meRecord.name, holes: {}, updatedAt: 0 };
       const mergedHoles = { ...(prevRemote.holes || {}) };
       for (const [hNum, sc] of Object.entries(meRecord.holes || {})) {
@@ -599,9 +620,13 @@
           mergedHoles[hNum] = sc;
         }
       }
+      const prevBest18 = typeof prevRemote.best18 === 'number' ? prevRemote.best18 : null;
+      const myBest18 = typeof meRecord.best18 === 'number' ? meRecord.best18 : null;
+      const best18 = (prevBest18 && myBest18) ? Math.min(prevBest18, myBest18) : (myBest18 || prevBest18 || null);
       remotePlayers[key] = {
         name: String(meRecord.name).slice(0, 40),
         holes: mergedHoles,
+        best18,
         updatedAt: Date.now()
       };
 
@@ -614,7 +639,7 @@
       await fetch(GLOBAL_SCORES_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: 'golf_molino_scores', data: { players: remotePlayers } }),
+        body: JSON.stringify({ name: 'golf_molino_scores', data: fullData }),
         signal: ctrlPut.signal
       });
       clearTimeout(tidPut);
@@ -905,7 +930,7 @@
       challengeBanner.classList.add('hidden');
       return;
     }
-    const meta = EL_MOLINO_3D_HOLES[currentHoleIdx];
+    const meta = getActiveHoles()[currentHoleIdx];
     const hData = getActiveChallengeHoleData(meta.num);
     challengeBanner.classList.remove('hidden');
     chVsEl.textContent = `⚔️ RETO vs ${activeChallenge.name}`;
@@ -929,6 +954,7 @@
     const cid = 'c' + Date.now().toString(36);
     const payload = {
       id: cid,
+      c: currentCourseId,
       n: getCurrentUserName(),
       p: rawPhone.slice(-12),
       h: compactHoles
@@ -948,7 +974,7 @@
 
     const encoded = toBase64Url(JSON.stringify(payload));
     const base = window.location.href.split('?')[0].split('#')[0];
-    return `${base}?v=89&reto=${encoded}`;
+    return `${base}?v=96&reto=${encoded}`;
   }
 
   function buildChallengeInviteText(url) {
@@ -956,13 +982,13 @@
     const totalStrokes = holeList.reduce((acc, item) => acc + item.s, 0);
     const holeNums = holeList.map((item) => item.h).join(', ');
     return [
-      `⚔️ *¡TE RETO EN GOLF REYES DEL MOLINO · CAFÉ GOLF 3D!* ⛳`,
-      `*${getCurrentUserName()}* te comparte la app y te reta 1 vs 1:`,
-      `🏌️ Hoyos: *${holeNums}* (${holeList.length} hoyo${holeList.length === 1 ? '' : 's'})`,
+      `⚔️ *¡TE RETO EN ${getCourseLabel().toUpperCase()} · CAFÉ GOLF 3D!* ⛳`,
+      `*${getCurrentUserName()}* te comparte la app Golf Reyes del Molino y te reta 1 vs 1:`,
+      `🏌️ Campo: *${getCourseLabel()}* · Hoyos: *${holeNums}*`,
       `🎯 Mi score: *${totalStrokes} golpes*`,
-      `👻 Verás la repetición en sombra difuminada de mis golpes mientras juegas. ¡Al final nos llega el ganador oficial a los dos!`,
+      `👻 Verás cada golpe mío en sombra difuminada antes de tirar. ¡Al final nos llega el ganador a los dos!`,
       '',
-      '📲 Abre la app y acepta mi reto aquí:',
+      '📲 Toca aquí para aceptar el reto:',
       url
     ].join('\n');
   }
@@ -1158,6 +1184,7 @@
       if (!decoded || !decoded.n || !Array.isArray(decoded.h) || decoded.h.length === 0) return;
       pendingChallengeFromUrl = {
         id: String(decoded.id || ''),
+        course: decoded.c === 'bosque' ? 'bosque' : 'molino',
         name: String(decoded.n).slice(0, 32),
         phone: String(decoded.p || '').replace(/\D/g, ''),
         holes: decoded.h,
@@ -1176,7 +1203,7 @@
   // ==================== RÉCORDS Y RANKING ====================
   function loadRecords() {
     try {
-      const raw = localStorage.getItem(RECORDS_KEY);
+      const raw = localStorage.getItem(getRecordsStorageKey());
       const parsed = raw ? JSON.parse(raw) : {};
       return parsed && typeof parsed === 'object' ? parsed : {};
     } catch {
@@ -1186,7 +1213,7 @@
 
   function saveRecords(recs) {
     try {
-      localStorage.setItem(RECORDS_KEY, JSON.stringify(recs));
+      localStorage.setItem(getRecordsStorageKey(), JSON.stringify(recs));
     } catch {
       // ignore
     }
@@ -1219,23 +1246,25 @@
 
   function calcTotalStars(userRec) {
     if (!userRec || !userRec.holes) return 0;
+    const activeHoles = getActiveHoles();
     let sum = 0;
     for (let i = 0; i < 18; i++) {
       const sc = userRec.holes[i + 1];
-      if (typeof sc === 'number') sum += calcStarsForHole(sc, EL_MOLINO_3D_HOLES[i].par);
+      if (typeof sc === 'number') sum += calcStarsForHole(sc, activeHoles[i].par);
     }
     return sum;
   }
 
   function calcBestTotalScore(userRec) {
     if (!userRec || !userRec.holes) return { played: 0, total: 0, parSum: 0 };
+    const activeHoles = getActiveHoles();
     let played = 0, total = 0, parSum = 0;
     for (let i = 0; i < 18; i++) {
       const sc = userRec.holes[i + 1];
       if (typeof sc === 'number') {
         played++;
         total += sc;
-        parSum += EL_MOLINO_3D_HOLES[i].par;
+        parSum += activeHoles[i].par;
       }
     }
     return { played, total, parSum };
@@ -1435,7 +1464,7 @@
     const dirZ = dz / dist;
 
     // Ángulo exacto detrás de la bola apuntando directo hacia la bandera
-    const isHole6Tee = withIntroOffset && EL_MOLINO_3D_HOLES[currentHoleIdx] && EL_MOLINO_3D_HOLES[currentHoleIdx].num === 6;
+    const isHole6Tee = withIntroOffset && currentCourseId === 'molino' && getActiveHoles()[currentHoleIdx] && getActiveHoles()[currentHoleIdx].num === 6;
     const extraRad = isHole6Tee ? 2.8 : 0;
     const targetAz = Math.atan2(ball.z - cupPos.z, ball.x - cupPos.x);
     const targetPol = dist < 5.5 ? 0.96 : 1.06;
@@ -1496,8 +1525,10 @@
   let skyBalloons = [];   // Globos aerostáticos de colores en movimiento (incl. amarillo "EL MOLINO")
   let skyBlimp = null;    // Zepelín amarillo cada 2 hoyos ("tu madre castor!")
   let skyPlane = null;    // Avioncito en Hoyos 1, 9 y 11 (solo castorcito atrás)
-  let courseEagles = [];  // Dos águilas volando bajo de repente en el Hoyo 13
+  let courseEagles = [];  // Dos águilas volando bajo de repente en el Hoyo 13 (y en El Bosque)
   let courseHerons = [];  // Garzas blancas paradas en el pantano a la izquierda del green del Hoyo 15
+  let courseDucks = [];   // Patos nadando en los lagos de El Bosque
+  let courseParrots = []; // Pericos verdes volando en El Bosque
   let courseDeers = [];   // Venados chiquitos del Molino (pasando cada 2 hoyos, corriendo cada 5 dejando marcas, y comiendo hierba)
   let courseTorero = null; // Torerito chiquitito con capote toreando cerca del green (Hoyos 7, 9, 12 y 14)
   let partyCarts = [];     // Carritos de golf fiesteros (1 o 2 juntos, blanco/negro) pasando por el rough con música y amigos!
@@ -1689,7 +1720,7 @@
         // Green con desniveles naturales en TODOS los hoyos (+ pisos 'Q'/'Z' en greens multi-piso)
         const gWave = (Math.sin(vr * 1.15 + vc * 0.95 + currentHoleIdx * 1.7) * 0.11 +
           Math.cos(vr * 0.75 - vc * 1.1 + currentHoleIdx * 1.1) * 0.07) * (currentWavyGreen ? 1.45 : 1.0);
-        const isHole6 = EL_MOLINO_3D_HOLES[currentHoleIdx] && EL_MOLINO_3D_HOLES[currentHoleIdx].num === 6;
+        const isHole6 = currentCourseId === 'molino' && getActiveHoles()[currentHoleIdx] && getActiveHoles()[currentHoleIdx].num === 6;
         if (touchesZ && touchesQ) {
           row.push(currentGreenElev + 0.61 + gWave * 0.5);
         } else if (touchesZ) {
@@ -1807,6 +1838,8 @@
     skyPlane = null;
     courseEagles = [];
     courseHerons = [];
+    courseDucks = [];
+    courseParrots = [];
     courseDeers = [];
     courseTorero = null;
     partyCarts = [];
@@ -1815,7 +1848,8 @@
     deerTrackCount = 0;
     flagMesh = null;
 
-    const meta = EL_MOLINO_3D_HOLES[idx];
+    const isBosque = currentCourseId === 'bosque';
+    const meta = getActiveHoles()[idx];
     currentGreenElev = typeof meta.greenElev === 'number' ? meta.greenElev : 0;
     currentTeeElev = typeof meta.teeElev === 'number' ? meta.teeElev : 0;
     currentTwoTier = !!meta.twoTierGreen;
@@ -2131,8 +2165,8 @@
           }
         }
 
-        // En Hoyo 6, líneas muy sutiles en el fairway a partir de los edificios indicando el declive de derecha a izquierda
-        if (meta.num === 6 && r >= 3 && r <= 11 && c >= 3 && c <= 6) {
+        // En Hoyo 6 de El Molino, líneas muy sutiles en el fairway a partir de los edificios indicando el declive de derecha a izquierda
+        if (!isBosque && meta.num === 6 && r >= 3 && r <= 11 && c >= 3 && c <= 6) {
           const lineGeoF = new THREE.BoxGeometry(0.28, 0.007, 0.02);
           const lineMatF = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.34 });
           for (let k = 0; k < 2; k++) {
@@ -2376,8 +2410,8 @@
           binGroup.position.set(bx, by, bz);
           courseGroup.add(binGroup);
 
-          // Carrito de tacos al pastor con trompo naranja + cliente gordito de barba, bigote, gorra negra y vestido de negro (Hoyos 3, 9, 12 y 16)
-          if ([3, 9, 12, 16].includes(meta.num)) {
+          // Carrito de tacos al pastor con trompo naranja + cliente gordito de barba, bigote, gorra negra y vestido de negro (solo El Molino)
+          if (!isBosque && [3, 9, 12, 16].includes(meta.num)) {
             const tacoSide = -sideSign;
             const tx = x + tacoSide * 1.18;
             const tz = z + 0.08;
@@ -2989,15 +3023,17 @@
 
     const isSpecialShape = (c) => c.isCartoonHead || c.isSimiStyle || c.isHouseBalloon || c.isVaderBalloon;
     const allFlyingPool = [
-      { bg: '#facc15', band: '#14532d', trim: '#fde047', fg: '#ffffff', label: 'EL MOLINO', fontSize: 38, x: -8, y: 3.1, z: -5, vx: 0.0042, vz: 0.0012, scale: 0.64 },
+      { bg: '#facc15', band: '#14532d', trim: '#fde047', fg: '#ffffff', label: isBosque ? 'EL BOSQUE' : 'EL MOLINO', fontSize: 38, x: -8, y: 3.1, z: -5, vx: 0.0042, vz: 0.0012, scale: 0.64 },
       { ...sp1, x: 9, y: 2.6, z: -1, vx: -0.0038, vz: 0.0010, scale: isSpecialShape(sp1) ? 0.72 : 0.62 },
       { ...sp2, x: -10, y: 3.7, z: 4, vx: 0.0035, vz: -0.0012, scale: isSpecialShape(sp2) ? 0.72 : 0.60 },
       { ...sp3, x: 7, y: 4.3, z: -9, vx: -0.0032, vz: 0.0014, scale: isSpecialShape(sp3) ? 0.72 : 0.60 }
     ];
-    // Total por hoyo: 2, 3 o máximo 4 globos (incluyendo el aterrizado si aparece)
-    const maxBalloonsThisHole = 2 + Math.floor(Math.random() * 3); // 2, 3 o 4
-    const wantLanded = Math.random() < 0.65;
-    const flyingCount = Math.max(1, wantLanded ? maxBalloonsThisHole - 1 : maxBalloonsThisHole);
+    // Total por hoyo: en El Molino 2 a 4 globos; en El Bosque aparecen con MENOS frecuencia (solo ~42% de hoyos y 1-2 globos)
+    const maxBalloonsThisHole = isBosque
+      ? (Math.random() < 0.42 ? 1 + Math.floor(Math.random() * 2) : 0)
+      : 2 + Math.floor(Math.random() * 3);
+    const wantLanded = isBosque ? false : Math.random() < 0.65;
+    const flyingCount = maxBalloonsThisHole === 0 ? 0 : Math.max(1, wantLanded ? maxBalloonsThisHole - 1 : maxBalloonsThisHole);
     const balloonConfigs = allFlyingPool.slice(0, flyingCount);
 
     const matBasket = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
@@ -3191,8 +3227,8 @@
       });
     }
 
-    // Cada 2 hoyos (más seguido!), pasa el zepelín amarillo GRANDE y MUY LENTO con letrero "tu madre castor!" a los lados
-    if (meta.num % 2 === 0) {
+    // Cada 2 hoyos (solo El Molino), pasa el zepelín amarillo GRANDE y MUY LENTO con letrero "tu madre castor!" a los lados
+    if (!isBosque && meta.num % 2 === 0) {
       const zc = document.createElement('canvas');
       zc.width = 1024;
       zc.height = 256;
@@ -3398,7 +3434,7 @@
     }
 
     const halfW = (gridCols * TILE_SIZE) * 0.46;
-    if (meta.num % 5 === 0) {
+    if (!isBosque && meta.num % 5 === 0) {
       // Cada 5 hoyos: 5 venados CORRIENDO rápido cruzando por el green y trampas dejando huellas!
       for (let di = 0; di < 5; di++) {
         const dObj = createDeerMesh();
@@ -3421,7 +3457,7 @@
           stepAccum: 0
         });
       }
-    } else if (meta.num % 2 === 0) {
+    } else if (!isBosque && meta.num % 2 === 0) {
       // Cada 2 hoyos: 2 a 5 venados pasando tranquilos caminando por el campo
       const deerCount = 2 + Math.floor(Math.random() * 4);
       const crossZ = meta.num === 6 ? cupPos.z * 0.48 : (teePos.z + cupPos.z) * 0.5;
@@ -3449,8 +3485,8 @@
       }
     }
 
-    // De repente (~68% de los hoyos), 1 o 2 venados comiendo hierba / plantas cerca de árboles o en el rough
-    if (Math.random() < 0.68) {
+    // De repente (~68% de los hoyos, solo El Molino), 1 o 2 venados comiendo hierba / plantas cerca de árboles o en el rough
+    if (!isBosque && Math.random() < 0.68) {
       const grazeSpots = [];
       if (treeObstacles.length) {
         treeObstacles.forEach((t) => grazeSpots.push({ x: t.x + 0.72, z: t.z + 0.45 }));
@@ -3574,8 +3610,8 @@
       }
     }
 
-    // ==================== ✈️ AVIÓN REALISTA CON VENTANITAS EN HOYOS 1, 9 Y 11 (SOLO UNA VEZ · SOLO CASTORCITO EN COLA) ====================
-    if ([1, 9, 11].includes(meta.num)) {
+    // ==================== ✈️ AVIÓN REALISTA CON VENTANITAS EN HOYOS 1, 9 Y 11 (SOLO EL MOLINO) ====================
+    if (!isBosque && [1, 9, 11].includes(meta.num)) {
       const planeGroup = new THREE.Group();
       const matPlaneWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, metalness: 0.12 });
       const matPlaneBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35, metalness: 0.15 });
@@ -3741,8 +3777,8 @@
       skyPlane = { mesh: planeGroup, prop: propGroup, x: -10, baseY: 2.05, z: -1.6, vx: 0.075, done: false };
     }
 
-    // ==================== 🦅 HOYO 13: DOS ÁGUILAS VOLANDO BAJO DE REPENTE ====================
-    if (meta.num === 13) {
+    // ==================== 🦅 DOS ÁGUILAS VOLANDO BAJO (HOYO 13 EL MOLINO + EL BOSQUE) ====================
+    if ((!isBosque && meta.num === 13) || (isBosque && meta.num % 3 === 1)) {
       const matEagleBody = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.85 });
       const matEagleWing = new THREE.MeshStandardMaterial({ color: 0x29180d, roughness: 0.85, side: THREE.DoubleSide });
       const matEagleWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 });
@@ -3802,8 +3838,8 @@
       }
     }
 
-    // ==================== 🏌️ HOYO 1 LADO IZQUIERDO: ZONA DE PRÁCTICA (DRIVING RANGE) CON MARCAS DE YARDAS PEGADO AL CAMPO ====================
-    if (meta.num === 1) {
+    // ==================== 🏌️ HOYO 1 LADO IZQUIERDO: ZONA DE PRÁCTICA (DRIVING RANGE) (SOLO EL MOLINO) ====================
+    if (!isBosque && meta.num === 1) {
       const rangeGroup = new THREE.Group();
       const rangeCenterX = -5.45;
       const rangeWidth = 3.6;
@@ -3922,8 +3958,8 @@
       courseGroup.add(rangeGroup);
     }
 
-    // ==================== 🌿🦢 HOYO 15 LADO IZQUIERDO DEL GREEN: PANTANO CON PLANTAS SALIENDO Y GARZAS ====================
-    if (meta.num === 15) {
+    // ==================== 🌿🦢 HOYO 15 LADO IZQUIERDO DEL GREEN: PANTANO CON PLANTAS SALIENDO Y GARZAS (SOLO EL MOLINO) ====================
+    if (!isBosque && meta.num === 15) {
       const swampGroup = new THREE.Group();
       const matSwampMoss = new THREE.MeshStandardMaterial({ color: 0x2f4f24, roughness: 0.92, transparent: true, opacity: 0.88 });
       const matLilyPad = new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.78 });
@@ -4033,8 +4069,8 @@
       courseGroup.add(swampGroup);
     }
 
-    // ==================== 🏢🌊 HOYO 6: RÍO PASANDO A LA IZQUIERDA + EDIFICIO BLANCO ALTO ALTO Y EDIFICIO CAFÉ A LA DERECHA ====================
-    if (meta.num === 6) {
+    // ==================== 🏢🌊 HOYO 6: RÍO PASANDO A LA IZQUIERDA + EDIFICIO BLANCO ALTO ALTO Y EDIFICIO CAFÉ A LA DERECHA (SOLO EL MOLINO) ====================
+    if (!isBosque && meta.num === 6) {
       const h6Group = new THREE.Group();
 
       // 1) Río pasando por todo el lado izquierdo con corriente de agua animada, espuma y orilla exterior con piedras
@@ -4381,8 +4417,8 @@
       courseGroup.add(h6Group);
     }
 
-    // ==================== ⛳ HOYO 8: CARRITO DE GOLF PARA 8 PERSONAS + LLANTA DE PIEDRA A LA IZQUIERDA DEL GREEN ====================
-    if (meta.num === 8) {
+    // ==================== ⛳ HOYO 8: CARRITO DE GOLF PARA 8 PERSONAS + LLANTA DE PIEDRA A LA IZQUIERDA DEL GREEN (SOLO EL MOLINO) ====================
+    if (!isBosque && meta.num === 8) {
       const lx = cupPos.x - TILE_SIZE * 3.1;
       const lz = cupPos.z - 0.1;
       const ly = getContinuousHeight(lx, lz);
@@ -4456,8 +4492,8 @@
       courseGroup.add(stoneWheelGroup);
     }
 
-    // ==================== 🐂 TORERITO CHIQUITITO CON CAPOTE ESTÉTICO CERCA DEL GREEN (HOYOS 7, 9, 12 Y 14) ====================
-    if ([7, 9, 12, 14].includes(meta.num)) {
+    // ==================== 🐂 TORERITO CHIQUITITO CON CAPOTE ESTÉTICO CERCA DEL GREEN (SOLO EL MOLINO) ====================
+    if (!isBosque && [7, 9, 12, 14].includes(meta.num)) {
       const torGroup = new THREE.Group();
       const matBlackT = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 });
       const matGoldT = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.55 });
@@ -4543,8 +4579,8 @@
       courseTorero = { group: torGroup, upper, capotePivot };
     }
 
-    // ==================== 🎉 CARRITOS DE GOLF FIESTEROS EN EL ROUGH (1 O 2 JUNTOS, UN HOYO SÍ / UN HOYO NO) ====================
-    if (meta.num % 2 === 1) {
+    // ==================== 🎉 CARRITOS DE GOLF FIESTEROS EN EL ROUGH (SOLO EL MOLINO) ====================
+    if (!isBosque && meta.num % 2 === 1) {
       const buildPartyCartMesh = (isBlackCart) => {
         const pcGroup = new THREE.Group();
         const bodyMat = new THREE.MeshStandardMaterial({ color: isBlackCart ? 0x111827 : 0xf8fafc, roughness: 0.35, metalness: 0.25 });
@@ -4749,8 +4785,8 @@
       }
     }
 
-    // ==================== 🍻 CARRITO DE SERVICIO DE BEBIDAS CON PERSONA DE BIGOTE Y GORRA VERDE (HOYOS 5, 9, 13, 14 Y 17) ====================
-    if ([5, 9, 13, 14, 17].includes(meta.num)) {
+    // ==================== 🍻 CARRITO DE SERVICIO DE BEBIDAS (SOLO EL MOLINO) ====================
+    if (!isBosque && [5, 9, 13, 14, 17].includes(meta.num)) {
       const bevGroup = new THREE.Group();
       const matWhiteB = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
       const matGreenB = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.55 });
@@ -4848,8 +4884,8 @@
       courseGroup.add(bevGroup);
     }
 
-    // ==================== 👏 GALERÍA DE ESPECTADORES ESPERANDO EL TIRO PARA APLAUDIR (HOYOS 1, 9 Y 18) ====================
-    if ([1, 9, 18].includes(meta.num)) {
+    // ==================== 👏 GALERÍA DE ESPECTADORES ESPERANDO EL TIRO PARA APLAUDIR (SOLO EL MOLINO) ====================
+    if (!isBosque && [1, 9, 18].includes(meta.num)) {
       const matWhiteCap = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
       const matPantsSpec = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
       const matKhakiSpec = new THREE.MeshStandardMaterial({ color: 0xb08968, roughness: 0.85 });
@@ -5331,6 +5367,96 @@
       }
     }
 
+    // ==================== 🦆🦜 EL BOSQUE: PATOS EN LOS LAGOS Y PERICOS VERDES VOLANDO ====================
+    if (isBosque) {
+      // 1) Patos nadando en TODOS los lagos ('W') de El Bosque!
+      const lakeSpots = [];
+      for (let r = 0; r < gridRows; r++) {
+        for (let c = 0; c < gridCols; c++) {
+          if (holeGrid[r][c] === 'W') lakeSpots.push(gridToWorld(r, c));
+        }
+      }
+      if (lakeSpots.length > 0) {
+        const duckCount = Math.min(5, Math.max(2, Math.floor(lakeSpots.length / 4)));
+        const matDuckBody = new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.75 });
+        const matDuckWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 });
+        const matDuckHead = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.45, metalness: 0.15 });
+        const matDuckBill = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
+
+        for (let di = 0; di < duckCount; di++) {
+          const spot = lakeSpots[Math.floor((di / duckCount) * lakeSpots.length)];
+          const dg = new THREE.Group();
+          const bodyD = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 7), di % 2 === 0 ? matDuckBody : matDuckWhite);
+          bodyD.scale.set(0.85, 0.72, 1.38);
+          bodyD.position.y = 0.06;
+          const headD = new THREE.Mesh(new THREE.SphereGeometry(0.062, 8, 7), di % 2 === 0 ? matDuckHead : matDuckWhite);
+          headD.position.set(0, 0.15, 0.10);
+          const billD = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.024, 0.085), matDuckBill);
+          billD.position.set(0, 0.14, 0.175);
+          const tailD = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.09, 5), di % 2 === 0 ? matDuckBody : matDuckWhite);
+          tailD.rotation.x = -Math.PI / 3;
+          tailD.position.set(0, 0.09, -0.14);
+          dg.add(bodyD, headD, billD, tailD);
+          dg.position.set(spot.x, 0.015, spot.z);
+          courseGroup.add(dg);
+          courseDucks.push({
+            mesh: dg,
+            cx: spot.x,
+            cz: spot.z,
+            radius: 0.28 + (di % 3) * 0.12,
+            speed: 0.55 + (di % 3) * 0.18,
+            phase: di * 1.7
+          });
+        }
+      }
+
+      // 2) Parvada de 3 PERICOS verdes/amarillos/rojos volando alegremente en El Bosque!
+      if (meta.num % 2 === 0) {
+        const matParrotGreen = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.6 });
+        const matParrotWing = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.6, side: THREE.DoubleSide });
+        const matParrotYellow = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 });
+        const matParrotRed = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.55 });
+
+        for (let pi = 0; pi < 3; pi++) {
+          const pg = new THREE.Group();
+          const bodyP = new THREE.Mesh(new THREE.SphereGeometry(0.095, 8, 7), matParrotGreen);
+          bodyP.scale.set(1.5, 0.8, 0.85);
+          const headP = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 7), matParrotYellow);
+          headP.position.set(0.16, 0.03, 0);
+          const beakP = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.07, 5), matParrotRed);
+          beakP.rotation.z = -Math.PI / 2;
+          beakP.position.set(0.23, 0.015, 0);
+          const tailP = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 0.07), matParrotRed);
+          tailP.position.set(-0.22, 0, 0);
+
+          const wLP = new THREE.Group();
+          wLP.position.set(0, 0.02, -0.06);
+          const wLM = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.34), matParrotWing);
+          wLM.position.set(0, 0, -0.17);
+          wLP.add(wLM);
+
+          const wRP = new THREE.Group();
+          wRP.position.set(0, 0.02, 0.06);
+          const wRM = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.34), matParrotWing);
+          wRM.position.set(0, 0, 0.17);
+          wRP.add(wRM);
+
+          pg.add(bodyP, headP, beakP, tailP, wLP, wRP);
+          pg.scale.setScalar(1.05);
+          courseGroup.add(pg);
+          courseParrots.push({
+            mesh: pg,
+            wingL: wLP,
+            wingR: wRP,
+            offsetX: -pi * 0.95,
+            offsetZ: (pi - 1) * 0.9,
+            baseY: 2.35 + (pi % 2) * 0.35,
+            phase: pi * 1.15
+          });
+        }
+      }
+    }
+
     scene.add(courseGroup);
   }
 
@@ -5362,7 +5488,7 @@
 
   function loadHole(idx) {
     currentHoleIdx = Math.max(0, Math.min(17, idx));
-    const meta = EL_MOLINO_3D_HOLES[currentHoleIdx];
+    const meta = getActiveHoles()[currentHoleIdx];
     build3DHole(currentHoleIdx);
     generateWind(meta);
     holeStrokes = 0;
@@ -5502,7 +5628,7 @@
   }
 
   function renderHoleUI() {
-    const meta = EL_MOLINO_3D_HOLES[currentHoleIdx];
+    const meta = getActiveHoles()[currentHoleIdx];
     const recs = loadRecords();
     const me = getOrCreateUserRecord(recs);
     const best = me.holes[meta.num];
@@ -5513,35 +5639,42 @@
     else if (fireDriveReady && holeStrokes === 0) stateTag = ' · 🔥 Driver +10% Fuego';
     else if (isWithinPuttRange()) stateTag = ' · 🏌️ Putt raso';
 
-    holeTitleEl.textContent = `Hoyo ${meta.num}`;
+    holeTitleEl.textContent = `Hoyo ${meta.num} · ${getCourseLabel()}`;
     holeParEl.textContent = `Par ${meta.par} · ${meta.yards} yds · ${meta.zone}${stateTag}`;
     bestTextEl.textContent = `Mejor puntuación: ${typeof best === 'number' ? best : '—'}`;
     holeStarsEl.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     strokesNumEl.textContent = String(holeStrokes);
     totalStarsEl.textContent = String(calcTotalStars(me));
     if (btnTop5) {
-      // Tarjeta en vivo "🏆 TOP 5 SCORES" arriba a la derecha al inicio de Café Golf (Hoyo 1 antes de salir)
+      // Tarjeta en vivo "🏆 TOP 5" arriba a la derecha al inicio de Café Golf (prioriza quienes terminan los 18 hoyos!)
       const showTop5Card = currentHoleIdx === 0 && holeStrokes === 0 && !ball.moving;
       btnTop5.classList.toggle('hidden', !showTop5Card);
+      const headEl = btnTop5.querySelector('.cafe3d-top5-head');
+      if (headEl) headEl.textContent = `🏆 TOP 5 · ${getCourseLabel().toUpperCase()}`;
       if (showTop5Card && top5RowsEl) {
         const sortedTop5 = Object.values(recs)
           .map((r) => {
             const st = calcBestTotalScore(r);
-            return { name: r.name || 'Jugador', played: st.played, total: st.total, diff: st.total - st.parSum };
+            const hasFull18 = typeof r.best18 === 'number' || st.played === 18;
+            const score18 = typeof r.best18 === 'number' ? r.best18 : st.total;
+            const diffVal = hasFull18 ? (score18 - 72) : (st.total - st.parSum);
+            return { name: r.name || 'Jugador', played: hasFull18 ? 18 : st.played, total: score18, diff: diffVal, hasFull18 };
           })
+          .filter((item) => item.played > 0)
           .sort((a, b) => {
+            if (a.hasFull18 !== b.hasFull18) return a.hasFull18 ? -1 : 1;
             if (b.played !== a.played) return b.played - a.played;
-            if (a.played === 0) return 0;
             return a.total - b.total;
           })
           .slice(0, 5);
         const rowsHtml = [];
         for (let i = 0; i < 5; i++) {
           const item = sortedTop5[i];
-          if (item && item.played > 0) {
+          if (item) {
             const diffTxt = item.diff === 0 ? 'E' : item.diff > 0 ? `+${item.diff}` : String(item.diff);
+            const tag18 = item.hasFull18 ? '' : ` · ${item.played}h`;
             rowsHtml.push(
-              `<div class="cafe3d-top5-row"><span class="cafe3d-top5-rank">${i + 1}°</span><span class="cafe3d-top5-name">${window.GolfApp.escapeHtml(item.name)}</span><span class="cafe3d-top5-score">${item.total} (${diffTxt})</span></div>`
+              `<div class="cafe3d-top5-row"><span class="cafe3d-top5-rank">${i + 1}°</span><span class="cafe3d-top5-name">${window.GolfApp.escapeHtml(item.name)}</span><span class="cafe3d-top5-score">${item.total} (${diffTxt})${tag18}</span></div>`
             );
           } else {
             rowsHtml.push(
@@ -5643,7 +5776,7 @@
   }
 
   function getMaxPowerForHole() {
-    const meta = EL_MOLINO_3D_HOLES[currentHoleIdx];
+    const meta = getActiveHoles()[currentHoleIdx];
     const tile = worldToTile(ball.x, ball.z);
     const inSand = tile.type === 'S';
     // Si cae en trampa de arena, pierde ~60% de potencia (queda al 40%)
@@ -5947,6 +6080,34 @@
     // Animar garzas en el pantano del Hoyo 15 inclinando suavemente el cuello para pescar
     for (const hr of courseHerons) {
       hr.neck.rotation.x = 0.18 + Math.sin(clockTime * 1.8 + hr.phase) * 0.24;
+    }
+
+    // Animar patos nadando suavemente en los lagos de El Bosque
+    for (const dk of courseDucks) {
+      const ang = clockTime * dk.speed + dk.phase;
+      const dx = dk.cx + Math.cos(ang) * dk.radius;
+      const dz = dk.cz + Math.sin(ang) * dk.radius;
+      dk.mesh.position.set(dx, 0.015 + Math.sin(clockTime * 3.5 + dk.phase) * 0.012, dz);
+      dk.mesh.rotation.y = Math.atan2(-Math.sin(ang), Math.cos(ang));
+    }
+
+    // Animar pericos verdes volando en parvada sobre El Bosque
+    if (courseParrots.length > 0) {
+      const pCycle = (clockTime + 4.5) % 13.0;
+      const inP = pCycle >= 1.5 && pCycle <= 8.5;
+      const pFrac = inP ? (pCycle - 1.5) / 7.0 : 0;
+      for (const pr of courseParrots) {
+        pr.mesh.visible = inP;
+        if (!inP) continue;
+        const px = 13 - pFrac * 26 + pr.offsetX;
+        const pz = pr.offsetZ + Math.sin(pFrac * Math.PI * 3 + pr.phase) * 1.25;
+        const py = pr.baseY + Math.sin(clockTime * 3.8 + pr.phase) * 0.18;
+        pr.mesh.position.set(px, py, pz);
+        pr.mesh.rotation.y = Math.PI + Math.cos(pFrac * Math.PI * 3 + pr.phase) * 0.16;
+        const pFlap = Math.sin(clockTime * 13.5 + pr.phase) * 0.68;
+        pr.wingL.rotation.x = pFlap;
+        pr.wingR.rotation.x = -pFlap;
+      }
     }
 
     // Animar torerito SIEMPRE toreando de forma continua con pases elegantes del capote!
@@ -6495,7 +6656,7 @@
   }
 
   function completeHole3D() {
-    const meta = EL_MOLINO_3D_HOLES[currentHoleIdx];
+    const meta = getActiveHoles()[currentHoleIdx];
     ball.x = cupPos.x;
     ball.y = cupPos.y;
     ball.z = cupPos.z;
@@ -6520,8 +6681,18 @@
     if (isNewRecord) {
       me.holes[meta.num] = holeStrokes;
       me.updatedAt = Date.now();
-      saveRecords(recs);
     }
+    // Si el jugador completó los 18 hoyos, guardar oficialmente su mejor score de 18 hoyos en el Top 5!
+    const all18Stats = calcBestTotalScore(me);
+    if (all18Stats.played === 18) {
+      const roundSum = currentRoundScores.every((s) => typeof s === 'number')
+        ? currentRoundScores.reduce((a, b) => a + b, 0)
+        : all18Stats.total;
+      if (typeof me.best18 !== 'number' || roundSum < me.best18) {
+        me.best18 = roundSum;
+      }
+    }
+    saveRecords(recs);
     // Guardar y sincronizar el score en la nube global para que todos los usuarios vean quién ha jugado y su score!
     pushMyScoreToGlobal(me);
 
@@ -6612,12 +6783,12 @@
     const diffStr = diff === 0 ? 'E' : diff > 0 ? `+${diff}` : String(diff);
 
     winSpotlight.innerHTML = `
-      <span class="winner-spotlight-badge">⛳ EL MOLINO · 18 HOYOS COMPLETOS</span>
+      <span class="winner-spotlight-badge">⛳ ${getCourseLabel().toUpperCase()} · 18 HOYOS COMPLETOS</span>
       <div class="winner-spotlight-name">${stats.total} Golpes (${diffStr})</div>
       <div class="winner-spotlight-stats">${window.GolfApp.escapeHtml(me.name)} · ${stars} ★ estrellas</div>
     `;
 
-    winGrid.innerHTML = EL_MOLINO_3D_HOLES.map((m) => {
+    winGrid.innerHTML = getActiveHoles().map((m) => {
       const sc = me.holes[m.num];
       return `
         <div class="cafe-win-badge">
@@ -6858,21 +7029,24 @@
   window.addEventListener('resize', resize3D);
 
   // ==================== BOTONES UI ====================
-  function launchCafeScreen(startHoleIdx = 0) {
+  function launchCafeScreen(startHoleIdx = 0, courseId = null) {
+    if (courseId === 'molino' || courseId === 'bosque') {
+      currentCourseId = courseId;
+    }
     window.GolfApp.showScreen('cafe');
     setTimeout(() => {
       initThree();
       resize3D();
       if (pendingChallengeFromUrl) {
         activeChallenge = pendingChallengeFromUrl;
+        if (activeChallenge.course === 'bosque' || activeChallenge.course === 'molino') {
+          currentCourseId = activeChallenge.course;
+        }
         pendingChallengeFromUrl = null;
         const firstHole = activeChallenge.holes[0].h;
         loadHole(firstHole - 1);
-      } else if (!courseGroup) {
-        loadHole(startHoleIdx);
       } else {
-        renderHoleUI();
-        renderChallengeBanner();
+        loadHole(startHoleIdx);
       }
       startLoop();
       fetchGlobalRecords(true);
@@ -6883,7 +7057,25 @@
     btnOpenCafe.addEventListener('click', () => {
       const reg = window.GolfApp.validateUserRegistration();
       if (!reg) return;
-      launchCafeScreen(0);
+      window.GolfApp.openModal('cafe-course-modal');
+    });
+  }
+
+  if (btnPickMolino) {
+    btnPickMolino.addEventListener('click', () => {
+      window.GolfApp.closeModal('cafe-course-modal');
+      activeChallenge = null;
+      currentRoundScores = new Array(18).fill(null);
+      launchCafeScreen(0, 'molino');
+    });
+  }
+
+  if (btnPickBosque) {
+    btnPickBosque.addEventListener('click', () => {
+      window.GolfApp.closeModal('cafe-course-modal');
+      activeChallenge = null;
+      currentRoundScores = new Array(18).fill(null);
+      launchCafeScreen(0, 'bosque');
     });
   }
 
