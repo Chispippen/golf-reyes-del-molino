@@ -2586,7 +2586,8 @@
             { text: 'WOKI TOKEE', bg: '#ffffff', color: '#d9534f', border: '#d9534f' },
             { text: 'crescere tu crédito', bg: '#f97316', color: '#111827', border: '#c2410c' },
             { text: 'Chukapital', bg: '#111827', color: '#0f172a', border: '#ffffff', whiteBox: true },
-            { text: 'Visconti', bg: '#ffffff', color: '#6b3e26', border: '#6b3e26' }
+            { text: 'Visconti', bg: '#ffffff', color: '#6b3e26', border: '#6b3e26' },
+            { text: 'GAMA', bg: '#0f172a', color: '#ffffff', border: '#facc15' }
           ];
           const pickedSponsor = sponsorEntries[Math.floor(Math.random() * sponsorEntries.length)];
 
@@ -3008,6 +3009,7 @@
       { bg: '#15803d', band: '#166534', trim: '#ffffff', fg: '#ffffff', label: 'Club', label2: 'León' },
       { bg: '#f97316', band: '#fb923c', trim: '#111827', fg: '#0f172a', label: 'crescere', label2: 'tu crédito' },
       { bg: '#0b0f19', band: '#ffffff', trim: '#e5e7eb', fg: '#0f172a', label: 'Chukapital', fontSize: 36 },
+      { bg: '#0f172a', band: '#1d4ed8', trim: '#facc15', fg: '#ffffff', label: 'GAMA', fontSize: 48 },
       { isVisconti: true },
       { isCartoonHead: true },
       { isSimiStyle: true },
