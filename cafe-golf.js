@@ -10,23 +10,23 @@
   // Leyenda extra: 'A' = Trampa de arena LEVANTADA | 's' = Trampa chiquita | 'L' = Fairway un piso abajo (-0.55)
   const EL_MOLINO_3D_HOLES = [
     {
-      // Hoyo 1 (Par 4 · 416 yds): Fairway más angosto, trampas LEVANTADAS ('A') en caída y green más grande con trampa izq.
+      // Hoyo 1 (Par 4 · 416 yds): Fairway MÁS ANGOSTO, trampas LEVANTADAS ('A') en caída y green con trampa izq.
       num: 1, par: 4, yards: 416, si: 17, zone: 'Par 4 · 416 yds',
       grid: [
-        '..GPPPPGG..',
-        '.AGPPPPGG..',
-        '.AGPPPPGG..',
-        '..G1GGGG...',
-        '..G1AA1G...',
-        '..GAA1GG...',
-        '..G1AA1G...',
-        '..G1121GT..',
-        '..G1GGGG...',
-        '.TGGVGGGG..',
-        '.TGG1GGGG..',
-        '..GGGGGG...',
-        '..GGBGGG...',
-        '...GGGG....'
+        '...GPPPP...',
+        '..AGPPPP...',
+        '..AGPPPP...',
+        '...G1GG....',
+        '...G1AA....',
+        '...GAA1....',
+        '...G1AA....',
+        '...G121T...',
+        '...G1GG....',
+        '..TGVGGG...',
+        '..TG1GGG...',
+        '...GGGGG...',
+        '...GGBGG...',
+        '....GGG....'
       ]
     },
     {
@@ -98,10 +98,10 @@
       ]
     },
     {
-      // Hoyo 5 (Par 4 · 441 yds · Hcp 1 · SALIDA MUY ALTA Y COCHES SÚPER PEGADOS AL FAIRWAY):
-      // Tee muy alto ('D' = 2.35), lago/río a la IZQUIERDA, calle con coches PEGADITA al fairway ('C' = OB),
-      // río angosto antes del green grande 1 piso arriba
-      num: 5, par: 4, yards: 441, si: 1, zone: 'Hcp 1 · Salida Alta y Calle OB',
+      // Hoyo 5 (Par 4 · 441 yds · Hcp 1 · MÁS LARGO, MÁS ANGOSTO Y PELIGRO REAL CON LOS COCHES):
+      // Imposible llegar de 1 tiro: salida muy alta ('D' = 2.35), fairway súper angosto pegado a la calle ('CC' = OB)
+      // con coches a los que se les sale una llanta, cae una polvera o se rompe el vidrio si les pegas!
+      num: 5, par: 4, yards: 441, si: 1, zone: 'Hcp 1 · Largo, Angosto y Coches OB',
       teeElev: 2.35,
       greenElev: 0.55,
       grid: [
@@ -109,16 +109,21 @@
         'WWGPPPPCC',
         'WWGPPPPCC',
         'WWWWWWWCC',
+        'WWWG1GGCC',
+        'WWWG12GCC',
+        'WWWG1GGCC',
+        'WWWG21GCC',
+        'WWWG1GGCC',
+        'WWWG12GCC',
+        'WWWG1GGCC',
+        'WWWG21GCC',
         'WWGG1GGCC',
-        'WWG121GCC',
-        'WWGG1GGCC',
-        'WWG121GCC',
-        'WGG333GCC',
-        'WGGHHHGCC',
-        'WGGDDDGCC',
-        'WGGDBDGCC',
-        'WGGDDDGCC',
-        'WGGHHHGCC'
+        'WWG333GCC',
+        'WWGHHHGCC',
+        'WWGDDDGCC',
+        'WWGDBDGCC',
+        'WWGDDDGCC',
+        'WWGHHHGCC'
       ]
     },
     {
@@ -144,31 +149,30 @@
       ]
     },
     {
-      // Hoyo 7 (Par 4 · 415 yds · Hcp 3 · MÁS LARGO Y DIFÍCIL):
-      // Tee 1 piso arriba ('U'), trampas de arena MÁS AL CENTRO del fairway, green elevado ('greenElev: 0.65')
-      // y MUCHOS ÁRBOLES atrás del green
-      num: 7, par: 4, yards: 415, si: 3, zone: 'Hcp 3 · Largo, Trampas Centro y Green Alto',
+      // Hoyo 7 (Par 4 · 415 yds · Hcp 3 · MÁS ANGOSTO Y GREEN ARRIBA DE UNA MONTAÑITA DE PASTO):
+      // Tee 1 piso arriba ('U'), fairway más angosto con trampas al centro, subida ('2','3') hacia green en la cima ('greenElev: 1.35')
+      num: 7, par: 4, yards: 415, si: 3, zone: 'Hcp 3 · Angosto y Green en Montaña',
       teeElev: 0.55,
-      greenElev: 0.65,
+      greenElev: 1.35,
       grid: [
         'TTTTTTTTTTT',
         'TTSSSSSSTTT',
-        '.TGPPPPGTT.',
-        '..GPPPPG...',
-        '..GG12GG...',
-        '..G121GG...',
-        '..GSAASG...',
-        '..GS1ASG...',
-        '..GSS1SG...',
-        '..GG12GG...',
-        '..G1SS1G...',
-        '..GAA1GG...',
-        '..G121GG...',
-        '..GG1GGG...',
-        '..GGGGGG...',
-        '..GUUUUG...',
-        '..GUUBUG...',
-        '..GUUUUG...'
+        '..TGPPPGT..',
+        '...GPPPG...',
+        '...G333G...',
+        '...G232G...',
+        '...G121G...',
+        '...GSAAG...',
+        '...GS1SG...',
+        '...G1ASG...',
+        '...GG1GG...',
+        '...GSS1G...',
+        '...GAA1G...',
+        '...G121G...',
+        '...GG1GG...',
+        '...GUUUG...',
+        '...GUBUG...',
+        '...GUUUG...'
       ]
     },
     {
@@ -189,13 +193,18 @@
       ]
     },
     {
-      // Hoyo 9 (Par 5 · 513 yds · UNO DE LOS MÁS LARGOS): Fairway angosto, río angosto ('W') toda la izq.,
-      // rough derecho muy inclinado ('E'), muchas trampas a la derecha en caída del driver, green más grande
-      num: 9, par: 5, yards: 513, si: 13, zone: 'Par 5 Largo · Río y Declive',
+      // Hoyo 9 (Par 5 · 513 yds · TRAMPA CENTRAL ANTES DEL GREEN + BAJADOTOTA DERECHA CON TRAMPAS CUBRIENDO EL GREEN):
+      // Imposible llegar de 2 golpes por la longitud + gran trampa central antes del green;
+      // del lado derecho del green hay una bajada muy pronunciada ('3','2','E') con trampas de arena ('S','A') cubriendo el green!
+      num: 9, par: 5, yards: 513, si: 13, zone: 'Par 5 · Trampa Centro y Bajadota Der.',
       grid: [
-        '.WGPPPPGGEE.',
-        '.WGPPPPGGEE.',
-        '.WGPPPPGGEE.',
+        '.WGPPPPAS33E',
+        '.WGPPPPSA33E',
+        '.WGPPPPAS23E',
+        '.WGG11GGS23E',
+        '.WGGSSAG22EE',
+        '.WGGASSG12EE',
+        '.WGGSSAG1EEE',
         '.WGG121GGEE.',
         '.WGG11GGEEE.',
         '.WGGG1GGEEE.',
@@ -205,12 +214,10 @@
         '.WGG1GSSAE..',
         '.WGG1GSSAE..',
         '.WGG1GSSAE..',
-        '.WGG1GSSAE..',
         '.WGG1GGEEE..',
         '.WGG12GEEE..',
         '.WGG11GEEE..',
         '.WGGGGGEE...',
-        '.WGGGGGG....',
         '.WGGBGGG....',
         '.WGGGGG.....'
       ]
@@ -1486,6 +1493,7 @@
   let edgeRoughSet = new Set(); // Orillas con pasto largo que frenan la bola antes de salirse del campo
   let greenSlopeDots = []; // Puntitos amarillos muy tenues en el green indicando hacia dónde cae la bola
   let roadCars = [];      // Coches animados en sentido contrario (Hoyo 5)
+  let carDebris3D = [];   // Piezas desprendidas al pegarle a un coche (llanta, polvera, vidrios rotos)
   let skyBalloons = [];   // Globos aerostáticos de colores en movimiento (incl. amarillo "EL MOLINO")
   let skyBlimp = null;    // Zepelín amarillo cada 2 hoyos ("tu madre castor!")
   let skyPlane = null;    // Avioncito en Hoyos 1, 9 y 11 (solo castorcito atrás)
@@ -1793,6 +1801,7 @@
     edgeRoughSet = new Set();
     greenSlopeDots = [];
     roadCars = [];
+    carDebris3D = [];
     skyBalloons = [];
     skyBlimp = null;
     skyPlane = null;
@@ -2615,21 +2624,28 @@
       const carColors = [0xdc2626, 0xf8fafc, 0x2563eb, 0xeab308, 0x94a3b8, 0x16a34a, 0xf97316];
       const matGlass = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.5 });
       const matWheel = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+      const matHubcap = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.75 });
       const matHeadlight = new THREE.MeshBasicMaterial({ color: 0xfef08a });
 
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 9; i++) {
         const carGroup = new THREE.Group();
         const bodyMat = new THREE.MeshStandardMaterial({ color: carColors[i % carColors.length], roughness: 0.4, metalness: 0.25 });
+        const carGlassMat = matGlass.clone();
 
         const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.30, 1.48), bodyMat);
         chassis.position.set(0, 0.26, 0);
         chassis.castShadow = true;
         carGroup.add(chassis);
 
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.26, 0.78), matGlass);
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.26, 0.78), carGlassMat);
         cabin.position.set(0, 0.52, -0.06);
         cabin.castShadow = true;
         carGroup.add(cabin);
+
+        // Polvera / defensa plateada desmontable al frente
+        const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.09, 0.08), matHubcap);
+        bumper.position.set(0, 0.16, 0.76);
+        carGroup.add(bumper);
 
         // Faros delanteros apuntando hacia +Z (sentido contrario hacia el tee)
         const hl1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.05), matHeadlight);
@@ -2640,18 +2656,23 @@
 
         const wheelGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.1, 10);
         wheelGeo.rotateZ(Math.PI / 2);
+        const carWheels = [];
         [[-0.38, 0.13, 0.46], [0.38, 0.13, 0.46], [-0.38, 0.13, -0.46], [0.38, 0.13, -0.46]].forEach(([wx, wy, wz]) => {
           const wh = new THREE.Mesh(wheelGeo, matWheel);
           wh.position.set(wx, wy, wz);
           carGroup.add(wh);
+          carWheels.push(wh);
         });
 
         const laneOffset = i % 2 === 0 ? -TILE_SIZE * 0.58 : TILE_SIZE * 0.08;
-        const startZ = roadMinZ + (i / 7) * spanZ;
+        const startZ = roadMinZ + (i / 9) * spanZ;
         carGroup.position.set(roadCenterX + laneOffset, 0.06, startZ);
         courseGroup.add(carGroup);
         roadCars.push({
           mesh: carGroup,
+          cabin,
+          bumper,
+          wheels: carWheels,
           x: roadCenterX + laneOffset,
           z: startZ,
           minZ: roadMinZ - 0.6,
@@ -5863,6 +5884,29 @@
       car.mesh.position.z = car.z;
     }
 
+    // Animar piezas salidas de los coches al golpearlos (llanta, polvera, vidrios rotos)
+    for (let i = carDebris3D.length - 1; i >= 0; i--) {
+      const db = carDebris3D[i];
+      db.mesh.position.x += db.vx;
+      db.mesh.position.y += db.vy;
+      db.mesh.position.z += db.vz;
+      db.vy -= 0.011;
+      db.mesh.rotation.x += db.rx;
+      db.mesh.rotation.y += db.ry;
+      db.mesh.rotation.z += db.rz;
+      if (db.mesh.position.y < 0.10) {
+        db.mesh.position.y = 0.10;
+        db.vy = Math.abs(db.vy) * 0.52;
+        db.vx *= 0.84;
+        db.vz *= 0.84;
+      }
+      db.life -= 0.012;
+      if (db.life <= 0) {
+        courseGroup.remove(db.mesh);
+        carDebris3D.splice(i, 1);
+      }
+    }
+
     // Animar corriente del río pasando por el lado izquierdo (Hoyo 6)
     for (const rf of riverFlowStreaks) {
       rf.z -= rf.speed;
@@ -5986,6 +6030,60 @@
       ball.vx = Math.max(0.075, Math.abs(ball.vx) * 0.76 + 0.06);
       ball.vz *= 0.85;
       spawn3DParticles(ball.x, ball.y + 0.08, ball.z, 0xd6c7b2, 10);
+    }
+
+    // Colisión directa con los coches del Hoyo 5: se les sale una llanta, se les cae la polvera o se les rompe el vidrio!
+    if (roadCars.length > 0 && ball.y < 1.05) {
+      for (const car of roadCars) {
+        if (Math.abs(ball.x - car.x) < 0.65 && Math.abs(ball.z - car.z) < 0.98) {
+          const dmgType = Math.floor(Math.random() * 3); // 0=llanta, 1=polvera, 2=vidrio roto
+          let customMsg = '🚗💥 ¡Le pegaste a un coche! Out of Bounds (+1)';
+          if (dmgType === 0 && car.wheels && car.wheels.length) {
+            // Se le sale una llanta rodando y brincando
+            const wObj = car.wheels.find((w) => w.visible) || car.wheels[0];
+            wObj.visible = false;
+            const tireG = new THREE.CylinderGeometry(0.14, 0.14, 0.11, 10);
+            tireG.rotateZ(Math.PI / 2);
+            const flyingTire = new THREE.Mesh(tireG, new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 }));
+            flyingTire.position.set(car.x - 0.35, 0.25, car.z + 0.2);
+            courseGroup.add(flyingTire);
+            carDebris3D.push({ mesh: flyingTire, vx: -0.09, vy: 0.18, vz: 0.06, rx: 0.25, ry: 0.14, rz: 0.12, life: 1.5 });
+            customMsg = '🚗💥 ¡Le sacaste una LLANTA al coche! (+1 golpe)';
+          } else if (dmgType === 1) {
+            // Se le cae la polvera / defensa volando
+            if (car.bumper) car.bumper.visible = false;
+            const hubG = new THREE.CylinderGeometry(0.11, 0.11, 0.04, 12);
+            const flyingHub = new THREE.Mesh(hubG, new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.2 }));
+            flyingHub.position.set(car.x - 0.25, 0.26, car.z + 0.4);
+            courseGroup.add(flyingHub);
+            carDebris3D.push({ mesh: flyingHub, vx: -0.11, vy: 0.16, vz: 0.09, rx: 0.22, ry: 0.30, rz: 0.18, life: 1.5 });
+            customMsg = '🚗💥 ¡Se le cayó la POLVERA al coche! (+1 golpe)';
+          } else {
+            // Se le rompe el vidrio (parabrisas estrellado + cristales volando!)
+            if (car.cabin && car.cabin.material) {
+              car.cabin.material.color.setHex(0xe0f2fe);
+            }
+            const shardGeo = new THREE.BoxGeometry(0.08, 0.08, 0.02);
+            const shardMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
+            for (let si = 0; si < 12; si++) {
+              const sh = new THREE.Mesh(shardGeo, shardMat);
+              sh.position.set(car.x, 0.55, car.z);
+              courseGroup.add(sh);
+              carDebris3D.push({
+                mesh: sh,
+                vx: (Math.random() - 0.65) * 0.16,
+                vy: 0.10 + Math.random() * 0.14,
+                vz: (Math.random() - 0.5) * 0.16,
+                rx: 0.3, ry: 0.3, rz: 0.3,
+                life: 1.2
+              });
+            }
+            customMsg = '🚗💥 ¡Le rompiste el VIDRIO al coche! (+1 golpe)';
+          }
+          handleHazard3D('C', customMsg);
+          return;
+        }
+      }
     }
 
     // Colisión 3D con los edificios del lado derecho del Hoyo 6 (rebota la bola hacia la izquierda sobre el declive!)
@@ -6250,7 +6348,7 @@
     shadowMesh.position.set(ball.x, tile.h + 0.035, ball.z);
   }
 
-  function handleHazard3D(type) {
+  function handleHazard3D(type, customCallout = '') {
     spawn3DParticles(ball.x, ball.y, ball.z, type === 'W' ? 0x60a5fa : 0xfecaca, 14);
     holeStrokes++;
     ball.x = ball.lastSafeX;
@@ -6268,12 +6366,14 @@
     showClubSelector(!isOnGreen());
     renderHoleUI();
     showCallout(
-      type === 'W'
-        ? '💧 ¡Al agua! +1 golpe'
-        : type === 'C'
-          ? '🚗 ¡Calle / Coches! Out of Bounds (+1 golpe)'
-          : '🚩 ¡Out of Bounds! +1 golpe',
-      1400
+      customCallout || (
+        type === 'W'
+          ? '💧 ¡Al agua! +1 golpe'
+          : type === 'C'
+            ? '🚗 ¡Calle / Coches! Out of Bounds (+1 golpe)'
+            : '🚩 ¡Out of Bounds! +1 golpe'
+      ),
+      customCallout ? 2100 : 1400
     );
   }
 
