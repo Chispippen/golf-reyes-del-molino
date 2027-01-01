@@ -475,6 +475,8 @@
   const btnOpenCafe = document.getElementById('btn-coffee-golf');
   const btnPickMolino = document.getElementById('cafe-pick-molino');
   const btnPickBosque = document.getElementById('cafe-pick-bosque');
+  const btnDownloadOffline = document.getElementById('cafe-btn-download-offline');
+  const offlineStatusEl = document.getElementById('cafe-offline-status');
   const btnHome = document.getElementById('cafe-btn-home');
   const btnPrev = document.getElementById('cafe-btn-prev');
   const btnNext = document.getElementById('cafe-btn-next');
@@ -7053,10 +7055,94 @@
     }, 40);
   }
 
+  // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v100';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v100';
+
+  function refreshOfflineStatusUI() {
+    if (!offlineStatusEl || !btnDownloadOffline) return;
+    let savedAt = null;
+    try { savedAt = localStorage.getItem(OFFLINE_FLAG_KEY); } catch {}
+    if (savedAt) {
+      offlineStatusEl.classList.add('ready');
+      offlineStatusEl.textContent = `✅ ¡Campos descargados! El Molino y El Bosque listos para jugar sin internet (${savedAt}).`;
+      btnDownloadOffline.classList.add('downloaded');
+      btnDownloadOffline.textContent = '🔄 Actualizar descarga Offline (2 campos)';
+    } else {
+      offlineStatusEl.classList.remove('ready');
+      offlineStatusEl.textContent = '✈️ ¿Vas a jugar sin señal o en avión? Descarga El Molino y El Bosque en tu celular:';
+      btnDownloadOffline.classList.remove('downloaded');
+      btnDownloadOffline.textContent = '📥 Descargar campos para jugar Offline (sin internet)';
+    }
+  }
+
+  async function downloadCoursesForOffline() {
+    if (!btnDownloadOffline || !offlineStatusEl) return;
+    if (!('caches' in window)) {
+      window.GolfApp.showToast('Tu navegador no permite caché offline');
+      return;
+    }
+    btnDownloadOffline.disabled = true;
+    const assetsToCache = [
+      './',
+      './index.html',
+      './styles.css?v=100',
+      './app.js?v=100',
+      './chips.js?v=100',
+      './skins.js?v=100',
+      './club-steal.js?v=100',
+      './el-bosque-holes.js?v=100',
+      './cafe-golf.js?v=100',
+      './manifest.json?v=89',
+      './assets/icon-192.png?v=7',
+      './assets/icon-512.png?v=7',
+      'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'
+    ];
+    try {
+      const cache = await caches.open(OFFLINE_CACHE_NAME);
+      let done = 0;
+      for (const url of assetsToCache) {
+        try {
+          const isCrossOrigin = url.startsWith('http');
+          const req = new Request(url, isCrossOrigin ? { mode: 'cors' } : { cache: 'reload' });
+          const res = await fetch(req);
+          if (res && (res.ok || res.type === 'opaque')) {
+            await cache.put(url, res.clone());
+          }
+        } catch {
+          // Intentar no-cors para CDN si falló cors
+          if (url.startsWith('http')) {
+            try {
+              const res2 = await fetch(new Request(url, { mode: 'no-cors' }));
+              if (res2) await cache.put(url, res2.clone());
+            } catch {}
+          }
+        }
+        done++;
+        const pct = Math.round((done / assetsToCache.length) * 100);
+        btnDownloadOffline.textContent = `⏳ Descargando campos y motor 3D... ${pct}%`;
+      }
+      const nowLabel = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
+      try { localStorage.setItem(OFFLINE_FLAG_KEY, nowLabel); } catch {}
+      refreshOfflineStatusUI();
+      window.GolfApp.showToast('✅ ¡El Molino y El Bosque listos para jugar sin internet!');
+    } catch {
+      offlineStatusEl.textContent = '⚠️ Conéctate a internet para completar la descarga de los campos.';
+      btnDownloadOffline.textContent = '📥 Reintentar descarga Offline';
+    } finally {
+      btnDownloadOffline.disabled = false;
+    }
+  }
+
+  if (btnDownloadOffline) {
+    btnDownloadOffline.addEventListener('click', downloadCoursesForOffline);
+  }
+
   if (btnOpenCafe) {
     btnOpenCafe.addEventListener('click', () => {
       const reg = window.GolfApp.validateUserRegistration();
       if (!reg) return;
+      refreshOfflineStatusUI();
       window.GolfApp.openModal('cafe-course-modal');
     });
   }
