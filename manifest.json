@@ -6,6 +6,10 @@
   "start_url": "/golf-reyes-del-molino/",
   "scope": "/golf-reyes-del-molino/",
   "display": "standalone",
+  "launch_handler": {
+    "client_mode": ["focus-existing", "auto"]
+  },
+  "capture_links": "existing-client-navigate",
   "orientation": "portrait-primary",
   "background_color": "#072619",
   "theme_color": "#0b3d28",

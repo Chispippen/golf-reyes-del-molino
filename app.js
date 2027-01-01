@@ -1010,4 +1010,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 if (state.userName) playerNameInput.value = state.userName;
 if (state.userEmail && playerEmailInput) playerEmailInput.value = state.userEmail;
 updateCoverProfileUI();
-showScreen('cover');
+if (!window.location.search.includes('reto=')) {
+  showScreen('cover');
+}

@@ -785,7 +785,7 @@
 
     const encoded = toBase64Url(JSON.stringify(payload));
     const base = window.location.href.split('?')[0].split('#')[0];
-    return `${base}?v=87&reto=${encoded}`;
+    return `${base}?v=89&reto=${encoded}`;
   }
 
   function buildChallengeInviteText(url) {
@@ -6302,16 +6302,12 @@
     });
   }
 
-  // Si alguien abre un link de RETO (?reto=...) y ya está registrado, abrir directo el reto en Café Golf!
+  // Si alguien abre un link de RETO (?reto=...), abrir DIRECTO en Café Golf en el hoyo retado (sin pasar por la pantalla de inicio!)
   if (pendingChallengeFromUrl) {
+    window.GolfApp.showScreen('cafe');
     setTimeout(() => {
-      const nameNow = window.GolfApp && window.GolfApp.getUserName ? window.GolfApp.getUserName() : '';
-      if (nameNow && nameNow.trim()) {
-        launchCafeScreen(pendingChallengeFromUrl.holes[0].h - 1);
-      } else if (window.GolfApp && window.GolfApp.showToast) {
-        window.GolfApp.showToast(`⚔️ ¡${pendingChallengeFromUrl.name} te retó! Regístrate y toca Café Golf para aceptar.`);
-      }
-    }, 350);
+      launchCafeScreen(pendingChallengeFromUrl.holes[0].h - 1);
+    }, 60);
   }
 
   if (btnChallenge) {
