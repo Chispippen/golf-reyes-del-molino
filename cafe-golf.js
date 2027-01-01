@@ -2024,7 +2024,38 @@
     const matTrunk = new THREE.MeshStandardMaterial({ color: 0x4a2c16, roughness: 0.9 });
     const matLeaves1 = new THREE.MeshStandardMaterial({ color: 0x77b832, roughness: 0.72, flatShading: true });
     const matLeaves2 = new THREE.MeshStandardMaterial({ color: 0x5ea328, roughness: 0.72, flatShading: true });
-    const matRoughTuft = new THREE.MeshStandardMaterial({ color: isBosque ? 0x8ea832 : 0x3d8b27, roughness: 0.85, flatShading: true });
+    const matRoughTuft = new THREE.MeshStandardMaterial({ color: isBosque ? 0xc9be3c : 0x3d8b27, roughness: 0.85, flatShading: true });
+    const matSpikyYellow1 = new THREE.MeshStandardMaterial({ color: 0xe6c838, roughness: 0.78, flatShading: true });
+    const matSpikyYellow2 = new THREE.MeshStandardMaterial({ color: 0xd1af24, roughness: 0.82, flatShading: true });
+    const matBlackLakeRock1 = new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.9, metalness: 0.05, flatShading: true });
+    const matBlackLakeRock2 = new THREE.MeshStandardMaterial({ color: 0x26262b, roughness: 0.88, metalness: 0.06, flatShading: true });
+    const spikyBladeTallGeo = new THREE.ConeGeometry(0.042, 0.74, 4);
+    const spikyBladeMidGeo = new THREE.ConeGeometry(0.036, 0.56, 4);
+    const lakeRockGeo = new THREE.DodecahedronGeometry(0.19, 0);
+
+    function addBosqueSpikyPlant(px, py, pz, seed) {
+      const grp = new THREE.Group();
+      const blades = 6 + (seed % 3);
+      for (let b = 0; b < blades; b++) {
+        const isTall = b % 2 === 0;
+        const blade = new THREE.Mesh(
+          isTall ? spikyBladeTallGeo : spikyBladeMidGeo,
+          (b + seed) % 2 === 0 ? matSpikyYellow1 : matSpikyYellow2
+        );
+        const ang = (b / blades) * Math.PI * 2 + (seed % 5) * 0.25;
+        const tilt = isTall ? 0.16 + ((seed + b) % 3) * 0.06 : 0.32 + ((seed + b) % 3) * 0.07;
+        const hBlade = isTall ? 0.74 : 0.56;
+        const scY = 0.88 + ((seed * 7 + b * 11) % 5) * 0.08;
+        blade.scale.set(1, scY, 1);
+        blade.position.set(Math.cos(ang) * 0.07, (hBlade * scY) * 0.44, Math.sin(ang) * 0.07);
+        blade.rotation.z = -Math.cos(ang) * tilt;
+        blade.rotation.x = Math.sin(ang) * tilt;
+        blade.rotation.y = ang;
+        grp.add(blade);
+      }
+      grp.position.set(px, py, pz);
+      courseGroup.add(grp);
+    }
     const matRockMain = new THREE.MeshStandardMaterial({ color: 0x7b523b, roughness: 0.94, metalness: 0.02, flatShading: true });
     const matRockDark = new THREE.MeshStandardMaterial({ color: 0x5c3d2e, roughness: 0.96, metalness: 0.02, flatShading: true });
     const matRockLight = new THREE.MeshStandardMaterial({ color: 0x947058, roughness: 0.92, metalness: 0.02, flatShading: true });
@@ -2088,6 +2119,40 @@
           wMesh.position.set(x, -0.36, z);
           wMesh.receiveShadow = true;
           courseGroup.add(wMesh);
+
+          // Piedras negras volcánicas en las orillas de TODOS los lagos de El Bosque
+          if (isBosque) {
+            const lakeShoreDirs = [
+              { dr: -1, dc: 0, ax: 0, az: -1 },
+              { dr: 1, dc: 0, ax: 0, az: 1 },
+              { dr: 0, dc: -1, ax: -1, az: 0 },
+              { dr: 0, dc: 1, ax: 1, az: 0 }
+            ];
+            lakeShoreDirs.forEach((d, dIdx) => {
+              const nr = r + d.dr;
+              const nc = c + d.dc;
+              const nch = (nr >= 0 && nr < gridRows && nc >= 0 && nc < gridCols) ? holeGrid[nr][nc] : '.';
+              if (nch !== 'W') {
+                for (let rk = 0; rk < 3; rk++) {
+                  const seed = r * 31 + c * 17 + dIdx * 13 + rk * 7;
+                  const along = ((rk - 1) * 0.34 + ((seed % 5) - 2) * 0.03) * TILE_SIZE;
+                  const inset = TILE_SIZE * 0.46 + ((seed % 3) - 1) * 0.04;
+                  const rx = x + d.ax * inset + (d.az !== 0 ? along : 0);
+                  const rz = z + d.az * inset + (d.ax !== 0 ? along : 0);
+                  const rock = new THREE.Mesh(lakeRockGeo, seed % 2 === 0 ? matBlackLakeRock1 : matBlackLakeRock2);
+                  const sx = 0.85 + (seed % 5) * 0.14;
+                  const sy = 0.55 + ((seed * 3) % 4) * 0.14;
+                  const sz = 0.85 + ((seed * 5) % 5) * 0.13;
+                  rock.scale.set(sx, sy, sz);
+                  rock.position.set(rx, -0.14 + sy * 0.08, rz);
+                  rock.rotation.set((seed % 7) * 0.4, (seed % 11) * 0.55, (seed % 5) * 0.35);
+                  rock.castShadow = true;
+                  rock.receiveShadow = true;
+                  courseGroup.add(rock);
+                }
+              }
+            });
+          }
           continue;
         }
 
@@ -2113,7 +2178,7 @@
         else if (ch === '2' || ch === '3') topColor = isBosque ? (checker ? 0xc5df58 : 0xb2cd49) : (checker ? 0x97df54 : 0x82cd47);
         else if (ch === 'L') topColor = isBosque ? (checker ? 0x9cb838 : 0x8ca82e) : (checker ? 0x6fb83b : 0x5ea831);
         else if (ch === 'V') topColor = isBosque ? (checker ? 0xa3bf3d : 0x92ae33) : (checker ? 0x74be3e : 0x64ae33);
-        else if (ch === 'R' || ch === 'E') topColor = isBosque ? (checker ? 0x95ad30 : 0x849c26) : (checker ? 0x5ea432 : 0x51942a);
+        else if (ch === 'R' || ch === 'E') topColor = isBosque ? (checker ? 0xcbc242 : 0xbdb336) : (checker ? 0x5ea432 : 0x51942a);
         else if (isSandTile) topColor = 0xf4df8c;
         else if (ch === 'C') topColor = 0x334155;
         else if (ch === 'T' || ch === 'K') topColor = 0x6f4d2d;
@@ -2127,7 +2192,7 @@
         const isEdgeRough = isFairwayLike && (isEmptyOB(r, c - 1) || isEmptyOB(r, c + 1) || isEmptyOB(r - 1, c) || isEmptyOB(r + 1, c));
         if (isEdgeRough) {
           edgeRoughSet.add(`${r},${c}`);
-          topColor = checker ? 0x579e2e : 0x4d9027;
+          topColor = isBosque ? (checker ? 0xc7bd3a : 0xbab032) : (checker ? 0x579e2e : 0x4d9027);
         }
 
         const isExposed = (nr, nc) => {
@@ -2183,35 +2248,61 @@
             tuft.position.set(x + ox, extraH + 0.14, z + oz);
             courseGroup.add(tuft);
           }
+          // En El Bosque: plantas altas y picudas amarillas en el rough lateral
+          if (isBosque) {
+            const pCountSpiky = ((r + c) % 2 === 0) ? 2 : 1;
+            for (let sp = 0; sp < pCountSpiky; sp++) {
+              const seedSp = r * 29 + c * 19 + sp * 11;
+              const ox = ((seedSp * 13) % 10 - 5) * 0.13;
+              const oz = ((seedSp * 23) % 10 - 5) * 0.13;
+              addBosqueSpikyPlant(x + ox, extraH + 0.01, z + oz, seedSp);
+            }
+          }
         }
 
-        // Líneas delgadas amarillas muy tenues en el green moviéndose suavemente hacia donde cae la pendiente
+        // Líneas amarillas en SIMETRÍA EXACTA sobre las rayitas difuminadas de la cuadrícula 3x3 del green (ambos campos!)
         if (ch === 'P' || ch === 'Q' || ch === 'Z') {
           const sx = ((hNE + hSE) - (hNW + hSW)) * 0.5;
           const sz = ((hSW + hSE) - (hNW + hNE)) * 0.5;
-          const sMag = Math.hypot(sx, sz);
-          if (sMag > 0.025) {
-            const dirX = -sx / sMag;
-            const dirZ = -sz / sMag;
-            const lineGeoS = new THREE.BoxGeometry(0.022, 0.008, 0.30);
-            const lineMatS = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.48 });
-            const lineYaw = Math.atan2(dirX, dirZ);
-            for (let k = 0; k < 3; k++) {
-              const lm = new THREE.Mesh(lineGeoS, lineMatS);
-              lm.rotation.y = lineYaw;
+          const lineMatS = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.52 });
+          const gridLineOff = TILE_SIZE / 6; // Posición exacta de las 2 líneas internas de la cuadrícula 3x3 (1/3 y 2/3 del cuadro)
+
+          // 1) Caída lateral (Eje X) fluyendo exactamente sobre las 2 rayas horizontales de la cuadrícula
+          if (Math.abs(sx) > 0.015) {
+            const dirX = sx > 0 ? -1 : 1;
+            const spdX = Math.min(0.013, 0.0032 + Math.abs(sx) * 0.025);
+            const lineGeoX = new THREE.BoxGeometry(0.24, 0.007, 0.018);
+            for (const zOff of [-gridLineOff, gridLineOff]) {
+              const lm = new THREE.Mesh(lineGeoX, lineMatS);
               courseGroup.add(lm);
-              // 3 líneas paralelas dentro del cuadro fluyendo en la dirección de la caída
-              const perpX = -dirZ;
-              const perpZ = dirX;
-              const laneOff = (k - 1) * (TILE_SIZE * 0.27);
               greenSlopeDots.push({
                 mesh: lm,
-                cx: x + perpX * laneOff,
-                cz: z + perpZ * laneOff,
+                cx: x,
+                cz: z + zOff,
                 dirX,
+                dirZ: 0,
+                phase: 0, // Sincronizadas en simetría perfecta (nada aleatorio!)
+                speed: spdX
+              });
+            }
+          }
+
+          // 2) Caída frontal/trasera (Eje Z) fluyendo exactamente sobre las 2 rayas verticales de la cuadrícula
+          if (Math.abs(sz) > 0.015) {
+            const dirZ = sz > 0 ? -1 : 1;
+            const spdZ = Math.min(0.013, 0.0032 + Math.abs(sz) * 0.025);
+            const lineGeoZ = new THREE.BoxGeometry(0.018, 0.007, 0.24);
+            for (const xOff of [-gridLineOff, gridLineOff]) {
+              const lm = new THREE.Mesh(lineGeoZ, lineMatS);
+              courseGroup.add(lm);
+              greenSlopeDots.push({
+                mesh: lm,
+                cx: x + xOff,
+                cz: z,
+                dirX: 0,
                 dirZ,
-                phase: (k * 0.33 + (r * 0.17 + c * 0.23)) % 1,
-                speed: Math.min(0.014, 0.0035 + sMag * 0.026)
+                phase: 0, // Sincronizadas en simetría perfecta sobre la cuadrícula
+                speed: spdZ
               });
             }
           }
@@ -2362,6 +2453,14 @@
             const oz = ((k * 53) % 10 - 5) * 0.08;
             tuft.position.set(x + ox, extraH + 0.18, z + oz);
             courseGroup.add(tuft);
+          }
+          if (isBosque) {
+            for (let sp = 0; sp < 2; sp++) {
+              const seedSp = r * 37 + c * 23 + sp * 17;
+              const ox = ((seedSp * 19) % 10 - 5) * 0.12;
+              const oz = ((seedSp * 29) % 10 - 5) * 0.12;
+              addBosqueSpikyPlant(x + ox, extraH + 0.01, z + oz, seedSp);
+            }
           }
         }
 
@@ -7374,8 +7473,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v106';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v106';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v107';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v107';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7405,12 +7504,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=106',
-      './chips.js?v=106',
-      './skins.js?v=106',
-      './club-steal.js?v=106',
-      './el-bosque-holes.js?v=106',
-      './cafe-golf.js?v=106',
+      './app.js?v=107',
+      './chips.js?v=107',
+      './skins.js?v=107',
+      './club-steal.js?v=107',
+      './el-bosque-holes.js?v=107',
+      './cafe-golf.js?v=107',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
