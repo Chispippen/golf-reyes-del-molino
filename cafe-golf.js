@@ -352,28 +352,27 @@
       ]
     },
     {
-      // Hoyo 15 (Par 4 · 420 yds · Hcp 4 · SALIDA MÁS ATRÁS + VIENTO 10 KM/H DERECHA Y AL FRENTE):
-      // Río angosto ('W') toda la izq. hasta lago más grande junto al green angosto-alargado 1 piso arriba,
-      // fairway muy angosto con desniveles + rough inclinado ('E') a la derecha, salida más atrás
-      num: 15, par: 4, yards: 420, si: 4, zone: 'Hcp 4 · Río, Lago y Green Alto',
+      // Hoyo 15 (Par 4 · 420 yds · Hcp 4 · FAIRWAY CADA VEZ MÁS ANGOSTO + PANTANO CON PLANTAS Y GARZAS A LA IZQ. DEL GREEN):
+      // Fairway se va cerrando más y más conforme se acerca a la bandera; pantano con tules/plantas y garzas del lado izquierdo del green
+      num: 15, par: 4, yards: 420, si: 4, zone: 'Hcp 4 · Angosto y Pantano con Garzas',
       greenElev: 0.55,
       fixedWind: { angle: -Math.PI / 4, speedKmh: 10 },
       grid: [
-        'WWWPPPGEE...',
-        'WWWPPPGEE...',
-        'WWWPPPGEE...',
-        'WWGG12GEEE..',
-        '.WG121GEEE..',
-        '.WG212GEEE..',
-        '.WG121GEEE..',
-        '.WG212GEEE..',
-        '.WG121GEEE..',
-        '.WG212GEEE..',
-        '.WG121GEEE..',
+        'WWWWPPPE....',
+        'WWWWPPPE....',
+        'WWWWPPPE....',
+        'WWWWG1EE....',
+        'WWWWG2EE....',
+        'WWWG1GEE....',
+        'WWWG2GEE....',
+        'WWGG1GEE....',
+        'WWG21GEE....',
+        '.WG12GEE....',
+        '.WG21GEE....',
+        '.WG12GEE....',
+        '.WGG1GEE....',
         '.WGG1GGEE...',
         '.WGG1GGEE...',
-        '.WGG1GGEE...',
-        '.WGGGGGEE...',
         '.WGGGGGEE...',
         '.WGGBGGG....',
         '.WGGGGG.....'
@@ -1498,6 +1497,7 @@
   let skyBlimp = null;    // Zepelín amarillo cada 2 hoyos ("tu madre castor!")
   let skyPlane = null;    // Avioncito en Hoyos 1, 9 y 11 (solo castorcito atrás)
   let courseEagles = [];  // Dos águilas volando bajo de repente en el Hoyo 13
+  let courseHerons = [];  // Garzas blancas paradas en el pantano a la izquierda del green del Hoyo 15
   let courseDeers = [];   // Venados chiquitos del Molino (pasando cada 2 hoyos, corriendo cada 5 dejando marcas, y comiendo hierba)
   let courseTorero = null; // Torerito chiquitito con capote toreando cerca del green (Hoyos 7, 9, 12 y 14)
   let partyCarts = [];     // Carritos de golf fiesteros (1 o 2 juntos, blanco/negro) pasando por el rough con música y amigos!
@@ -1806,6 +1806,7 @@
     skyBlimp = null;
     skyPlane = null;
     courseEagles = [];
+    courseHerons = [];
     courseDeers = [];
     courseTorero = null;
     partyCarts = [];
@@ -3921,6 +3922,117 @@
       courseGroup.add(rangeGroup);
     }
 
+    // ==================== 🌿🦢 HOYO 15 LADO IZQUIERDO DEL GREEN: PANTANO CON PLANTAS SALIENDO Y GARZAS ====================
+    if (meta.num === 15) {
+      const swampGroup = new THREE.Group();
+      const matSwampMoss = new THREE.MeshStandardMaterial({ color: 0x2f4f24, roughness: 0.92, transparent: true, opacity: 0.88 });
+      const matLilyPad = new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.78 });
+      const matLilyFlower = new THREE.MeshBasicMaterial({ color: 0xfbcfe8 });
+      const matReedStem = new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.82 });
+      const matCattail = new THREE.MeshStandardMaterial({ color: 0x5c3317, roughness: 0.95 });
+      const matHeronWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+      const matHeronLeg = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+      const matHeronBeak = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45 });
+
+      // Recolectar celdas de agua ('W') a la izquierda del green y zona de aproximación (filas 0..6)
+      const swampTiles = [];
+      for (let r = 0; r <= 6; r++) {
+        for (let c = 0; c <= 3; c++) {
+          if (holeGrid[r] && holeGrid[r][c] === 'W') {
+            swampTiles.push(gridToWorld(r, c));
+          }
+        }
+      }
+
+      // Parches de pantano verdoso, nenúfares flotantes y plantas/tules saliendo del agua
+      const reedGeo = new THREE.CylinderGeometry(0.014, 0.022, 0.68, 5);
+      const catGeo = new THREE.CylinderGeometry(0.028, 0.028, 0.14, 6);
+      const padGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.02, 10);
+
+      swampTiles.forEach((st, idxS) => {
+        // Parche oscuro pantanoso sobre la superficie del agua
+        const moss = new THREE.Mesh(new THREE.CircleGeometry(0.46 + (idxS % 3) * 0.10, 9), matSwampMoss);
+        moss.rotation.x = -Math.PI / 2;
+        moss.position.set(st.x, 0.025, st.z);
+        swampGroup.add(moss);
+
+        // Nenúfar flotante con flor rosita en varios cuadros
+        if (idxS % 2 === 0) {
+          const pad = new THREE.Mesh(padGeo, matLilyPad);
+          pad.position.set(st.x + ((idxS % 3) - 1) * 0.22, 0.032, st.z + 0.18);
+          swampGroup.add(pad);
+          if (idxS % 4 === 0) {
+            const fl = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), matLilyFlower);
+            fl.position.set(pad.position.x, 0.06, pad.position.z);
+            swampGroup.add(fl);
+          }
+        }
+
+        // Manojo de plantas acuáticas y tules saliendo del pantano
+        const reedCount = 3 + (idxS % 3);
+        for (let ri = 0; ri < reedCount; ri++) {
+          const rx = st.x + (((idxS * 17 + ri * 31) % 100) / 100 - 0.5) * 0.78;
+          const rz = st.z + (((idxS * 29 + ri * 43) % 100) / 100 - 0.5) * 0.78;
+          const hScale = 0.75 + (ri % 3) * 0.28;
+          const stem = new THREE.Mesh(reedGeo, matReedStem);
+          stem.scale.y = hScale;
+          stem.position.set(rx, 0.02 + 0.34 * hScale, rz);
+          stem.rotation.z = ((ri % 2 === 0 ? 1 : -1) * 0.12);
+          stem.rotation.x = ((idxS % 2 === 0 ? 1 : -1) * 0.08);
+          swampGroup.add(stem);
+
+          if (ri % 2 === 0) {
+            const cat = new THREE.Mesh(catGeo, matCattail);
+            cat.position.set(rx + (ri % 2 === 0 ? 0.04 : -0.04), 0.02 + 0.56 * hScale, rz);
+            swampGroup.add(cat);
+          }
+        }
+      });
+
+      // 4 GARZAS BLANCAS elegantes paradas en el pantano a la izquierda del green!
+      const heronIndices = [1, 5, 10, 15];
+      heronIndices.forEach((hi, k) => {
+        const spot = swampTiles[hi % Math.max(1, swampTiles.length)];
+        if (!spot) return;
+        const hg = new THREE.Group();
+
+        // Patas largas y delgadas metidas en el agua
+        const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.010, 0.42, 5), matHeronLeg);
+        legL.position.set(-0.04, 0.21, 0);
+        const legR = legL.clone();
+        legR.position.x = 0.04;
+        hg.add(legL, legR);
+
+        // Cuerpo blanco estilizado
+        const bodyH = new THREE.Mesh(new THREE.SphereGeometry(0.11, 9, 8), matHeronWhite);
+        bodyH.scale.set(0.85, 0.78, 1.45);
+        bodyH.position.set(0, 0.44, 0);
+        bodyH.castShadow = true;
+        hg.add(bodyH);
+
+        // Cuello largo y cabeza articulada (pescando suavemente en el pantano)
+        const neckPivot = new THREE.Group();
+        neckPivot.position.set(0, 0.48, 0.11);
+        const neckLower = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.24, 6), matHeronWhite);
+        neckLower.position.set(0, 0.11, 0.02);
+        neckLower.rotation.x = -0.18;
+        const headH = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 7), matHeronWhite);
+        headH.position.set(0, 0.24, 0.05);
+        const beakH = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.16, 6), matHeronBeak);
+        beakH.rotation.x = Math.PI / 2;
+        beakH.position.set(0, 0.235, 0.15);
+        neckPivot.add(neckLower, headH, beakH);
+        hg.add(neckPivot);
+
+        hg.position.set(spot.x + (k % 2 === 0 ? 0.15 : -0.15), 0.02, spot.z);
+        hg.rotation.y = 0.55 + k * 0.9;
+        swampGroup.add(hg);
+        courseHerons.push({ neck: neckPivot, phase: k * 1.4 });
+      });
+
+      courseGroup.add(swampGroup);
+    }
+
     // ==================== 🏢🌊 HOYO 6: RÍO PASANDO A LA IZQUIERDA + EDIFICIO BLANCO ALTO ALTO Y EDIFICIO CAFÉ A LA DERECHA ====================
     if (meta.num === 6) {
       const h6Group = new THREE.Group();
@@ -5830,6 +5942,11 @@
         eg.wingR.rotation.x = -flap;
         eg.mesh.rotation.y = Math.cos(passFrac * Math.PI * 2 + eg.phase) * -0.18;
       }
+    }
+
+    // Animar garzas en el pantano del Hoyo 15 inclinando suavemente el cuello para pescar
+    for (const hr of courseHerons) {
+      hr.neck.rotation.x = 0.18 + Math.sin(clockTime * 1.8 + hr.phase) * 0.24;
     }
 
     // Animar torerito SIEMPRE toreando de forma continua con pases elegantes del capote!
