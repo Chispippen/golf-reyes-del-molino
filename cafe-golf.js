@@ -2591,7 +2591,9 @@
             { text: 'Visconti', bg: '#ffffff', color: '#6b3e26', border: '#6b3e26' },
             { text: 'GAMA', bg: '#0f172a', color: '#ffffff', border: '#facc15' }
           ];
-          const pickedSponsor = sponsorEntries[Math.floor(Math.random() * sponsorEntries.length)];
+          const pickedSponsor = (isBosque && [1, 4, 8, 12, 16].includes(meta.num))
+            ? { text: 'Pocket Coach', bg: '#ffffff', color: '#dc2626', border: '#dc2626' }
+            : sponsorEntries[Math.floor(Math.random() * sponsorEntries.length)];
 
           const spCanvas = document.createElement('canvas');
           spCanvas.width = 512;
@@ -7056,8 +7058,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v100';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v100';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v101';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v101';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7087,12 +7089,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=100',
-      './chips.js?v=100',
-      './skins.js?v=100',
-      './club-steal.js?v=100',
-      './el-bosque-holes.js?v=100',
-      './cafe-golf.js?v=100',
+      './app.js?v=101',
+      './chips.js?v=101',
+      './skins.js?v=101',
+      './club-steal.js?v=101',
+      './el-bosque-holes.js?v=101',
+      './cafe-golf.js?v=101',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
