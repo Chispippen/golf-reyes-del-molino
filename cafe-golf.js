@@ -531,7 +531,13 @@
   const chHistoryEl = document.getElementById('cafe-ch-history');
 
   // ==================== ⚔️ MODO RETO 1v1 WHATSAPP + SOMBRA DIFUMINADA + SEGUIMIENTO ====================
-  const GLOBAL_SCORES_URL = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a2d2142b384e32';
+  const GLOBAL_SCORES_URLS = {
+    molino: 'https://textdb.dev/api/data/golfreyesmolino2027',
+    bosque: 'https://textdb.dev/api/data/golfreyesbosque2027'
+  };
+  function getGlobalScoresUrl(courseId = currentCourseId) {
+    return GLOBAL_SCORES_URLS[courseId === 'bosque' ? 'bosque' : 'molino'];
+  }
   const CH_PHONE_KEY = 'golf_reyes_molino_challenge_phone_v1';
   const SENT_CHALLENGES_KEY = 'golf_reyes_molino_sent_challenges_v1';
   let globalSyncInFlight = false;
@@ -541,10 +547,12 @@
     const merged = { ...localRecs };
     for (const [key, rPlayer] of Object.entries(remotePlayers)) {
       if (!rPlayer || !rPlayer.name || !rPlayer.holes) continue;
+      const remBest18 = typeof rPlayer.best18 === 'number' && rPlayer.best18 > 0 ? rPlayer.best18 : null;
       if (!merged[key]) {
         merged[key] = {
           name: String(rPlayer.name).slice(0, 40),
           holes: { ...rPlayer.holes },
+          best18: remBest18,
           updatedAt: rPlayer.updatedAt || Date.now()
         };
       } else {
@@ -554,10 +562,13 @@
             curHoles[hNum] = sc;
           }
         }
+        const prevBest18 = typeof merged[key].best18 === 'number' && merged[key].best18 > 0 ? merged[key].best18 : null;
+        const best18 = (prevBest18 && remBest18) ? Math.min(prevBest18, remBest18) : (remBest18 || prevBest18 || null);
         merged[key] = {
           ...merged[key],
           name: merged[key].name || String(rPlayer.name).slice(0, 40),
           holes: curHoles,
+          best18,
           updatedAt: Math.max(merged[key].updatedAt || 0, rPlayer.updatedAt || 0)
         };
       }
@@ -565,24 +576,52 @@
     return merged;
   }
 
+  function hasLocalScoreAheadOfRemote(localMe, remoteMe) {
+    if (!localMe || !localMe.holes) return false;
+    const localStats = calcBestTotalScore(localMe);
+    if (localStats.played <= 0) return false;
+    if (!remoteMe || !remoteMe.holes) return true;
+    for (const [hNum, sc] of Object.entries(localMe.holes)) {
+      if (typeof sc === 'number' && sc > 0) {
+        const rSc = remoteMe.holes[hNum];
+        if (typeof rSc !== 'number' || sc < rSc) return true;
+      }
+    }
+    if (typeof localMe.best18 === 'number' && localMe.best18 > 0) {
+      if (typeof remoteMe.best18 !== 'number' || localMe.best18 < remoteMe.best18) return true;
+    }
+    return false;
+  }
+
   async function fetchGlobalRecords(refreshUI = true) {
+    const targetCourse = currentCourseId;
+    const url = getGlobalScoresUrl(targetCourse);
     try {
       const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 5000);
-      const res = await fetch(GLOBAL_SCORES_URL, { signal: ctrl.signal, cache: 'no-store' });
+      const tid = setTimeout(() => ctrl.abort(), 5500);
+      const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
       clearTimeout(tid);
       if (!res.ok) return;
-      const json = await res.json();
-      const bucketKey = currentCourseId === 'bosque' ? 'bosquePlayers' : 'players';
-      const remotePlayers = json && json.data && json.data[bucketKey] ? json.data[bucketKey] : null;
-      if (!remotePlayers) return;
+      const rawText = await res.text();
+      let json = {};
+      if (rawText && rawText.trim().startsWith('{')) {
+        try { json = JSON.parse(rawText); } catch { json = {}; }
+      }
+      const remotePlayers = json && json.players && typeof json.players === 'object' ? json.players : {};
+      if (currentCourseId !== targetCourse) return;
       const localRecs = loadRecords();
+      const myKey = getUserKey();
+      const localMe = localRecs[myKey];
+      const needsAutoPush = hasLocalScoreAheadOfRemote(localMe, remotePlayers[myKey]);
       const merged = mergePlayerRecords(localRecs, remotePlayers);
       saveRecords(merged);
       if (refreshUI) {
         renderHoleUI();
         const rModal = document.getElementById('cafe-ranking-modal');
         if (rModal && rModal.classList.contains('open')) renderRankingModal();
+      }
+      if (needsAutoPush && merged[myKey]) {
+        pushMyScoreToGlobal(merged[myKey]);
       }
     } catch {
       // offline / network fallback: keep local records seamlessly
@@ -592,38 +631,38 @@
   async function pushMyScoreToGlobal(meRecord) {
     if (!meRecord || !meRecord.name || globalSyncInFlight) return;
     globalSyncInFlight = true;
+    const targetCourse = currentCourseId;
+    const url = getGlobalScoresUrl(targetCourse);
     try {
       const key = getUserKey();
+      let remotePlayers = {};
       const ctrlGet = new AbortController();
-      const tidGet = setTimeout(() => ctrlGet.abort(), 4500);
-      const bucketKey = currentCourseId === 'bosque' ? 'bosquePlayers' : 'players';
-      let fullData = { players: {}, bosquePlayers: {} };
+      const tidGet = setTimeout(() => ctrlGet.abort(), 5000);
       try {
-        const resGet = await fetch(GLOBAL_SCORES_URL, { signal: ctrlGet.signal, cache: 'no-store' });
+        const resGet = await fetch(url, { signal: ctrlGet.signal, cache: 'no-store' });
         clearTimeout(tidGet);
         if (resGet.ok) {
-          const json = await resGet.json();
-          if (json && json.data && typeof json.data === 'object') {
-            fullData = {
-              players: json.data.players && typeof json.data.players === 'object' ? json.data.players : {},
-              bosquePlayers: json.data.bosquePlayers && typeof json.data.bosquePlayers === 'object' ? json.data.bosquePlayers : {}
-            };
+          const rawText = await resGet.text();
+          if (rawText && rawText.trim().startsWith('{')) {
+            const json = JSON.parse(rawText);
+            if (json && json.players && typeof json.players === 'object') {
+              remotePlayers = json.players;
+            }
           }
         }
       } catch {
         clearTimeout(tidGet);
       }
 
-      const remotePlayers = fullData[bucketKey];
-      const prevRemote = remotePlayers[key] || { name: meRecord.name, holes: {}, updatedAt: 0 };
+      const prevRemote = remotePlayers[key] || { name: meRecord.name, holes: {}, best18: null, updatedAt: 0 };
       const mergedHoles = { ...(prevRemote.holes || {}) };
       for (const [hNum, sc] of Object.entries(meRecord.holes || {})) {
         if (typeof sc === 'number' && sc > 0 && (typeof mergedHoles[hNum] !== 'number' || sc < mergedHoles[hNum])) {
           mergedHoles[hNum] = sc;
         }
       }
-      const prevBest18 = typeof prevRemote.best18 === 'number' ? prevRemote.best18 : null;
-      const myBest18 = typeof meRecord.best18 === 'number' ? meRecord.best18 : null;
+      const prevBest18 = typeof prevRemote.best18 === 'number' && prevRemote.best18 > 0 ? prevRemote.best18 : null;
+      const myBest18 = typeof meRecord.best18 === 'number' && meRecord.best18 > 0 ? meRecord.best18 : null;
       const best18 = (prevBest18 && myBest18) ? Math.min(prevBest18, myBest18) : (myBest18 || prevBest18 || null);
       remotePlayers[key] = {
         name: String(meRecord.name).slice(0, 40),
@@ -632,19 +671,27 @@
         updatedAt: Date.now()
       };
 
-      // También actualizar nuestro localStorage con los scores de los demás jugadores
-      const localRecs = loadRecords();
-      saveRecords(mergePlayerRecords(localRecs, remotePlayers));
+      // Actualizar localStorage con los scores de TODOS los demás jugadores
+      if (currentCourseId === targetCourse) {
+        const localRecs = loadRecords();
+        saveRecords(mergePlayerRecords(localRecs, remotePlayers));
+      }
 
       const ctrlPut = new AbortController();
-      const tidPut = setTimeout(() => ctrlPut.abort(), 5000);
-      await fetch(GLOBAL_SCORES_URL, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: 'golf_molino_scores', data: fullData }),
+      const tidPut = setTimeout(() => ctrlPut.abort(), 5500);
+      await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ players: remotePlayers }),
         signal: ctrlPut.signal
       });
       clearTimeout(tidPut);
+
+      if (currentCourseId === targetCourse) {
+        renderHoleUI();
+        const rModal = document.getElementById('cafe-ranking-modal');
+        if (rModal && rModal.classList.contains('open')) renderRankingModal();
+      }
     } catch {
       // ignore offline errors
     } finally {
@@ -1303,22 +1350,49 @@
     getOrCreateUserRecord(recs);
     saveRecords(recs);
 
+    const modalTitleEl = document.querySelector('#cafe-ranking-modal .modal-title');
+    if (modalTitleEl) {
+      modalTitleEl.textContent = `🏆 Top 10 · ${getCourseLabel()}`;
+    }
+    const helperEl = document.querySelector('#cafe-ranking-modal .helper-text');
+    if (helperEl) {
+      helperEl.textContent = `Los 10 mejores scores registrados en ${getCourseLabel()}. Se sincroniza automáticamente en la nube para que todos vean lo que tiró cada jugador.`;
+    }
+
     const list = Object.values(recs)
       .map((r) => {
         const stats = calcBestTotalScore(r);
         const stars = calcTotalStars(r);
-        const diff = stats.total - stats.parSum;
-        return { ...r, ...stats, stars, diff };
+        const hasFull18 = typeof r.best18 === 'number' || stats.played === 18;
+        const score18 = typeof r.best18 === 'number' ? r.best18 : stats.total;
+        const played = hasFull18 ? 18 : stats.played;
+        const diff = hasFull18 ? (score18 - 72) : (stats.total - stats.parSum);
+        return { ...r, played, total: score18, stars, diff, hasFull18 };
       })
+      .filter((item) => item.played > 0)
       .sort((a, b) => {
+        if (a.hasFull18 !== b.hasFull18) return a.hasFull18 ? -1 : 1;
         if (b.played !== a.played) return b.played - a.played;
-        if (a.played > 0 && a.total !== b.total) return a.total - b.total;
+        if (a.total !== b.total) return a.total - b.total;
         return b.stars - a.stars;
       })
-      .slice(0, 5); // Mostrar únicamente del 1° al 5° lugar!
+      .slice(0, 10); // Mostrar del 1° al 10° lugar en cada campo!
 
-    const medals = ['🥇', '🥈', '🥉', '4°', '5°'];
+    const medals = ['🥇', '🥈', '🥉', '4°', '5°', '6°', '7°', '8°', '9°', '10°'];
     rankingListEl.innerHTML = '';
+    if (list.length === 0) {
+      const emptyCard = document.createElement('div');
+      emptyCard.className = 'summary-card';
+      emptyCard.innerHTML = `
+        <div>
+          <div class="summary-name">Aún no hay scores en ${window.GolfApp.escapeHtml(getCourseLabel())}</div>
+          <div class="summary-sub">Juega el Hoyo 1 para inaugurar el Top 10</div>
+        </div>
+        <div class="summary-balance">—</div>
+      `;
+      rankingListEl.appendChild(emptyCard);
+      return;
+    }
     list.forEach((item, idx) => {
       const diffStr = item.played === 0 ? '—' : item.diff === 0 ? 'E' : item.diff > 0 ? `+${item.diff}` : String(item.diff);
       const card = document.createElement('div');
@@ -6049,13 +6123,13 @@
     strokesNumEl.textContent = String(holeStrokes);
     totalStarsEl.textContent = String(calcTotalStars(me));
     if (btnTop5) {
-      // Tarjeta en vivo "🏆 TOP 5" arriba a la derecha al inicio de Café Golf (prioriza quienes terminan los 18 hoyos!)
+      // Tarjeta en vivo "🏆 TOP 10" arriba a la derecha al inicio de Café Golf (prioriza quienes terminan los 18 hoyos!)
       const showTop5Card = currentHoleIdx === 0 && holeStrokes === 0 && !ball.moving;
       btnTop5.classList.toggle('hidden', !showTop5Card);
       const headEl = btnTop5.querySelector('.cafe3d-top5-head');
-      if (headEl) headEl.textContent = `🏆 TOP 5 · ${getCourseLabel().toUpperCase()}`;
+      if (headEl) headEl.textContent = `🏆 TOP 10 · ${getCourseLabel().toUpperCase()}`;
       if (showTop5Card && top5RowsEl) {
-        const sortedTop5 = Object.values(recs)
+        const sortedTop10 = Object.values(recs)
           .map((r) => {
             const st = calcBestTotalScore(r);
             const hasFull18 = typeof r.best18 === 'number' || st.played === 18;
@@ -6069,10 +6143,10 @@
             if (b.played !== a.played) return b.played - a.played;
             return a.total - b.total;
           })
-          .slice(0, 5);
+          .slice(0, 10);
         const rowsHtml = [];
-        for (let i = 0; i < 5; i++) {
-          const item = sortedTop5[i];
+        for (let i = 0; i < 10; i++) {
+          const item = sortedTop10[i];
           if (item) {
             const diffTxt = item.diff === 0 ? 'E' : item.diff > 0 ? `+${item.diff}` : String(item.diff);
             const tag18 = item.hasFull18 ? '' : ` · ${item.played}h`;
@@ -7473,8 +7547,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v107';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v107';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v108';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v108';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7504,12 +7578,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=107',
-      './chips.js?v=107',
-      './skins.js?v=107',
-      './club-steal.js?v=107',
-      './el-bosque-holes.js?v=107',
-      './cafe-golf.js?v=107',
+      './app.js?v=108',
+      './chips.js?v=108',
+      './skins.js?v=108',
+      './club-steal.js?v=108',
+      './el-bosque-holes.js?v=108',
+      './cafe-golf.js?v=108',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
@@ -7753,11 +7827,12 @@
   });
 
   if (btnNewCourse) {
-    btnNewCourse.textContent = '🏆 Ver Ranking de Jugadores';
+    btnNewCourse.textContent = '🏆 Ver Top 10 de Jugadores';
     btnNewCourse.addEventListener('click', () => {
       window.GolfApp.closeModal('cafe-win-modal');
       renderRankingModal();
       window.GolfApp.openModal('cafe-ranking-modal');
+      fetchGlobalRecords(true);
     });
   }
 

@@ -2631,7 +2631,10 @@ html, body {
 .cafe3d-top5-rows {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2.5px;
+  max-height: 176px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .cafe3d-top5-row {
