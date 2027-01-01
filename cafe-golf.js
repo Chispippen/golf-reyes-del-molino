@@ -3028,10 +3028,8 @@
       { ...sp2, x: -10, y: 3.7, z: 4, vx: 0.0035, vz: -0.0012, scale: isSpecialShape(sp2) ? 0.72 : 0.60 },
       { ...sp3, x: 7, y: 4.3, z: -9, vx: -0.0032, vz: 0.0014, scale: isSpecialShape(sp3) ? 0.72 : 0.60 }
     ];
-    // Total por hoyo: en El Molino 2 a 4 globos; en El Bosque aparecen con MENOS frecuencia (solo ~42% de hoyos y 1-2 globos)
-    const maxBalloonsThisHole = isBosque
-      ? (Math.random() < 0.42 ? 1 + Math.floor(Math.random() * 2) : 0)
-      : 2 + Math.floor(Math.random() * 3);
+    // Total por hoyo: en El Molino 2 a 4 globos; en El Bosque CERO globos aerostáticos
+    const maxBalloonsThisHole = isBosque ? 0 : 2 + Math.floor(Math.random() * 3);
     const wantLanded = isBosque ? false : Math.random() < 0.65;
     const flyingCount = maxBalloonsThisHole === 0 ? 0 : Math.max(1, wantLanded ? maxBalloonsThisHole - 1 : maxBalloonsThisHole);
     const balloonConfigs = allFlyingPool.slice(0, flyingCount);
@@ -3356,8 +3354,8 @@
       }
     }
 
-    // Cada 6 hoyos (Hoyos 6, 12 y 18): globo de los Cowboys desinflándose lentamente con la estrella chueca!
-    if (meta.num % 6 === 0) {
+    // Cada 6 hoyos (Hoyos 6, 12 y 18 — solo El Molino): globo de los Cowboys desinflándose lentamente con la estrella chueca!
+    if (!isBosque && meta.num % 6 === 0) {
       const cbCfg = { isCowboysDeflating: true, scale: 0.74 };
       const cbBg = createBalloonMesh(cbCfg);
       cbBg.position.set(6.5, 4.8, -3.5);
