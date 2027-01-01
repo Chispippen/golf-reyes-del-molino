@@ -1531,6 +1531,7 @@
   let courseHerons = [];  // Garzas blancas paradas en el pantano a la izquierda del green del Hoyo 15
   let courseDucks = [];   // Patos nadando en los lagos de El Bosque
   let courseParrots = []; // Pericos verdes volando en El Bosque
+  let bosqueCarts = [];   // 3 a 6 carritos de golf llenos de gente (amarillo, blanco, rojo, negro, azul, naranja) yendo a otro hoyo en El Bosque
   let courseDeers = [];   // Venados chiquitos del Molino (pasando cada 2 hoyos, corriendo cada 5 dejando marcas, y comiendo hierba)
   let courseTorero = null; // Torerito chiquitito con capote toreando cerca del green (Hoyos 7, 9, 12 y 14)
   let partyCarts = [];     // Carritos de golf fiesteros (1 o 2 juntos, blanco/negro) pasando por el rough con música y amigos!
@@ -1842,6 +1843,7 @@
     courseHerons = [];
     courseDucks = [];
     courseParrots = [];
+    bosqueCarts = [];
     courseDeers = [];
     courseTorero = null;
     partyCarts = [];
@@ -5459,6 +5461,101 @@
           });
         }
       }
+      // 3) 3 a 6 CARRITOS DE GOLF llenos de gente (amarillo, blanco, rojo, negro, azul, naranja) yendo hacia otro hoyo!
+      const bosqueCartColors = [0xfacc15, 0xf8fafc, 0xdc2626, 0x111827, 0x2563eb, 0xf97316].sort(() => Math.random() - 0.5);
+      const bCartCount = 3 + Math.floor(Math.random() * 4); // 3, 4, 5 o 6 carritos por hoyo
+      const matSeatBC = new THREE.MeshStandardMaterial({ color: 0xd6bfa2, roughness: 0.85 });
+      const matWheelBC = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+      const matGlassBC = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.5, roughness: 0.2 });
+      const matSkinBC = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.75 });
+      const matRoofBC = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+      const matBagBC = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+      const poloColorsBC = [0x16a34a, 0x3b82f6, 0xef4444, 0xf59e0b, 0x8b5cf6, 0xffffff, 0x0ea5e9];
+      const wheelGeoBC = new THREE.CylinderGeometry(0.08, 0.08, 0.055, 8);
+      wheelGeoBC.rotateZ(Math.PI / 2);
+
+      const pathMinZ = -(gridRows * TILE_SIZE) * 0.50 - 1.2;
+      const pathMaxZ = (gridRows * TILE_SIZE) * 0.50 + 1.2;
+      const pathSpanZ = pathMaxZ - pathMinZ;
+
+      for (let bi = 0; bi < bCartCount; bi++) {
+        const cHex = bosqueCartColors[bi % bosqueCartColors.length];
+        const cg = new THREE.Group();
+        const bodyM = new THREE.MeshStandardMaterial({ color: cHex, roughness: 0.35, metalness: 0.2 });
+
+        const baseM = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.80), bodyM);
+        baseM.position.set(0, 0.14, 0);
+        baseM.castShadow = true;
+        cg.add(baseM);
+
+        // 2 filas de asientos (para 4 golfistas)
+        const sFront = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.11, 0.20), matSeatBC);
+        sFront.position.set(0, 0.24, 0.10);
+        const sBack = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.11, 0.20), matSeatBC);
+        sBack.position.set(0, 0.24, -0.18);
+        cg.add(sFront, sBack);
+
+        // 4 rueditas giratorias
+        const bWheels = [];
+        for (const [wx, wz] of [[-0.24, 0.25], [0.24, 0.25], [-0.24, -0.25], [0.24, -0.25]]) {
+          const wh = new THREE.Mesh(wheelGeoBC, matWheelBC);
+          wh.position.set(wx, 0.08, wz);
+          cg.add(wh);
+          bWheels.push(wh);
+        }
+
+        // Postes, parabrisas y toldo
+        for (const [px, pz] of [[-0.20, 0.24], [0.20, 0.24], [-0.20, -0.26], [0.20, -0.26]]) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.42, 5), matWheelBC);
+          post.position.set(px, 0.42, pz);
+          cg.add(post);
+        }
+        const roofM = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.038, 0.62), matRoofBC);
+        roofM.position.set(0, 0.63, -0.02);
+        const shieldM = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.22, 0.016), matGlassBC);
+        shieldM.position.set(0, 0.43, 0.24);
+        shieldM.rotation.x = -0.14;
+        // Bolsas de golf atrás
+        const bag1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.28, 6), matBagBC);
+        bag1.position.set(-0.09, 0.30, -0.36);
+        bag1.rotation.x = -0.2;
+        const bag2 = bag1.clone();
+        bag2.position.x = 0.09;
+        cg.add(roofM, shieldM, bag1, bag2);
+
+        // 4 personas sentadas llenando el carrito rumbo al siguiente hoyo
+        const seatCoords = [[-0.10, 0.29, 0.10], [0.10, 0.29, 0.10], [-0.10, 0.29, -0.18], [0.10, 0.29, -0.18]];
+        seatCoords.forEach(([rx, ry, rz], ri) => {
+          const pMat = new THREE.MeshStandardMaterial({ color: poloColorsBC[(bi * 3 + ri) % poloColorsBC.length], roughness: 0.7 });
+          const torsoP = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.15, 7), pMat);
+          torsoP.position.set(rx, ry + 0.07, rz);
+          const headP = new THREE.Mesh(new THREE.SphereGeometry(0.048, 7, 6), matSkinBC);
+          headP.position.set(rx, ry + 0.185, rz);
+          const capP = new THREE.Mesh(new THREE.SphereGeometry(0.051, 7, 5, 0, Math.PI * 2, 0, Math.PI * 0.52), matRoofBC);
+          capP.position.set(rx, ry + 0.198, rz);
+          cg.add(torsoP, headP, capP);
+        });
+
+        // Alternar carril derecho (+X) e izquierdo (-X) por fuera del fairway para no estorbar el juego
+        const onRightLane = bi % 2 === 0;
+        const laneX = (onRightLane ? 1 : -1) * ((gridCols * TILE_SIZE) * 0.55 + (bi % 3) * 0.22);
+        const goingNorth = onRightLane; // Un carril va hacia otro hoyo (-Z), el otro regresa (+Z)
+        const startZ = pathMinZ + ((bi + 0.35) / bCartCount) * pathSpanZ;
+        cg.position.set(laneX, 0.04, startZ);
+        cg.rotation.y = goingNorth ? Math.PI : 0;
+        courseGroup.add(cg);
+
+        bosqueCarts.push({
+          mesh: cg,
+          wheels: bWheels,
+          x: laneX,
+          z: startZ,
+          vz: (goingNorth ? -1 : 1) * (0.022 + (bi % 3) * 0.006),
+          minZ: pathMinZ,
+          maxZ: pathMaxZ,
+          phase: bi * 1.3
+        });
+      }
     }
 
     scene.add(courseGroup);
@@ -6112,6 +6209,16 @@
         pr.wingL.rotation.x = pFlap;
         pr.wingR.rotation.x = -pFlap;
       }
+    }
+
+    // Animar carritos de golf llenos de gente yendo hacia otro hoyo en El Bosque (3 a 6 por hoyo)
+    for (const bc of bosqueCarts) {
+      bc.z += bc.vz;
+      if (bc.vz < 0 && bc.z < bc.minZ) bc.z = bc.maxZ;
+      if (bc.vz > 0 && bc.z > bc.maxZ) bc.z = bc.minZ;
+      const bounceB = Math.abs(Math.sin(clockTime * 6.5 + bc.phase)) * 0.02;
+      bc.mesh.position.set(bc.x, 0.04 + bounceB, bc.z);
+      for (const w of bc.wheels) w.rotation.x += 0.16;
     }
 
     // Animar torerito SIEMPRE toreando de forma continua con pases elegantes del capote!
@@ -7058,8 +7165,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v101';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v101';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v102';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v102';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7089,12 +7196,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=101',
-      './chips.js?v=101',
-      './skins.js?v=101',
-      './club-steal.js?v=101',
-      './el-bosque-holes.js?v=101',
-      './cafe-golf.js?v=101',
+      './app.js?v=102',
+      './chips.js?v=102',
+      './skins.js?v=102',
+      './club-steal.js?v=102',
+      './el-bosque-holes.js?v=102',
+      './cafe-golf.js?v=102',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
