@@ -7825,8 +7825,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v116';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v116';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v117';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v117';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7856,12 +7856,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=116',
-      './chips.js?v=116',
-      './skins.js?v=116',
-      './club-steal.js?v=116',
-      './el-bosque-holes.js?v=116',
-      './cafe-golf.js?v=116',
+      './app.js?v=117',
+      './chips.js?v=117',
+      './skins.js?v=117',
+      './club-steal.js?v=117',
+      './el-bosque-holes.js?v=117',
+      './cafe-golf.js?v=117',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
