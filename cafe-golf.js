@@ -5799,7 +5799,8 @@
           });
         }
       }
-      // 3) 3 a 6 CARRITOS DE GOLF llenos de gente (amarillo, blanco, rojo, negro, azul, naranja) yendo hacia otro hoyo!
+      // 3) 3 a 6 CARRITOS DE GOLF llenos de gente (amarillo, blanco, rojo, negro, azul, naranja) yendo hacia otro hoyo
+      //    por caminos pegados a la orilla del campo (en zona Out of Bounds, siguiendo el contorno exacto de cada hoyo!)
       const bosqueCartColors = [0xfacc15, 0xf8fafc, 0xdc2626, 0x111827, 0x2563eb, 0xf97316].sort(() => Math.random() - 0.5);
       const bCartCount = 3 + Math.floor(Math.random() * 4); // 3, 4, 5 o 6 carritos por hoyo
       const matSeatBC = new THREE.MeshStandardMaterial({ color: 0xd6bfa2, roughness: 0.85 });
@@ -5808,13 +5809,80 @@
       const matSkinBC = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.75 });
       const matRoofBC = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
       const matBagBC = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+      const matCartPathOB = new THREE.MeshStandardMaterial({ color: 0xb8b5a6, roughness: 0.92 });
+      const matCartPathEdge = new THREE.MeshStandardMaterial({ color: 0x7c7869, roughness: 0.95 });
       const poloColorsBC = [0x16a34a, 0x3b82f6, 0xef4444, 0xf59e0b, 0x8b5cf6, 0xffffff, 0x0ea5e9];
       const wheelGeoBC = new THREE.CylinderGeometry(0.08, 0.08, 0.055, 8);
       wheelGeoBC.rotateZ(Math.PI / 2);
 
-      const pathMinZ = -(gridRows * TILE_SIZE) * 0.50 - 1.2;
-      const pathMaxZ = (gridRows * TILE_SIZE) * 0.50 + 1.2;
-      const pathSpanZ = pathMaxZ - pathMinZ;
+      // Calcular el borde exacto izquierdo y derecho del campo en cada fila para pegar los carritos al campo (en OB)
+      const rawLeftEdge = [];
+      const rawRightEdge = [];
+      for (let r = 0; r < gridRows; r++) {
+        let minC = gridCols - 1;
+        let maxC = 0;
+        let foundAny = false;
+        for (let c = 0; c < gridCols; c++) {
+          const chCell = holeGrid[r][c];
+          if (chCell && chCell !== '.') {
+            if (!foundAny) { minC = c; maxC = c; foundAny = true; }
+            else {
+              if (c < minC) minC = c;
+              if (c > maxC) maxC = c;
+            }
+          }
+        }
+        if (!foundAny) { minC = 0; maxC = gridCols - 1; }
+        const wL = gridToWorld(r, minC);
+        const wR = gridToWorld(r, maxC);
+        const hL = holeGrid[r][minC] === 'W' ? 0.02 : Math.max(0.02, getContinuousHeight(wL.x, wL.z));
+        const hR = holeGrid[r][maxC] === 'W' ? 0.02 : Math.max(0.02, getContinuousHeight(wR.x, wR.z));
+        rawLeftEdge.push({ x: wL.x - TILE_SIZE * 0.5 - 0.62, y: hL, z: wL.z, boundX: wL.x - TILE_SIZE * 0.5 - 0.52 });
+        rawRightEdge.push({ x: wR.x + TILE_SIZE * 0.5 + 0.62, y: hR, z: wR.z, boundX: wR.x + TILE_SIZE * 0.5 + 0.52 });
+      }
+
+      // Suavizar ligeramente los caminos OB sin jamás meterse al campo jugable
+      const buildSmoothOBPath = (rawPts, isRight) => {
+        const pts = rawPts.map((p, idx) => {
+          const pPrev = rawPts[Math.max(0, idx - 1)];
+          const pNext = rawPts[Math.min(rawPts.length - 1, idx + 1)];
+          let sx = (pPrev.x + p.x * 2 + pNext.x) * 0.25;
+          sx = isRight ? Math.max(sx, p.boundX) : Math.min(sx, p.boundX);
+          const sy = (pPrev.y + p.y * 2 + pNext.y) * 0.25;
+          return { x: sx, y: sy, z: p.z };
+        });
+        // Dibujar camino angosto de concreto en zona OB pegado al campo para que los carritos rueden sobre suelo real
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i];
+          const b = pts[i + 1];
+          const dx = b.x - a.x;
+          const dz = b.z - a.z;
+          const segLen = Math.hypot(dx, dz);
+          if (segLen < 0.01) continue;
+          const slab = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.14, segLen + 0.18), matCartPathOB);
+          slab.position.set((a.x + b.x) * 0.5, (a.y + b.y) * 0.5 - 0.07, (a.z + b.z) * 0.5);
+          slab.rotation.y = Math.atan2(dx, dz);
+          slab.receiveShadow = true;
+          courseGroup.add(slab);
+
+          const curb = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.08, segLen + 0.16), matCartPathEdge);
+          curb.position.set((a.x + b.x) * 0.5, (a.y + b.y) * 0.5 - 0.11, (a.z + b.z) * 0.5);
+          curb.rotation.y = Math.atan2(dx, dz);
+          courseGroup.add(curb);
+        }
+        // Precalcular longitudes para recorrido suave
+        const segLens = [];
+        let totalLen = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z);
+          segLens.push(l);
+          totalLen += l;
+        }
+        return { pts, segLens, totalLen: Math.max(1, totalLen) };
+      };
+
+      const rightOBPath = buildSmoothOBPath(rawRightEdge, true);
+      const leftOBPath = buildSmoothOBPath(rawLeftEdge, false);
 
       for (let bi = 0; bi < bCartCount; bi++) {
         const cHex = bosqueCartColors[bi % bosqueCartColors.length];
@@ -5874,23 +5942,24 @@
           cg.add(torsoP, headP, capP);
         });
 
-        // Alternar carril derecho (+X) e izquierdo (-X) por fuera del fairway para no estorbar el juego
+        // Alternar camino OB derecho (yendo hacia el green/otro hoyo) e izquierdo (regresando) pegados al campo
         const onRightLane = bi % 2 === 0;
-        const laneX = (onRightLane ? 1 : -1) * ((gridCols * TILE_SIZE) * 0.55 + (bi % 3) * 0.22);
-        const goingNorth = onRightLane; // Un carril va hacia otro hoyo (-Z), el otro regresa (+Z)
-        const startZ = pathMinZ + ((bi + 0.35) / bCartCount) * pathSpanZ;
-        cg.position.set(laneX, 0.04, startZ);
-        cg.rotation.y = goingNorth ? Math.PI : 0;
+        const basePath = onRightLane ? rightOBPath : leftOBPath;
+        // En el camino derecho van de tee a green (pts invertidos: row alto -> row 0), en el izquierdo al revés
+        const pathPts = onRightLane ? [...basePath.pts].reverse() : basePath.pts;
+        const segLens = onRightLane ? [...basePath.segLens].reverse() : basePath.segLens;
+        const startDist = ((bi + 0.35) / bCartCount) * basePath.totalLen;
+        cg.position.set(pathPts[0].x, pathPts[0].y + 0.02, pathPts[0].z);
         courseGroup.add(cg);
 
         bosqueCarts.push({
           mesh: cg,
           wheels: bWheels,
-          x: laneX,
-          z: startZ,
-          vz: (goingNorth ? -1 : 1) * (0.022 + (bi % 3) * 0.006),
-          minZ: pathMinZ,
-          maxZ: pathMaxZ,
+          pts: pathPts,
+          segLens,
+          totalLen: basePath.totalLen,
+          dist: startDist,
+          speed: 0.022 + (bi % 3) * 0.0055,
           phase: bi * 1.3
         });
       }
@@ -6642,13 +6711,25 @@
       }
     }
 
-    // Animar carritos de golf llenos de gente yendo hacia otro hoyo en El Bosque (3 a 6 por hoyo)
+    // Animar carritos de golf llenos de gente pegados al campo (en camino OB) en El Bosque (3 a 6 por hoyo)
     for (const bc of bosqueCarts) {
-      bc.z += bc.vz;
-      if (bc.vz < 0 && bc.z < bc.minZ) bc.z = bc.maxZ;
-      if (bc.vz > 0 && bc.z > bc.maxZ) bc.z = bc.minZ;
-      const bounceB = Math.abs(Math.sin(clockTime * 6.5 + bc.phase)) * 0.02;
-      bc.mesh.position.set(bc.x, 0.04 + bounceB, bc.z);
+      bc.dist = (bc.dist + bc.speed) % bc.totalLen;
+      let rem = bc.dist;
+      let seg = 0;
+      while (seg < bc.segLens.length - 1 && rem > bc.segLens[seg]) {
+        rem -= bc.segLens[seg];
+        seg++;
+      }
+      const p0 = bc.pts[seg];
+      const p1 = bc.pts[Math.min(seg + 1, bc.pts.length - 1)];
+      const segL = Math.max(0.001, bc.segLens[seg] || 0.001);
+      const frac = Math.min(1, Math.max(0, rem / segL));
+      const cx = p0.x + (p1.x - p0.x) * frac;
+      const cy = p0.y + (p1.y - p0.y) * frac;
+      const cz = p0.z + (p1.z - p0.z) * frac;
+      const bounceB = Math.abs(Math.sin(clockTime * 6.5 + bc.phase)) * 0.018;
+      bc.mesh.position.set(cx, cy + 0.02 + bounceB, cz);
+      bc.mesh.rotation.y = Math.atan2(p1.x - p0.x, p1.z - p0.z);
       for (const w of bc.wheels) w.rotation.x += 0.16;
     }
 
@@ -7602,8 +7683,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v110';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v110';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v111';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v111';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7633,12 +7714,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=110',
-      './chips.js?v=110',
-      './skins.js?v=110',
-      './club-steal.js?v=110',
-      './el-bosque-holes.js?v=110',
-      './cafe-golf.js?v=110',
+      './app.js?v=111',
+      './chips.js?v=111',
+      './skins.js?v=111',
+      './club-steal.js?v=111',
+      './el-bosque-holes.js?v=111',
+      './cafe-golf.js?v=111',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
