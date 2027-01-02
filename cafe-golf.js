@@ -341,27 +341,28 @@
     },
     {
       // Hoyo 14 (Par 4 · 455 yds · Hcp 2 · BAJADA IMPRESIONANTE + VIENTO 15 KM/H A LA DERECHA):
-      // Bajada completa (tee muy alto), río angosto antes del green ondulado más grande, lago grande der.,
-      // fairway muy angosto (1 trampa izq., 3 trampas der.), viento fuerte ~15 km/h hacia la derecha
+      // Hoyo 14 (Par 4 · 455 yds · Hcp 2 · GRAN BAJADA, ABRE MUCHO A LA DERECHA TRAS 6 CUADROS Y SE UNE AL LAGO + VIENTO ADELANTE Y DERECHA):
       num: 14, par: 4, yards: 455, si: 2, zone: 'Hcp 2 · Gran Bajada y Viento Der.',
       teeElev: 1.85,
       wavyGreen: true,
-      fixedWind: { angle: 0, speedKmh: 7 },
+      fixedWind: { angle: -Math.PI / 4, speedKmh: 12 },
       grid: [
-        '.SPPPPPS.....',
-        '.SPPPPPS.....',
-        '.SPPPPPS.....',
-        '.WWWWWWWWWW..',
-        '.LLLLGGWWWW..',
-        '.LLsGsGWWWW..',
-        '.LLG1sGWWWW..',
-        '.LLG1sGWWWW..',
-        '.GG11GGWWWW..',
-        '.GG22GGWWW...',
-        '.GG33GGWW....',
-        '.GHHHHGG.....',
-        '.GHHBHGG.....',
-        '.GHHHHGG.....'
+        '.SPPPPPS.......',
+        '.SPPPPPS.......',
+        '.SPPPPPS.......',
+        '.WWWWWWWWWWWWWW',
+        '.LLLLGGGGGGGGWW',
+        '.LLsGGGGGGGGGWW',
+        '.LLG1sGGGGGGGW.',
+        '.LLG1sGGGG.....',
+        '.LLG1sGG.......',
+        '.GG11GG........',
+        '.GG22GG........',
+        '.GG22GG........',
+        '.GG33GG........',
+        '.GHHHHGG.......',
+        '.GHHBHGG.......',
+        '.GHHHHGG.......'
       ]
     },
     {
@@ -7683,8 +7684,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v111';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v111';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v112';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v112';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7714,12 +7715,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=111',
-      './chips.js?v=111',
-      './skins.js?v=111',
-      './club-steal.js?v=111',
-      './el-bosque-holes.js?v=111',
-      './cafe-golf.js?v=111',
+      './app.js?v=112',
+      './chips.js?v=112',
+      './skins.js?v=112',
+      './club-steal.js?v=112',
+      './el-bosque-holes.js?v=112',
+      './cafe-golf.js?v=112',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
