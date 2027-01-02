@@ -142,6 +142,8 @@ function showScreen(name) {
   if (skinsEl) skinsEl.classList.toggle('active', name === 'skins');
   const stealEl = document.getElementById('steal-screen');
   if (stealEl) stealEl.classList.toggle('active', name === 'steal');
+  const rayitasEl = document.getElementById('rayitas-screen');
+  if (rayitasEl) rayitasEl.classList.toggle('active', name === 'rayitas');
   const cafeEl = document.getElementById('cafe-screen');
   if (cafeEl) cafeEl.classList.toggle('active', name === 'cafe');
   if (name === 'cover') {

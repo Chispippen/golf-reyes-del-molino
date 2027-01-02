@@ -120,6 +120,15 @@
             </span>
             <span class="game-btn-arrow">→</span>
           </button>
+
+          <button type="button" id="btn-game-rayitas" class="btn btn-rayitas-main btn-game-main">
+            <span class="game-btn-icon">⚡</span>
+            <span class="game-btn-text">
+              <strong>RAYITAS</strong>
+              <small>Unidades por hoyo · Hasta 8 jugadores · Liquidación exacta</small>
+            </span>
+            <span class="game-btn-arrow">→</span>
+          </button>
         </div>
 
         <div class="cover-divider"><span>Compartir aplicación</span></div>
@@ -1073,13 +1082,224 @@
     </div>
   </div>
 
+  <!-- PANTALLA: RAYITAS (SISTEMA DE UNIDADES · HASTA 8 JUGADORES) -->
+  <section id="rayitas-screen" class="screen scorecard-screen rayitas-screen" aria-label="Rayitas">
+    <header class="topbar rayitas-topbar">
+      <div class="topbar-left">
+        <button type="button" id="rayitas-btn-home" class="topbar-home-btn" title="Volver al inicio">
+          <img src="./assets/icon-192.png" alt="Logo" class="topbar-logo" />
+        </button>
+        <div class="topbar-title">
+          <strong>⚡ RAYITAS</strong>
+          <small id="rayitas-topbar-sub">$100/u · 18h · Neto</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="rayitas-btn-rules" class="btn-chip" title="Reglamento oficial de Rayitas">📖</button>
+        <button type="button" id="rayitas-btn-settings" class="btn-chip" title="Unidades y Candados">⚙️</button>
+        <button type="button" id="rayitas-btn-summary" class="btn-chip btn-chip-orange">💰 Cuentas</button>
+      </div>
+    </header>
+
+    <main class="rayitas-main">
+      <div class="rayitas-toolbar">
+        <button type="button" id="rayitas-btn-add-player" class="btn-rayitas-add">+ Jugador (1/8)</button>
+        <button type="button" id="rayitas-btn-share" class="btn-rayitas-wa">💬 WhatsApp</button>
+      </div>
+
+      <!-- Tira en vivo de jugadores, unidades netas y saldo $ -->
+      <div id="rayitas-standings-strip" class="rayitas-standings-strip"></div>
+
+      <!-- Tarjeta hoyo por hoyo -->
+      <div id="rayitas-holes-list" class="rayitas-holes-list"></div>
+    </main>
+  </section>
+
+  <!-- MODAL RAYITAS: CAPTURA RÁPIDA DE HOYO -->
+  <div id="rayitas-hole-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 id="rayitas-hole-modal-title" class="modal-title">⚡ Hoyo 1 · Par 4</h3>
+          <p id="rayitas-hole-modal-sub" class="rayitas-modal-sub"></p>
+        </div>
+        <button type="button" class="btn-close-x" data-close="rayitas-hole-modal">✕</button>
+      </div>
+      <div id="rayitas-hole-live-preview" class="rayitas-live-banner"></div>
+      <div id="rayitas-hole-capture-body" class="rayitas-capture-body"></div>
+      <div class="rayitas-hole-nav-footer">
+        <button type="button" id="rayitas-hole-prev" class="btn btn-secondary">‹ Anterior</button>
+        <button type="button" id="rayitas-hole-done" class="btn btn-rayitas-solid">Listo ✓</button>
+        <button type="button" id="rayitas-hole-next" class="btn btn-secondary">Siguiente ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RAYITAS: AGREGAR / EDITAR JUGADOR (HASTA 8) -->
+  <div id="rayitas-player-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-header">
+        <h3 id="rayitas-player-modal-title" class="modal-title">Agregar jugador</h3>
+        <button type="button" class="btn-close-x" data-close="rayitas-player-modal">✕</button>
+      </div>
+      <form id="rayitas-player-form" class="compact-body">
+        <div class="field-group">
+          <label for="rayitas-player-name">Nombre del jugador</label>
+          <input type="text" id="rayitas-player-name" maxlength="32" placeholder="Ej. Cesar" required />
+        </div>
+        <div class="field-group">
+          <label for="rayitas-player-hcp">Hándicap (0 a 54)</label>
+          <input type="number" id="rayitas-player-hcp" min="0" max="54" value="0" />
+        </div>
+        <div id="rayitas-player-team-wrap" class="field-group hidden">
+          <label for="rayitas-player-team">Equipo (Modalidad Parejas)</label>
+          <select id="rayitas-player-team">
+            <option value="A">Equipo A</option>
+            <option value="B">Equipo B</option>
+          </select>
+        </div>
+        <div class="summary-footer-actions">
+          <button type="submit" class="btn btn-rayitas-solid">Guardar jugador</button>
+          <button type="button" id="rayitas-btn-delete-player" class="btn btn-secondary hidden">🗑️ Eliminar jugador</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL RAYITAS: UNIDADES Y CANDADOS DEL CLUB -->
+  <div id="rayitas-settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ Unidades y Candados · Rayitas</h3>
+        <button type="button" class="btn-close-x" data-close="rayitas-settings-modal">✕</button>
+      </div>
+      <form id="rayitas-settings-form" class="compact-body">
+        <div class="field-group">
+          <label for="rayitas-set-unit">Valor por unidad ($ MXN)</label>
+          <div class="rayitas-unit-chips">
+            <button type="button" class="rayitas-u-chip" data-rayitas-unit="20">$20</button>
+            <button type="button" class="rayitas-u-chip" data-rayitas-unit="50">$50</button>
+            <button type="button" class="rayitas-u-chip" data-rayitas-unit="100">$100</button>
+            <button type="button" class="rayitas-u-chip" data-rayitas-unit="200">$200</button>
+            <button type="button" class="rayitas-u-chip" data-rayitas-unit="500">$500</button>
+          </div>
+          <input type="number" id="rayitas-set-unit" min="0" step="10" value="100" required />
+        </div>
+
+        <div class="rayitas-grid-2">
+          <div class="field-group">
+            <label for="rayitas-set-course">Campo</label>
+            <select id="rayitas-set-course">
+              <option value="molino">El Molino (Par 72)</option>
+              <option value="bosque">El Bosque (Par 72)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="rayitas-set-holes">Vuelta</label>
+            <select id="rayitas-set-holes">
+              <option value="18">18 Hoyos</option>
+              <option value="front9">9 Hoyos (1 al 9)</option>
+              <option value="back9">9 Hoyos (10 al 18)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rayitas-grid-2">
+          <div class="field-group">
+            <label for="rayitas-set-gamemode">Modalidad</label>
+            <select id="rayitas-set-gamemode">
+              <option value="individual">Todos vs Todos (1 a 8)</option>
+              <option value="teams">Parejas (Equipo A vs B)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="rayitas-set-winmode">Ganar el hoyo</label>
+            <select id="rayitas-set-winmode">
+              <option value="net">Neto (con Hándicap)</option>
+              <option value="gross">Gross (sin Hándicap)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="rayitas-set-oyesmode">Candado Oyes (Hoyet en Par 3)</label>
+          <select id="rayitas-set-oyesmode">
+            <option value="strict">Modo Estricto (Par o mejor y máx. 2 putts)</option>
+            <option value="free">Modo Libre (basta quedar más cerca en green)</option>
+          </select>
+        </div>
+
+        <div class="rayitas-switches">
+          <label class="rayitas-switch-row">
+            <span>🔄 Carry-over de Oyes (acumula al siguiente Par 3 si nadie sube)</span>
+            <input type="checkbox" id="rayitas-set-oyescarry" checked />
+          </label>
+          <label class="rayitas-switch-row">
+            <span>🦅 Águila vale +2 unidades (Gross)</span>
+            <input type="checkbox" id="rayitas-set-eagle" checked />
+          </label>
+          <label class="rayitas-switch-row">
+            <span>➕ Acumular bonos en el mismo hoyo (ej. Oyes + Birdie + Hoyo = +3)</span>
+            <input type="checkbox" id="rayitas-set-stack" checked />
+          </label>
+        </div>
+
+        <div class="summary-footer-actions">
+          <button type="submit" class="btn btn-rayitas-solid">Guardar reglas</button>
+          <button type="button" id="rayitas-btn-reset-round" class="btn btn-secondary">🔄 Reiniciar ronda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL RAYITAS: REGLAMENTO OFICIAL -->
+  <div id="rayitas-rules-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">📖 Reglamento Oficial · Rayitas</h3>
+        <button type="button" class="btn-close-x" data-close="rayitas-rules-modal">✕</button>
+      </div>
+      <div class="compact-body rayitas-rules-body">
+        <p class="helper-text">Sistema de unidades que corre hoyo por hoyo. Al terminar la vuelta se liquida la diferencia neta de unidades × el valor pactado (cuadra exacto en $0).</p>
+        <div class="rayitas-rules-table">
+          <div class="rr-row"><strong>🏆 Ganar el hoyo</strong><span class="pos">+1 u</span><small>Menor score (Neto o Gross). Empate = 0.</small></div>
+          <div class="rr-row"><strong>🎯 Oyes / Hoyet</strong><span class="pos">+1 u</span><small>Solo Par 3. Más cerca de bandera sobre green en tiro 1 (en modo estricto requiere Par o mejor y ≤ 2 putts).</small></div>
+          <div class="rr-row"><strong>🐦 Birdie / 🦅 Águila</strong><span class="pos">+1 / +2 u</span><small>1 bajo par (Gross) = +1 u · Águila = +2 u.</small></div>
+          <div class="rr-row"><strong>🏖️ Sand Par (Sandy)</strong><span class="pos">+1 u</span><small>Salir de trampa de arena y terminar el hoyo en Par o mejor (Gross).</small></div>
+          <div class="rr-row"><strong>⛳ Par Hole Out</strong><span class="pos">+1 u</span><small>Embocar desde fuera del green logrando Par o mejor (Gross).</small></div>
+          <div class="rr-row"><strong>😬 Tripot (3-Putt)</strong><span class="neg">-1 u</span><small>Hacer 3 putts sobre el green.</small></div>
+          <div class="rr-row"><strong>💀 Cuatripot (4-Putt)</strong><span class="neg">-2 u</span><small>Hacer 4 putts o más sobre el green (castigo doble).</small></div>
+        </div>
+        <button type="button" class="btn btn-rayitas-solid" data-close="rayitas-rules-modal">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RAYITAS: LIQUIDACIÓN FINAL -->
+  <div id="rayitas-summary-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">💰 Liquidación · Rayitas</h3>
+        <button type="button" class="btn-close-x" data-close="rayitas-summary-modal">✕</button>
+      </div>
+      <div class="compact-body">
+        <div id="rayitas-summary-body"></div>
+        <div class="summary-footer-actions" style="margin-top:12px;">
+          <button type="button" id="rayitas-btn-summary-wa" class="btn btn-whatsapp">💬 Compartir cuentas en WhatsApp</button>
+          <button type="button" class="btn btn-secondary" data-close="rayitas-summary-modal">Seguir jugando</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./chips.js?v=118"></script>
-  <script src="./app.js?v=118"></script>
-  <script src="./skins.js?v=118"></script>
-  <script src="./club-steal.js?v=118"></script>
-  <script src="./el-bosque-holes.js?v=118"></script>
-  <script src="./cafe-golf.js?v=118"></script>
+  <script src="./chips.js?v=119"></script>
+  <script src="./app.js?v=119"></script>
+  <script src="./skins.js?v=119"></script>
+  <script src="./club-steal.js?v=119"></script>
+  <script src="./rayitas.js?v=119"></script>
+  <script src="./el-bosque-holes.js?v=119"></script>
+  <script src="./cafe-golf.js?v=119"></script>
 </body>
 </html>

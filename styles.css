@@ -2797,3 +2797,533 @@ html, body {
   opacity: 0.72;
   cursor: wait;
 }
+
+/* ==================== ⚡ JUEGO: RAYITAS (VIVOS EN NARANJA · HASTA 8 JUGADORES) ==================== */
+.btn-rayitas-main {
+  background: linear-gradient(135deg, #1f140d 0%, #7c2d12 52%, #ea580c 100%);
+  color: #ffffff;
+  border: 2px solid #fb923c;
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.34), inset 0 1px 0 rgba(255, 237, 213, 0.35);
+}
+
+.btn-rayitas-main .game-btn-icon {
+  background: rgba(251, 146, 60, 0.26);
+  border: 1px solid rgba(253, 186, 116, 0.55);
+}
+
+.btn-rayitas-main .game-btn-arrow {
+  color: #fed7aa;
+}
+
+.rayitas-topbar {
+  background: linear-gradient(135deg, #1c1008 0%, #9a3412 65%, #ea580c 100%) !important;
+  border-bottom: 2px solid #fb923c;
+}
+
+.btn-chip-orange {
+  background: #f97316 !important;
+  color: #ffffff !important;
+  border-color: #fdba74 !important;
+  font-weight: 800;
+}
+
+.rayitas-main {
+  padding: 12px 12px 28px;
+  max-width: 780px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.rayitas-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.btn-rayitas-add {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #fb923c;
+  background: linear-gradient(135deg, #ea580c, #f97316);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-rayitas-add:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-rayitas-wa {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #16a34a;
+  background: #15803d;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-rayitas-solid {
+  background: linear-gradient(135deg, #ea580c, #f97316);
+  color: #fff;
+  border: none;
+  font-weight: 800;
+}
+
+.rayitas-standings-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rayitas-player-pill {
+  background: #ffffff;
+  border: 1.5px solid #fed7aa;
+  border-left: 4px solid #f97316;
+  border-radius: 12px;
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(154, 52, 18, 0.08);
+}
+
+.rayitas-pill-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+}
+
+.rayitas-pill-rank {
+  font-size: 11px;
+  font-weight: 900;
+  color: #ea580c;
+}
+
+.rayitas-pill-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.rayitas-team-tag {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 6px;
+}
+
+.rayitas-team-tag.team-a { background: #ffedd5; color: #c2410c; }
+.rayitas-team-tag.team-b { background: #dbeafe; color: #1d4ed8; }
+
+.rayitas-pill-stats {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rayitas-pill-units {
+  font-size: 15px;
+  font-weight: 900;
+  color: #334155;
+}
+
+.rayitas-pill-units.pos, .rayitas-pill-money.pos, .rayitas-cap-net.pos, .rr-row .pos, .rayitas-transfer-row .pos { color: #15803d; }
+.rayitas-pill-units.neg, .rayitas-pill-money.neg, .rayitas-cap-net.neg, .rr-row .neg { color: #dc2626; }
+
+.rayitas-pill-money {
+  font-size: 12px;
+  font-weight: 800;
+  color: #475569;
+}
+
+.rayitas-pill-meta {
+  font-size: 10.5px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.rayitas-holes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rayitas-hole-row {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 13px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.rayitas-hole-row.played {
+  border-color: #fdba74;
+  background: #fffaf5;
+}
+
+.rayitas-hole-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+
+.rayitas-hole-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.rayitas-hole-title strong {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.rayitas-hole-title span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.rayitas-par3-badge {
+  background: #ffedd5;
+  color: #c2410c !important;
+  border: 1px solid #fb923c;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+}
+
+.rayitas-hole-cta {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ea580c;
+}
+
+.rayitas-hole-pgrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rayitas-hole-pchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  font-size: 12px;
+}
+
+.rayitas-hole-pchip.pos { background: #dcfce7; }
+.rayitas-hole-pchip.neg { background: #fee2e2; }
+
+.rhp-name { font-weight: 700; color: #334155; }
+.rhp-score { font-weight: 900; color: #0f172a; }
+.rhp-score small { font-weight: 600; color: #64748b; margin-left: 2px; }
+.rhp-u { font-weight: 900; font-size: 11px; }
+.rhp-u.pos { color: #15803d; }
+.rhp-u.neg { color: #dc2626; }
+
+.rayitas-modal-sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.rayitas-live-banner {
+  background: #fff7ed;
+  border-bottom: 1px solid #fed7aa;
+  color: #9a3412;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 8px 16px;
+}
+
+.rayitas-capture-body {
+  padding: 12px 14px;
+  max-height: 58vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rayitas-cap-card {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.rayitas-cap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.rayitas-cap-head strong { font-size: 14px; color: #0f172a; display: block; }
+.rayitas-cap-head small { font-size: 11px; color: #64748b; }
+.rayitas-cap-net { font-size: 16px; font-weight: 900; color: #334155; }
+
+.rayitas-cap-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.rayitas-cap-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.rayitas-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rayitas-step-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 18px;
+  font-weight: 900;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.rayitas-step-val {
+  min-width: 28px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.rayitas-par-quick {
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid #fb923c;
+  background: #ffedd5;
+  color: #c2410c;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rayitas-putts-group {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.rayitas-putt-btn {
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #334155;
+  cursor: pointer;
+}
+
+.rayitas-putt-btn.active {
+  background: #ea580c;
+  border-color: #c2410c;
+  color: #ffffff;
+}
+
+.rayitas-putt-btn.warn.active {
+  background: #dc2626;
+  border-color: #991b1b;
+}
+
+.rayitas-checks-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rayitas-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  color: #334155;
+  cursor: pointer;
+}
+
+.rayitas-check-pill.checked {
+  background: #ffedd5;
+  border-color: #f97316;
+  color: #9a3412;
+}
+
+.rayitas-cap-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.rayitas-cap-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.rayitas-hole-nav-footer {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.rayitas-hole-nav-footer .btn {
+  flex: 1;
+}
+
+.rayitas-unit-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.rayitas-u-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #fb923c;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rayitas-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.rayitas-switches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.rayitas-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #431407;
+}
+
+.rayitas-switch-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #ea580c;
+  flex-shrink: 0;
+}
+
+.rayitas-rules-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.rr-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 9px 11px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3.5px solid #f97316;
+  border-radius: 10px;
+}
+
+.rr-row strong { font-size: 13px; color: #0f172a; }
+.rr-row span { font-size: 13px; font-weight: 900; }
+.rr-row small { grid-column: 1 / -1; font-size: 11.5px; color: #475569; }
+
+.rayitas-sum-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #9a3412;
+  margin-bottom: 10px;
+}
+
+.rayitas-transfers-title {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.rayitas-transfers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rayitas-transfer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 11px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
