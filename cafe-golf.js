@@ -1840,7 +1840,9 @@
         // Green con desniveles naturales en TODOS los hoyos (+ pisos 'Q'/'Z' en greens multi-piso)
         const gWave = (Math.sin(vr * 1.15 + vc * 0.95 + currentHoleIdx * 1.7) * 0.11 +
           Math.cos(vr * 0.75 - vc * 1.1 + currentHoleIdx * 1.1) * 0.07) * (currentWavyGreen ? 1.45 : 1.0);
-        const isHole6 = currentCourseId === 'molino' && getActiveHoles()[currentHoleIdx] && getActiveHoles()[currentHoleIdx].num === 6;
+        const activeHole = getActiveHoles()[currentHoleIdx];
+        const isHole6 = currentCourseId === 'molino' && activeHole && activeHole.num === 6;
+        const isBosqueHole5 = currentCourseId === 'bosque' && activeHole && activeHole.num === 5;
         if (touchesZ && touchesQ) {
           row.push(currentGreenElev + 0.61 + gWave * 0.5);
         } else if (touchesZ) {
@@ -1870,7 +1872,7 @@
           } else {
             row.push(count === 0 ? 0 : sum / count);
           }
-        } else if (isBosque && meta.num === 5 && vr >= 3 && vr <= 21) {
+        } else if (isBosqueHole5 && vr >= 3 && vr <= 21) {
           // El Bosque Hoyo 5: inclinación suave de izquierda a derecha hacia el lago protector
           const baseH = count === 0 ? 0 : sum / count;
           const rightTilt = Math.max(0, (8 - vc) * 0.095);
@@ -7944,8 +7946,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v119';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v119';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v120';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v120';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7975,13 +7977,13 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=119',
-      './chips.js?v=119',
-      './skins.js?v=119',
-      './club-steal.js?v=119',
-      './rayitas.js?v=119',
-      './el-bosque-holes.js?v=119',
-      './cafe-golf.js?v=119',
+      './app.js?v=120',
+      './chips.js?v=120',
+      './skins.js?v=120',
+      './club-steal.js?v=120',
+      './rayitas.js?v=120',
+      './el-bosque-holes.js?v=120',
+      './cafe-golf.js?v=120',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',

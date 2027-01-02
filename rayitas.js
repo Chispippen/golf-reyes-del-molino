@@ -870,7 +870,7 @@
   // ==================== EVENTOS DE NAVEGACIÓN ====================
   btnOpenRayitas.addEventListener('click', () => {
     const reg = window.GolfApp.validateUserRegistration();
-    if (!reg.ok) return;
+    if (!reg) return;
     ensureInitialPlayer();
     window.GolfApp.showScreen('rayitas');
     renderAll();
