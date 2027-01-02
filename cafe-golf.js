@@ -5130,59 +5130,142 @@
       }
     }
 
-    // ==================== 🍻 CARRITO DE SERVICIO DE BEBIDAS (SOLO EL MOLINO) ====================
-    if (!isBosque && [5, 9, 13, 14, 17].includes(meta.num)) {
+    // ==================== 🥤🍿 CARRITO DE SERVICIO (SNACKS EN TECHO + REFRESCOS DETALLADOS) CADA 3 HOYOS EN AMBOS CAMPOS ====================
+    if (meta.num % 3 === 0) {
       const bevGroup = new THREE.Group();
-      const matWhiteB = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
-      const matGreenB = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.55 });
-      const matRedB = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 });
+      const matWhiteB = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42 });
+      const matGreenB = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.52 });
+      const matRedB = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
       const matDarkB = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
       const matSkinB = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.75 });
       const matMustacheB = new THREE.MeshStandardMaterial({ color: 0x1c120c, roughness: 0.9 });
       const matKhaki = new THREE.MeshStandardMaterial({ color: 0xb08968, roughness: 0.85 });
+      const matIceB = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.18, metalness: 0.15 });
 
-      // Carrito de bebidas (chasis blanco + caja hielera atrás + techo verde)
-      const baseB = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.74), matWhiteB);
+      // Textura detallada "REFRESCOS" con latas y botellas dibujadas para los costados y frente del carrito/hielera
+      const refCanv = document.createElement('canvas');
+      refCanv.width = 256;
+      refCanv.height = 128;
+      const rCtx = refCanv.getContext('2d');
+      rCtx.fillStyle = '#dc2626';
+      rCtx.fillRect(0, 0, 256, 128);
+      rCtx.fillStyle = '#ffffff';
+      rCtx.fillRect(8, 10, 240, 108);
+      rCtx.fillStyle = '#dc2626';
+      rCtx.fillRect(14, 16, 228, 52);
+      rCtx.fillStyle = '#ffffff';
+      rCtx.font = '900 32px Arial, sans-serif';
+      rCtx.textAlign = 'center';
+      rCtx.textBaseline = 'middle';
+      rCtx.fillText('REFRESCOS', 128, 43, 214);
+      // Mini latas de refresco de colores dibujadas abajo
+      const canCols = ['#ef4444', '#22c55e', '#f97316', '#2563eb', '#eab308'];
+      canCols.forEach((col, ci) => {
+        const cx = 42 + ci * 42;
+        rCtx.fillStyle = col;
+        rCtx.fillRect(cx - 10, 76, 20, 34);
+        rCtx.fillStyle = '#e2e8f0';
+        rCtx.fillRect(cx - 10, 73, 20, 5);
+        rCtx.fillStyle = '#ffffff';
+        rCtx.fillRect(cx - 7, 88, 14, 8);
+      });
+      const refTex = new THREE.CanvasTexture(refCanv);
+      refTex.colorSpace = THREE.SRGBColorSpace;
+      const matRefrescos = new THREE.MeshBasicMaterial({ map: refTex });
+
+      // Textura del techo con letrero claro "SNACKS"
+      const snkTopCanv = document.createElement('canvas');
+      snkTopCanv.width = 256;
+      snkTopCanv.height = 128;
+      const stCtx = snkTopCanv.getContext('2d');
+      stCtx.fillStyle = '#15803d';
+      stCtx.fillRect(0, 0, 256, 128);
+      stCtx.strokeStyle = '#facc15';
+      stCtx.lineWidth = 10;
+      stCtx.strokeRect(5, 5, 246, 118);
+      stCtx.fillStyle = '#fde047';
+      stCtx.font = '900 54px Arial, sans-serif';
+      stCtx.textAlign = 'center';
+      stCtx.textBaseline = 'middle';
+      stCtx.fillText('SNACKS', 128, 66, 224);
+      const snkTex = new THREE.CanvasTexture(snkTopCanv);
+      snkTex.colorSpace = THREE.SRGBColorSpace;
+      const matSnacksSign = new THREE.MeshBasicMaterial({ map: snkTex });
+
+      // Carrito de servicio (chasis blanco + caja refrigeradora detallada de REFRESCOS + techo SNACKS)
+      const baseB = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.80), matWhiteB);
       baseB.position.set(0, 0.14, 0);
       baseB.castShadow = true;
       bevGroup.add(baseB);
 
-      // Caja refrigeradora / hielera de bebidas atrás
-      const cooler = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.28, 0.36), matRedB);
-      cooler.position.set(0, 0.33, -0.17);
+      // Caja refrigeradora / hielera con letrero detallado "REFRESCOS" en ambos costados y atrás
+      const cooler = new THREE.Mesh(
+        new THREE.BoxGeometry(0.44, 0.30, 0.42),
+        [matRefrescos, matRefrescos, matIceB, matRedB, matRefrescos, matRefrescos]
+      );
+      cooler.position.set(0, 0.34, -0.17);
       cooler.castShadow = true;
       bevGroup.add(cooler);
 
-      // Botellas y latas de colores encima / asomando en la barra de bebidas
-      const drinkCols = [0xfacc15, 0x22c55e, 0x3b82f6, 0xdc2626];
-      for (let di = 0; di < 4; di++) {
+      // Botellas, latas de refresco de colores y bolsitas de snacks exhibidas encima de la hielera
+      const drinkCols = [0xdc2626, 0x22c55e, 0xf97316, 0x2563eb, 0xfacc15, 0xef4444];
+      for (let di = 0; di < drinkCols.length; di++) {
+        const rowZ = di < 3 ? -0.06 : -0.22;
+        const colX = -0.12 + (di % 3) * 0.12;
         const bottle = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.022, 0.024, 0.095, 7),
-          new THREE.MeshStandardMaterial({ color: drinkCols[di], roughness: 0.3, metalness: 0.3 })
+          new THREE.CylinderGeometry(0.022, 0.025, 0.105, 8),
+          new THREE.MeshStandardMaterial({ color: drinkCols[di], roughness: 0.25, metalness: 0.35 })
         );
-        bottle.position.set(-0.12 + di * 0.08, 0.51, -0.12);
+        bottle.position.set(colX, 0.54, rowZ);
         bevGroup.add(bottle);
+        // Tapita plateada / blanca de refresco
+        const capB = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.018, 7), matWhiteB);
+        capB.position.set(colX, 0.60, rowZ);
+        bevGroup.add(capB);
       }
+      // Bolsitas de botanas/snacks junto a los refrescos
+      const snackCols = [0xfacc15, 0x3b82f6, 0xf97316];
+      snackCols.forEach((sc, si) => {
+        const bagS = new THREE.Mesh(
+          new THREE.BoxGeometry(0.075, 0.09, 0.03),
+          new THREE.MeshStandardMaterial({ color: sc, roughness: 0.55 })
+        );
+        bagS.position.set(-0.11 + si * 0.11, 0.535, -0.32);
+        bagS.rotation.x = -0.22;
+        bevGroup.add(bagS);
+      });
 
       // 4 rueditas negras
-      const wgB = new THREE.CylinderGeometry(0.075, 0.075, 0.05, 10);
+      const wgB = new THREE.CylinderGeometry(0.08, 0.08, 0.055, 10);
       wgB.rotateZ(Math.PI / 2);
-      for (const [wx, wz] of [[-0.22, 0.22], [0.22, 0.22], [-0.22, -0.22], [0.22, -0.22]]) {
+      for (const [wx, wz] of [[-0.24, 0.24], [0.24, 0.24], [-0.24, -0.24], [0.24, -0.24]]) {
         const wh = new THREE.Mesh(wgB, matDarkB);
-        wh.position.set(wx, 0.075, wz);
+        wh.position.set(wx, 0.08, wz);
         bevGroup.add(wh);
       }
 
-      // 4 postes + toldo verde de servicio de bebidas
-      for (const [px, pz] of [[-0.18, 0.22], [0.18, 0.22], [-0.18, -0.32], [0.18, -0.32]]) {
-        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.44, 5), matDarkB);
-        p.position.set(px, 0.43, pz);
+      // 4 postes + toldo con "SNACKS" arriba y letrero doble cara "SNACKS" sobre el techo
+      for (const [px, pz] of [[-0.20, 0.24], [0.20, 0.24], [-0.20, -0.34], [0.20, -0.34]]) {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.48, 5), matDarkB);
+        p.position.set(px, 0.45, pz);
         bevGroup.add(p);
       }
-      const roofB = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.64), matGreenB);
-      roofB.position.set(0, 0.66, -0.04);
+      const roofB = new THREE.Mesh(
+        new THREE.BoxGeometry(0.50, 0.045, 0.68),
+        [matGreenB, matGreenB, matSnacksSign, matGreenB, matGreenB, matGreenB]
+      );
+      roofB.position.set(0, 0.70, -0.04);
       roofB.castShadow = true;
       bevGroup.add(roofB);
+
+      // Copete luminoso en el techo que dice claramente "SNACKS" legible desde todos los ángulos!
+      const roofTopper = new THREE.Mesh(
+        new THREE.BoxGeometry(0.52, 0.20, 0.06),
+        [matGreenB, matGreenB, matGreenB, matGreenB, matSnacksSign, matSnacksSign]
+      );
+      roofTopper.position.set(0, 0.82, -0.04);
+      roofTopper.castShadow = true;
+      bevGroup.add(roofTopper);
 
       // Persona de servicio a un lado del carrito: con BIGOTE bien marcado y GORRA VERDE!
       const attendant = new THREE.Group();
@@ -5207,25 +5290,24 @@
       capVisG.position.set(0, 0.48, 0.068);
 
       attendant.add(legL, legR, torsoA, headA, mustA, capDomG, capVisG);
-      attendant.position.set(0.42, 0, -0.05);
+      attendant.position.set(0.45, 0, -0.05);
       bevGroup.add(attendant);
 
-      // Posición: al final del green en Hoyo 9, o a un costado seguro cerca del green en Hoyos 5, 13, 14 y 17
-      let bx = cupPos.x + TILE_SIZE * 2.25;
-      let bz = cupPos.z - 0.3;
-      if (meta.num === 9) {
+      // Posición segura junto al green o salida sin estorbar el juego ni meterse al agua
+      let bx = cupPos.x + TILE_SIZE * 2.15;
+      let bz = cupPos.z - 0.35;
+      if (meta.num === 9 && !isBosque) {
         bx = cupPos.x + TILE_SIZE * 1.45;
-        bz = cupPos.z - TILE_SIZE * 1.65; // Justo al final del green del Hoyo 9
-      } else if (meta.num === 5) {
-        bx = cupPos.x + TILE_SIZE * 1.65;
-        bz = cupPos.z + TILE_SIZE * 0.9;
-      } else if (meta.num === 14) {
-        bx = cupPos.x + TILE_SIZE * 2.35;
-        bz = cupPos.z - 0.5;
+        bz = cupPos.z - TILE_SIZE * 1.65;
+      } else if (isBosque) {
+        // En El Bosque ubicarlo del lado izquierdo o derecho seguro junto al green
+        bx = cupPos.x - TILE_SIZE * 2.05;
+        bz = cupPos.z + TILE_SIZE * 0.55;
       }
       const by = getContinuousHeight(bx, bz);
+      bevGroup.scale.setScalar(1.16);
       bevGroup.position.set(bx, Math.max(0.02, by), bz);
-      bevGroup.rotation.y = -0.35;
+      bevGroup.rotation.y = isBosque ? 0.38 : -0.35;
       courseGroup.add(bevGroup);
     }
 
@@ -7684,8 +7766,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v112';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v112';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v113';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v113';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7715,12 +7797,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=112',
-      './chips.js?v=112',
-      './skins.js?v=112',
-      './club-steal.js?v=112',
-      './el-bosque-holes.js?v=112',
-      './cafe-golf.js?v=112',
+      './app.js?v=113',
+      './chips.js?v=113',
+      './skins.js?v=113',
+      './club-steal.js?v=113',
+      './el-bosque-holes.js?v=113',
+      './cafe-golf.js?v=113',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
