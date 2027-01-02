@@ -1646,6 +1646,7 @@
   let courseDucks = [];   // Patos nadando en los lagos de El Bosque
   let courseParrots = []; // Pericos verdes volando en El Bosque
   let bosqueCarts = [];   // 3 a 6 carritos de golf llenos de gente (amarillo, blanco, rojo, negro, azul, naranja) yendo a otro hoyo en El Bosque
+  let bosqueWaterfallFX = []; // Espuma/gotas animadas de la cascada sobre piedras negras en El Bosque Hoyo 13
   let courseDeers = [];   // Venados chiquitos del Molino (pasando cada 2 hoyos, corriendo cada 5 dejando marcas, y comiendo hierba)
   let courseTorero = null; // Torerito chiquitito con capote toreando cerca del green (Hoyos 7, 9, 12 y 14)
   let partyCarts = [];     // Carritos de golf fiesteros (1 o 2 juntos, blanco/negro) pasando por el rough con música y amigos!
@@ -1965,6 +1966,7 @@
     courseDucks = [];
     courseParrots = [];
     bosqueCarts = [];
+    bosqueWaterfallFX = [];
     courseDeers = [];
     courseTorero = null;
     partyCarts = [];
@@ -2412,7 +2414,10 @@
           // Árboles variados (altos que estorban el vuelo, medianos frondosos y bajos)
           // Materiales propios por árbol para poder volverlo transparente solo cuando estorbe la bola
           const variant = (r * 7 + c * 13 + idx) % 3;
-          const heightScale = variant === 0 ? 1.55 : variant === 1 ? 1.15 : 0.85;
+          const isBosque18TallLeft = isBosque && meta.num === 18 && c <= 2;
+          const heightScale = isBosque18TallLeft
+            ? (1.75 + variant * 0.22)
+            : (variant === 0 ? 1.55 : variant === 1 ? 1.15 : 0.85);
           const trunkH = 0.72 * heightScale;
 
           const tTrunkMat = matTrunk.clone();
@@ -5890,7 +5895,7 @@
       // 3) 3 a 6 CARRITOS DE GOLF llenos de gente (amarillo, blanco, rojo, negro, azul, naranja) yendo hacia otro hoyo
       //    por caminos pegados a la orilla del campo (en zona Out of Bounds, siguiendo el contorno exacto de cada hoyo!)
       const bosqueCartColors = [0xfacc15, 0xf8fafc, 0xdc2626, 0x111827, 0x2563eb, 0xf97316].sort(() => Math.random() - 0.5);
-      const bCartCount = 3 + Math.floor(Math.random() * 4); // 3, 4, 5 o 6 carritos por hoyo
+      const bCartCount = meta.num === 18 ? 8 : (3 + Math.floor(Math.random() * 4)); // En Hoyo 18 muchos carritos (8), resto 3 a 6
       const matSeatBC = new THREE.MeshStandardMaterial({ color: 0xd6bfa2, roughness: 0.85 });
       const matWheelBC = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
       const matGlassBC = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.5, roughness: 0.2 });
@@ -6030,8 +6035,8 @@
           cg.add(torsoP, headP, capP);
         });
 
-        // Alternar camino OB derecho (yendo hacia el green/otro hoyo) e izquierdo (regresando) pegados al campo
-        const onRightLane = bi % 2 === 0;
+        // En Hoyo 18 de El Bosque: muchos carritos pasando por el lado izquierdo (6 por izq. y 2 por der.)
+        const onRightLane = meta.num === 18 ? (bi >= 6) : (bi % 2 === 0);
         const basePath = onRightLane ? rightOBPath : leftOBPath;
         // En el camino derecho van de tee a green (pts invertidos: row alto -> row 0), en el izquierdo al revés
         const pathPts = onRightLane ? [...basePath.pts].reverse() : basePath.pts;
@@ -6105,6 +6110,107 @@
         }
       }
       courseGroup.add(bridgeGroup);
+    }
+
+    // ==================== 🌊🪨 EL BOSQUE HOYO 13: CASCADA DEL LADO IZQUIERDO CAYENDO EN PIEDRAS NEGRAS ====================
+    if (isBosque && meta.num === 13) {
+      const wfGroup = new THREE.Group();
+      const matBlackCliff1 = new THREE.MeshStandardMaterial({ color: 0x141418, roughness: 0.90, metalness: 0.08, flatShading: true });
+      const matBlackCliff2 = new THREE.MeshStandardMaterial({ color: 0x26262c, roughness: 0.86, metalness: 0.10, flatShading: true });
+      const matFallWater = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.25,
+        roughness: 0.15,
+        transparent: true,
+        opacity: 0.82
+      });
+      const matFallFoam = new THREE.MeshBasicMaterial({ color: 0xf0f9ff, transparent: true, opacity: 0.88 });
+
+      const wfAnchor = gridToWorld(9, 0); // Orilla izquierda del lago en la zona del 2do tiro (filas 7-11)
+      const cliffX = wfAnchor.x - 0.55;
+      const cliffZ = wfAnchor.z;
+
+      // Acantilado escalonado de piedras negras volcánicas de donde cae la cascada
+      const cliffRocks = [
+        { x: -0.65, y: 1.35, z: -1.1, sx: 1.4, sy: 1.8, sz: 1.5 },
+        { x: -0.55, y: 1.65, z: 0.0,  sx: 1.6, sy: 2.2, sz: 1.8 },
+        { x: -0.62, y: 1.30, z: 1.15, sx: 1.4, sy: 1.7, sz: 1.5 },
+        { x: -0.10, y: 0.92, z: -0.55, sx: 1.1, sy: 1.1, sz: 1.1 },
+        { x: -0.05, y: 0.88, z: 0.55,  sx: 1.1, sy: 1.05, sz: 1.15 }
+      ];
+      const cliffGeo = new THREE.DodecahedronGeometry(0.68, 0);
+      cliffRocks.forEach((cr, idx) => {
+        const rm = new THREE.Mesh(cliffGeo, idx % 2 === 0 ? matBlackCliff1 : matBlackCliff2);
+        rm.scale.set(cr.sx, cr.sy, cr.sz);
+        rm.position.set(cliffX + cr.x, cr.y, cliffZ + cr.z);
+        rm.rotation.set(idx * 0.4, idx * 0.7, idx * 0.25);
+        rm.castShadow = true;
+        rm.receiveShadow = true;
+        wfGroup.add(rm);
+      });
+
+      // Cama de piedras negras en la base del agua donde golpea la cascada
+      const baseRockGeo = new THREE.DodecahedronGeometry(0.32, 0);
+      for (let br = 0; br < 14; br++) {
+        const rMesh = new THREE.Mesh(baseRockGeo, br % 2 === 0 ? matBlackCliff1 : matBlackCliff2);
+        const bzOff = -1.65 + (br / 13) * 3.3;
+        const bxOff = 0.55 + ((br * 7) % 5) * 0.22;
+        rMesh.scale.set(1.1 + (br % 3) * 0.28, 0.55 + (br % 4) * 0.16, 1.0 + ((br * 3) % 3) * 0.26);
+        rMesh.position.set(cliffX + bxOff, -0.08 + (br % 3) * 0.08, cliffZ + bzOff);
+        rMesh.rotation.set(br * 0.5, br * 0.8, br * 0.3);
+        rMesh.castShadow = true;
+        rMesh.receiveShadow = true;
+        wfGroup.add(rMesh);
+      }
+
+      // 3 cortinas de agua cayendo desde lo alto de las piedras negras hacia el lago
+      const fallSpecs = [
+        { zOff: -0.78, w: 0.78, h: 2.35, topX: 0.05 },
+        { zOff: 0.0,   w: 1.05, h: 2.65, topX: 0.16 },
+        { zOff: 0.82,  w: 0.74, h: 2.25, topX: 0.04 }
+      ];
+      fallSpecs.forEach((fs, fi) => {
+        const stream = new THREE.Mesh(new THREE.BoxGeometry(0.16, fs.h, fs.w), matFallWater);
+        stream.position.set(cliffX + fs.topX + 0.32, fs.h * 0.44 - 0.12, cliffZ + fs.zOff);
+        stream.rotation.z = 0.24; // Inclinación natural de caída hacia el lago derecho
+        wfGroup.add(stream);
+
+        // Vetas blancas brillantes cayendo por la cortina de agua (animadas en el loop)
+        for (let st = 0; st < 3; st++) {
+          const streak = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, fs.w * 0.28), matFallFoam);
+          const baseY = 0.15 + st * 0.72;
+          streak.position.set(cliffX + fs.topX + 0.42, baseY, cliffZ + fs.zOff + (st - 1) * (fs.w * 0.26));
+          streak.rotation.z = 0.24;
+          wfGroup.add(streak);
+          bosqueWaterfallFX.push({
+            mesh: streak,
+            type: 'streak',
+            minY: -0.05,
+            maxY: fs.h * 0.85,
+            y: baseY,
+            speed: 0.045 + (fi + st) * 0.008
+          });
+        }
+
+        // Espuma blanca salpicando sobre las piedras negras al caer el agua
+        for (let sp = 0; sp < 4; sp++) {
+          const foam = new THREE.Mesh(new THREE.SphereGeometry(0.14 + (sp % 2) * 0.06, 7, 6), matFallFoam);
+          const fx = cliffX + 0.65 + (sp % 3) * 0.20;
+          const fz = cliffZ + fs.zOff + (sp - 1.5) * 0.24;
+          foam.position.set(fx, -0.04, fz);
+          foam.scale.set(1.2, 0.45, 1.2);
+          wfGroup.add(foam);
+          bosqueWaterfallFX.push({
+            mesh: foam,
+            type: 'foam',
+            baseY: -0.04,
+            phase: fi * 1.4 + sp * 0.9
+          });
+        }
+      });
+
+      courseGroup.add(wfGroup);
     }
 
     // ==================== 🏙️ PAISAJE A LO LEJOS: 5 TORRES DE DEPARTAMENTOS (1 CON TRIÁNGULO ARRIBA) DE REPENTE ====================
@@ -6873,6 +6979,19 @@
       bc.mesh.position.set(cx, cy + 0.02 + bounceB, cz);
       bc.mesh.rotation.y = Math.atan2(p1.x - p0.x, p1.z - p0.z);
       for (const w of bc.wheels) w.rotation.x += 0.16;
+    }
+
+    // Animar cascada cayendo sobre piedras negras en El Bosque Hoyo 13
+    for (const wf of bosqueWaterfallFX) {
+      if (wf.type === 'streak') {
+        wf.y -= wf.speed;
+        if (wf.y < wf.minY) wf.y = wf.maxY;
+        wf.mesh.position.y = wf.y;
+      } else {
+        const pulse = 0.82 + Math.sin(clockTime * 7.5 + wf.phase) * 0.32;
+        wf.mesh.scale.set(1.15 * pulse, 0.45 * pulse, 1.15 * pulse);
+        wf.mesh.position.y = wf.baseY + Math.abs(Math.sin(clockTime * 6.0 + wf.phase)) * 0.08;
+      }
     }
 
     // Animar torerito SIEMPRE toreando de forma continua con pases elegantes del capote!
@@ -7825,8 +7944,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v117';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v117';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v118';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v118';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7856,12 +7975,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=117',
-      './chips.js?v=117',
-      './skins.js?v=117',
-      './club-steal.js?v=117',
-      './el-bosque-holes.js?v=117',
-      './cafe-golf.js?v=117',
+      './app.js?v=118',
+      './chips.js?v=118',
+      './skins.js?v=118',
+      './club-steal.js?v=118',
+      './el-bosque-holes.js?v=118',
+      './cafe-golf.js?v=118',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
