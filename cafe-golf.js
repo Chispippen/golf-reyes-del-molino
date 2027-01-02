@@ -2795,22 +2795,21 @@
             courseGroup.add(tacoGroup);
           }
 
-          // Letrero pequeño oficial a un lado de cada salida: arriba Hoyo/Par/Yardas y abajo 1 marca aleatoria (sin Club León)
-          const spx = x + sideSign * 0.94;
-          const spz = z - 0.54;
+          // Letrero oficial vistoso y legible a un lado de cada salida: arriba Hoyo/Par/Yardas y abajo 1 marca (sin El Molino ni Club León)
+          const spx = x + sideSign * 1.18;
+          const spz = z - 0.56;
           const spy = getContinuousHeight(spx, spz);
 
           const sponsorEntries = [
-            { text: 'EL MOLINO', bg: '#facc15', color: '#0f172a', border: '#b45309' },
             { text: "chula's", bg: '#111827', color: '#ffffff', border: '#f59e0b' },
-            { text: 'seddutti', bg: '#dc2626', color: '#ffffff', border: '#991b1b' },
-            { text: 'AGAZUL', bg: '#1d4ed8', color: '#ffffff', border: '#1e3a8a' },
+            { text: 'seddutti', bg: '#dc2626', color: '#ffffff', border: '#fef08a' },
+            { text: 'AGAZUL', bg: '#1d4ed8', color: '#ffffff', border: '#93c5fd' },
             { text: 'Selecta imprenta', bg: '#ffffff', color: '#0f172a', border: '#1e293b' },
             { text: 'Castores', bg: '#ffffff', color: '#111827', border: '#dc2626' },
             { text: 'Green Roads', bg: '#ffffff', color: '#15803d', border: '#15803d' },
             { text: 'Express MG', bg: '#ffffff', color: '#7f1d1d', border: '#7f1d1d' },
             { text: 'WOKI TOKEE', bg: '#ffffff', color: '#d9534f', border: '#d9534f' },
-            { text: 'crescere tu crédito', bg: '#f97316', color: '#111827', border: '#c2410c' },
+            { text: 'crescere tu crédito', bg: '#f97316', color: '#111827', border: '#fef08a' },
             { text: 'Chukapital', bg: '#111827', color: '#0f172a', border: '#ffffff', whiteBox: true },
             { text: 'Visconti', bg: '#ffffff', color: '#6b3e26', border: '#6b3e26' },
             { text: 'GAMA', bg: '#0f172a', color: '#ffffff', border: '#facc15' }
@@ -2820,76 +2819,102 @@
             : sponsorEntries[Math.floor(Math.random() * sponsorEntries.length)];
 
           const spCanvas = document.createElement('canvas');
-          spCanvas.width = isBosque ? 320 : 512;
-          spCanvas.height = isBosque ? 420 : 256;
+          spCanvas.width = isBosque ? 420 : 640;
+          spCanvas.height = isBosque ? 560 : 360;
           const spCtx = spCanvas.getContext('2d');
           const cw = spCanvas.width;
           const chS = spCanvas.height;
           spCtx.fillStyle = pickedSponsor.bg;
           spCtx.fillRect(0, 0, cw, chS);
 
-          // Franja superior con Hoyo, Par y Yardas del hoyo actual
-          spCtx.fillStyle = isBosque ? '#111827' : '#0b3d28';
-          const headH = isBosque ? 112 : 74;
+          // Franja superior compacta con Hoyo, Par y Yardas del hoyo actual
+          spCtx.fillStyle = isBosque ? '#0f172a' : '#0b3d28';
+          const headH = isBosque ? 132 : 92;
           spCtx.fillRect(0, 0, cw, headH);
-          spCtx.fillStyle = '#fef08a';
+          spCtx.fillStyle = '#fde047';
           spCtx.textAlign = 'center';
           spCtx.textBaseline = 'middle';
           if (isBosque) {
-            spCtx.font = '900 34px Arial, sans-serif';
-            spCtx.fillText(`HOYO ${meta.num}`, cw / 2, 38, cw - 28);
-            spCtx.font = '800 24px Arial, sans-serif';
+            spCtx.font = '900 44px Arial, sans-serif';
+            spCtx.fillText(`HOYO ${meta.num}`, cw / 2, 46, cw - 34);
+            spCtx.font = '800 30px Arial, sans-serif';
             spCtx.fillStyle = '#ffffff';
-            spCtx.fillText(`PAR ${meta.par} · ${meta.yards} YDS`, cw / 2, 82, cw - 28);
+            spCtx.fillText(`PAR ${meta.par} · ${meta.yards} YDS`, cw / 2, 98, cw - 34);
           } else {
-            spCtx.font = '900 32px Arial, sans-serif';
-            spCtx.fillText(`HOYO ${meta.num} · PAR ${meta.par} · ${meta.yards} YDS`, cw / 2, 39, cw - 32);
+            spCtx.font = '900 38px Arial, sans-serif';
+            spCtx.fillText(`HOYO ${meta.num} · PAR ${meta.par} · ${meta.yards} YDS`, cw / 2, 47, cw - 36);
           }
 
+          // Marco vistoso de alto contraste
           spCtx.strokeStyle = pickedSponsor.border;
-          spCtx.lineWidth = 12;
-          spCtx.strokeRect(6, 6, cw - 12, chS - 12);
+          spCtx.lineWidth = 18;
+          spCtx.strokeRect(9, 9, cw - 18, chS - 18);
+
+          // Línea dorada divisoria entre encabezado y marca publicitada
+          spCtx.fillStyle = '#fde047';
+          spCtx.fillRect(18, headH - 4, cw - 36, 7);
 
           if (pickedSponsor.whiteBox) {
             spCtx.fillStyle = '#ffffff';
-            spCtx.fillRect(24, headH + 18, cw - 48, chS - headH - 38);
+            spCtx.fillRect(28, headH + 22, cw - 56, chS - headH - 46);
           }
 
+          // Marca publicitada EN GRANDE y súper vistosa para leerse sin hacer zoom
           spCtx.fillStyle = pickedSponsor.color;
           spCtx.textAlign = 'center';
           spCtx.textBaseline = 'middle';
-          const spFontSize = isBosque
-            ? (pickedSponsor.text.length > 12 ? 36 : 48)
-            : (pickedSponsor.text.length > 15 ? 46 : pickedSponsor.text.length > 10 ? 58 : 76);
-          spCtx.font = `900 ${spFontSize}px Arial, sans-serif`;
-          spCtx.fillText(pickedSponsor.text, cw / 2, headH + (chS - headH) * 0.5, cw - 44);
+          const spWords = pickedSponsor.text.split(' ');
+          const brandCenterY = headH + (chS - headH) * 0.52;
+          if (isBosque && spWords.length >= 2) {
+            const line1 = spWords[0];
+            const line2 = spWords.slice(1).join(' ');
+            const fs1 = line1.length > 9 ? 54 : 68;
+            const fs2 = line2.length > 9 ? 46 : 62;
+            spCtx.font = `900 ${fs1}px Arial, sans-serif`;
+            spCtx.fillText(line1, cw / 2, brandCenterY - 46, cw - 52);
+            spCtx.font = `900 ${fs2}px Arial, sans-serif`;
+            spCtx.fillText(line2, cw / 2, brandCenterY + 38, cw - 52);
+          } else if (!isBosque && pickedSponsor.text.length > 13 && spWords.length >= 2) {
+            const line1 = spWords[0];
+            const line2 = spWords.slice(1).join(' ');
+            spCtx.font = '900 72px Arial, sans-serif';
+            spCtx.fillText(line1, cw / 2, brandCenterY - 44, cw - 56);
+            spCtx.font = '900 66px Arial, sans-serif';
+            spCtx.fillText(line2, cw / 2, brandCenterY + 42, cw - 56);
+          } else {
+            const spFontSize = isBosque
+              ? (pickedSponsor.text.length > 9 ? 56 : 74)
+              : (pickedSponsor.text.length > 10 ? 78 : 104);
+            spCtx.font = `900 ${spFontSize}px Arial, sans-serif`;
+            spCtx.fillText(pickedSponsor.text, cw / 2, brandCenterY, cw - 52);
+          }
 
           const spTex = new THREE.CanvasTexture(spCanvas);
           spTex.colorSpace = THREE.SRGBColorSpace;
           spTex.anisotropy = 4;
           const spFaceMat = new THREE.MeshBasicMaterial({ map: spTex });
-          const spEdgeMat = new THREE.MeshStandardMaterial({ color: isBosque ? 0x111827 : 0x0b3d28, roughness: 0.7 });
-          const spLegMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.3 });
+          const spEdgeMat = new THREE.MeshStandardMaterial({ color: isBosque ? 0x0f172a : 0x0b3d28, roughness: 0.55, metalness: 0.25 });
+          const spLegMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.35 });
 
           const spBoardGroup = new THREE.Group();
-          // En El Bosque el letrero de salida es MÁS DELGADO pero MÁS ALTO (formato tótem vertical)
+          // Letreros más grandes y vistosos para leerse desde la vista normal sin zoom (en El Bosque mantiene proporción vertical tótem)
           const spBoard = new THREE.Mesh(
-            new THREE.BoxGeometry(isBosque ? 0.58 : 0.92, isBosque ? 0.78 : 0.46, 0.045),
+            new THREE.BoxGeometry(isBosque ? 0.88 : 1.38, isBosque ? 1.18 : 0.76, 0.065),
             [spEdgeMat, spEdgeMat, spEdgeMat, spEdgeMat, spFaceMat, spFaceMat]
           );
-          spBoard.position.y = isBosque ? 0.62 : 0.42;
-          spBoard.rotation.x = isBosque ? -0.14 : -0.22;
+          spBoard.position.y = isBosque ? 0.84 : 0.64;
+          spBoard.rotation.x = isBosque ? -0.12 : -0.18;
           spBoard.castShadow = true;
           spBoardGroup.add(spBoard);
 
-          const spLeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, isBosque ? 0.34 : 0.26, 6), spLegMat);
-          spLeg1.position.set(isBosque ? -0.18 : -0.32, isBosque ? 0.17 : 0.13, 0);
+          const spLeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, isBosque ? 0.42 : 0.36, 8), spLegMat);
+          spLeg1.position.set(isBosque ? -0.26 : -0.46, isBosque ? 0.21 : 0.18, 0);
           const spLeg2 = spLeg1.clone();
-          spLeg2.position.x = isBosque ? 0.18 : 0.32;
+          spLeg2.position.x = isBosque ? 0.26 : 0.46;
           spBoardGroup.add(spLeg1, spLeg2);
 
           spBoardGroup.position.set(spx, spy, spz);
-          spBoardGroup.rotation.y = sideSign > 0 ? -0.68 : 0.68; // Más inclinado de lado para leerse mejor
+          spBoardGroup.rotation.y = sideSign > 0 ? -0.46 : 0.46; // Orientado hacia la cámara de salida para leerse al instante!
           courseGroup.add(spBoardGroup);
         }
       }
@@ -3643,6 +3668,36 @@
         signGroup.rotation.y = 0.18;
         courseGroup.add(signGroup);
       }
+    }
+
+    // Cada 3 hoyos (Hoyos 1, 4, 7, 10, 13 y 16): globo aerostático NEGRO con "Pocket Coach" en ROJO volando bajito y lento!
+    if (meta.num % 3 === 1) {
+      const pcCfg = {
+        bg: '#09090b',
+        band: '#09090b',
+        trim: '#ef4444',
+        fg: '#ff2424',
+        label: 'Pocket',
+        label2: 'Coach',
+        scale: 0.70
+      };
+      const pcBg = createBalloonMesh(pcCfg);
+      const pcStartX = -7.5;
+      const pcStartY = 2.35;
+      const pcStartZ = -3.8;
+      pcBg.position.set(pcStartX, pcStartY, pcStartZ);
+      courseGroup.add(pcBg);
+      skyBalloons.push({
+        mesh: pcBg,
+        x: pcStartX,
+        baseY: pcStartY,
+        z: pcStartZ,
+        vx: 0.0022,
+        vz: 0.0006,
+        scale: pcCfg.scale,
+        landed: false,
+        phase: 0.8
+      });
     }
 
     // Cada 6 hoyos (Hoyos 6, 12 y 18 — solo El Molino): globo de los Cowboys desinflándose lentamente con la estrella chueca!
@@ -7547,8 +7602,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v108';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v108';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v109';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v109';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7578,12 +7633,12 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=108',
-      './chips.js?v=108',
-      './skins.js?v=108',
-      './club-steal.js?v=108',
-      './el-bosque-holes.js?v=108',
-      './cafe-golf.js?v=108',
+      './app.js?v=109',
+      './chips.js?v=109',
+      './skins.js?v=109',
+      './club-steal.js?v=109',
+      './el-bosque-holes.js?v=109',
+      './cafe-golf.js?v=109',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
