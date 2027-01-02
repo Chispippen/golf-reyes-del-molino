@@ -1,5 +1,5 @@
 // Service Worker con soporte OFFLINE real (Network-First con respaldo en caché para jugar Café Golf sin internet)
-const OFFLINE_CACHE = 'golf-reyes-molino-offline-v114';
+const OFFLINE_CACHE = 'golf-reyes-molino-offline-v115';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
