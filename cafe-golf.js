@@ -6060,54 +6060,72 @@
       }
     }
 
-    // ==================== 🌉 EL BOSQUE HOYO 6: PUENTE DE PIEDRA ENTRE EL LAGO IZQ. Y EL LAGO DER. (ANCHO PARA CARRITOS) ====================
+    // ==================== 🌉 EL BOSQUE HOYO 6: PUENTE DE PIEDRA MÁS ANGOSTO Y UN POCO LEVANTADO ENTRE AMBOS LAGOS ====================
     if (isBosque && meta.num === 6) {
       const bridgeGroup = new THREE.Group();
       const matStoneDeck = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.92, flatShading: true });
       const matStoneWall = new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.95, flatShading: true });
       const matStoneCap = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.85, flatShading: true });
+      const matStoneArch = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.96, flatShading: true });
 
-      const bCenter = gridToWorld(10, 4); // Centro del paso entre lago izq. (cols 0-2) y lago der. (cols 6-11) en filas 9-11
-      const bridgeLenZ = TILE_SIZE * 3.15;
-      const bridgeW = TILE_SIZE * 2.85;
-      const deckY = getContinuousHeight(bCenter.x, bCenter.z) + 0.03;
+      const bCenter = gridToWorld(10, 4); // Centro del paso entre lago izq. y lago der. en filas 9-11
+      const bridgeLenZ = TILE_SIZE * 2.95;
+      const bridgeW = TILE_SIZE * 1.48; // Más angosto, justo para carritos de golf
+      const baseGroundY = getContinuousHeight(bCenter.x, bCenter.z);
+      const deckY = baseGroundY + 0.34; // Un poco levantado sobre los lagos
 
-      // Tablero empedrado de piedra suficientemente ancho para que pasen carritos de golf
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(bridgeW, 0.08, bridgeLenZ), matStoneDeck);
+      // Base arqueada de piedra debajo del puente levantado
+      const underBase = new THREE.Mesh(new THREE.BoxGeometry(bridgeW - 0.06, 0.34, bridgeLenZ * 0.84), matStoneArch);
+      underBase.position.set(bCenter.x, baseGroundY + 0.16, bCenter.z);
+      underBase.castShadow = true;
+      bridgeGroup.add(underBase);
+
+      // Tablero empedrado levantado
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(bridgeW, 0.10, bridgeLenZ * 0.78), matStoneDeck);
       deck.position.set(bCenter.x, deckY, bCenter.z);
+      deck.castShadow = true;
       deck.receiveShadow = true;
       bridgeGroup.add(deck);
 
+      // Rampas de piedra de subida y bajada en ambos extremos del puente
+      for (const zDir of [-1, 1]) {
+        const ramp = new THREE.Mesh(new THREE.BoxGeometry(bridgeW, 0.10, 0.72), matStoneDeck);
+        ramp.position.set(bCenter.x, baseGroundY + 0.18, bCenter.z + zDir * (bridgeLenZ * 0.39 + 0.28));
+        ramp.rotation.x = zDir * 0.44;
+        ramp.castShadow = true;
+        ramp.receiveShadow = true;
+        bridgeGroup.add(ramp);
+      }
+
       // Lajas de piedra transversales sobre el puente
-      for (let li = -4; li <= 4; li++) {
-        const plank = new THREE.Mesh(new THREE.BoxGeometry(bridgeW - 0.14, 0.025, 0.24), matStoneCap);
-        plank.position.set(bCenter.x, deckY + 0.045, bCenter.z + li * 0.34);
+      for (let li = -3; li <= 3; li++) {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(bridgeW - 0.14, 0.025, 0.22), matStoneCap);
+        plank.position.set(bCenter.x, deckY + 0.055, bCenter.z + li * 0.32);
         plank.receiveShadow = true;
         bridgeGroup.add(plank);
       }
 
-      // Pretiles bajos de piedra con pilares a ambos costados (junto al lago izquierdo y junto al lago derecho)
+      // Pretiles bajos de piedra con pilares a ambos costados
       for (const side of [-1, 1]) {
-        const wx = bCenter.x + side * (bridgeW * 0.5 - 0.12);
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.30, bridgeLenZ), matStoneWall);
-        wall.position.set(wx, deckY + 0.17, bCenter.z);
+        const wx = bCenter.x + side * (bridgeW * 0.5 - 0.10);
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.32, bridgeLenZ * 0.80), matStoneWall);
+        wall.position.set(wx, deckY + 0.18, bCenter.z);
         wall.castShadow = true;
         wall.receiveShadow = true;
         bridgeGroup.add(wall);
 
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.06, bridgeLenZ + 0.06), matStoneCap);
-        cap.position.set(wx, deckY + 0.34, bCenter.z);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, bridgeLenZ * 0.82), matStoneCap);
+        cap.position.set(wx, deckY + 0.35, bCenter.z);
         cap.castShadow = true;
         bridgeGroup.add(cap);
 
-        // 4 pilares de piedra en cada costado del puente
-        for (const pzOff of [-bridgeLenZ * 0.46, -bridgeLenZ * 0.15, bridgeLenZ * 0.15, bridgeLenZ * 0.46]) {
-          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.44, 0.28), matStoneWall);
-          pillar.position.set(wx, deckY + 0.22, bCenter.z + pzOff);
+        for (const pzOff of [-bridgeLenZ * 0.38, 0, bridgeLenZ * 0.38]) {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.46, 0.25), matStoneWall);
+          pillar.position.set(wx, deckY + 0.23, bCenter.z + pzOff);
           pillar.castShadow = true;
           bridgeGroup.add(pillar);
-          const pCap = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.07, 0.32), matStoneCap);
-          pCap.position.set(wx, deckY + 0.46, bCenter.z + pzOff);
+          const pCap = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.07, 0.29), matStoneCap);
+          pCap.position.set(wx, deckY + 0.47, bCenter.z + pzOff);
           bridgeGroup.add(pCap);
         }
       }
@@ -7946,8 +7964,8 @@
   }
 
   // ==================== 📥 DESCARGA OFFLINE DE AMBOS CAMPOS (EL MOLINO + EL BOSQUE + MOTOR 3D) ====================
-  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v121';
-  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v121';
+  const OFFLINE_FLAG_KEY = 'golf_reyes_molino_offline_ready_v122';
+  const OFFLINE_CACHE_NAME = 'golf-reyes-molino-offline-v122';
 
   function refreshOfflineStatusUI() {
     if (!offlineStatusEl || !btnDownloadOffline) return;
@@ -7977,13 +7995,13 @@
       './',
       './index.html',
       './styles.css?v=100',
-      './app.js?v=121',
-      './chips.js?v=121',
-      './skins.js?v=121',
-      './club-steal.js?v=121',
-      './rayitas.js?v=121',
-      './el-bosque-holes.js?v=121',
-      './cafe-golf.js?v=121',
+      './app.js?v=122',
+      './chips.js?v=122',
+      './skins.js?v=122',
+      './club-steal.js?v=122',
+      './rayitas.js?v=122',
+      './el-bosque-holes.js?v=122',
+      './cafe-golf.js?v=122',
       './manifest.json?v=89',
       './assets/icon-192.png?v=7',
       './assets/icon-512.png?v=7',
